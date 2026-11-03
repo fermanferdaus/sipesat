@@ -5,7 +5,6 @@ import {
     FileEdit,
     FileUp,
     MapPin,
-    Shield,
 } from 'lucide-react';
 import { PublicFooter, PublicNav, PublicTopBar } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -82,17 +81,6 @@ export default function ServiceDetail({ service, services, contact }: Props) {
                     <p className="mt-3 max-w-3xl text-sm leading-relaxed text-blue-100 sm:text-base">
                         {service.description}
                     </p>
-
-                    {service.source_reference && (
-                        <div className="mt-4 inline-flex max-w-3xl items-start gap-2 rounded-lg border border-white/20 bg-blue-700/60 px-3.5 py-2 text-xs text-blue-100">
-                            <span className="shrink-0 font-mono font-bold tracking-wider text-white uppercase">
-                                Dasar Regulasi:
-                            </span>
-                            <span className="leading-relaxed">
-                                {service.source_reference}
-                            </span>
-                        </div>
-                    )}
 
                     <div className="mt-8 grid max-w-3xl grid-cols-3 gap-6 border-t border-white/20 pt-6 sm:gap-8">
                         <div>
@@ -358,13 +346,6 @@ export default function ServiceDetail({ service, services, contact }: Props) {
                                                 </div>
                                             )}
                                     </div>
-
-                                    <div className="mt-5 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
-                                        Tipe data:{' '}
-                                        <strong className="font-mono text-slate-700 uppercase">
-                                            {field.field_type}
-                                        </strong>
-                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -372,42 +353,28 @@ export default function ServiceDetail({ service, services, contact }: Props) {
                 </section>
             )}
 
-            {/* Ketentuan 4: Petunjuk Pengambilan di Loket & Ketentuan Tambahan */}
-            {(service.pickup_instructions || service.source_reference) && (
+            {/* Ketentuan 4: Petunjuk Pengambilan di Loket */}
+            {service.pickup_instructions && (
                 <section className="w-full bg-white px-6 py-16 lg:px-16 xl:px-24">
-                    <div className="mx-auto w-full max-w-7xl space-y-6">
-                        {service.pickup_instructions && (
-                            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-7 sm:p-9">
-                                <div className="flex items-center gap-3">
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                                        <MapPin className="h-5 w-5" />
-                                    </span>
-                                    <div>
-                                        <p className={eyebrowClass}>
-                                            Loket Pelayanan
-                                        </p>
-                                        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                                            Instruksi Pengambilan Surat Fisik
-                                        </h2>
-                                    </div>
+                    <div className="mx-auto w-full max-w-7xl">
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-7 sm:p-9">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                                    <MapPin className="h-5 w-5" />
+                                </span>
+                                <div>
+                                    <p className={eyebrowClass}>
+                                        Loket Pelayanan
+                                    </p>
+                                    <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                                        Instruksi Pengambilan Surat Fisik
+                                    </h2>
                                 </div>
-                                <p className="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
-                                    {service.pickup_instructions}
-                                </p>
                             </div>
-                        )}
-
-                        {service.source_reference && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                                <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase">
-                                    <Shield className="h-4 w-4 text-blue-600" />
-                                    Dasar Ketentuan Layanan
-                                </div>
-                                <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                                    {service.source_reference}
-                                </p>
-                            </div>
-                        )}
+                            <p className="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+                                {service.pickup_instructions}
+                            </p>
+                        </div>
                     </div>
                 </section>
             )}
