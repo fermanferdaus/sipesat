@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Application\CreateApplicationRequest;
+use App\Http\Requests\Application\UploadDocumentRequest;
+use App\Models\Application;
+use App\Models\Service;
+use App\Services\Application\ApplicationService;
+use App\Services\Application\DocumentService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ApplicationController extends Controller
+{
+    public function __construct(
+        private readonly ApplicationService $applicationService,
+        private readonly DocumentService $documentService,
+    ) {}
+
+    public function index(Request $request): Response
+    {
+        $applications = $this->applicationService->listForUser(
+            $request->user(),
+            $request->query('status'),
+        );
+
+        return Inertia::render('applications/index', [
+            'applications' => $applications,
+            'filters' => [
+                'status' => $request->query('status'),
+            ],
+        ]);
+    }
+
+    public function create(Service $service): Response
+    {
+        if (! $service->isActive()) {
+            abort(404);
+        }
+
+        $service->load(['requirements', 'formFields']);
+
+        return Inertia::render('applications/create', [
+            'service' => $service,
+        ]);
+    }
+
+    public function store(CreateApplicationRequest $request): RedirectResponse
+    {
+        $service = Service::where('code', $request->validated('service_code'))->firstOrFail();
+
+        $application = $this->applicationService->create(
+            $request->user(),
+            $service,
+            $request->validated('form_data', []),
+        );
+
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $key => $file) {
+                $this->documentService->upload($application, $file, (int) $key ?: null, $request->user());
+            }
+        }
+
+        $this->applicationService->submit($application, $request->user());
+
+        return redirect()->route('applications.show', $application)->with('flash', [
+            'type' => 'success',
+            'message' => "Pengajuan berhasil dikirim. Nomor registrasi: {$application->registration_number}",
+        ]);
+    }
+
+    public function show(Request $request, Application $application): Response
+    {
+        if ($application->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $application->load([
+            'service:id,name,code,pickup_instructions',
+            'documents.requirement:id,label',
+            'statusHistories' => fn ($q) => $q->with('actor:id,name')->orderBy('created_at'),
+        ]);
+
+        return Inertia::render('applications/show', [
+            'application' => $application,
+        ]);
+    }
+
+    public function uploadDocument(UploadDocumentRequest $request, Application $application): RedirectResponse
+    {
+        $this->documentService->upload(
+            $application,
+            $request->file('document'),
+            $request->validated('requirement_id'),
+            $request->user(),
+        );
+
+        return back()->with('flash', [
+            'type' => 'success',
+            'message' => 'Dokumen berhasil diunggah.',
+        ]);
+    }
+
+    public function resubmit(Request $request, Application $application): RedirectResponse
+    {
+        $this->applicationService->resubmit(
+            $application,
+            $request->user(),
+            $request->input('form_data'),
+        );
+
+        return redirect()->route('applications.show', $application)->with('flash', [
+            'type' => 'success',
+            'message' => 'Pengajuan berhasil dikirim ulang.',
+        ]);
+    }
+}

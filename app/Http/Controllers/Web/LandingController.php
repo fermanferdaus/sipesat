@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\Service;
+use App\Models\SiteSetting;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class LandingController extends Controller
+{
+    public function index(): Response
+    {
+        $services = Service::active()
+            ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
+            ->select('id', 'code', 'name', 'description', 'estimated_duration', 'estimated_cost')
+            ->orderBy('sort_order')
+            ->get();
+
+        $faqs = json_decode(SiteSetting::getValue('faqs', '[]'), true);
+        $contact = json_decode(SiteSetting::getValue('contact', '{}'), true);
+
+        return Inertia::render('welcome', [
+            'services' => $services,
+            'faqs' => $faqs,
+            'contact' => $contact,
+        ]);
+    }
+
+    public function services(): Response
+    {
+        $services = Service::active()
+            ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
+            ->select('id', 'code', 'name', 'description', 'estimated_duration', 'estimated_cost')
+            ->orderBy('sort_order')
+            ->get();
+
+        return Inertia::render('public/services', [
+            'services' => $services,
+        ]);
+    }
+
+    public function serviceDetail(Service $service): Response
+    {
+        if (! $service->isActive()) {
+            abort(404);
+        }
+
+        $service->load(['requirements', 'formFields']);
+
+        return Inertia::render('public/service-detail', [
+            'service' => $service,
+        ]);
+    }
+}

@@ -1,0 +1,244 @@
+<?php
+
+namespace App\Services\Application;
+
+use App\Exceptions\BadRequestException;
+use App\Exceptions\ForbiddenException;
+use App\Models\Application;
+use App\Models\ApplicationStatusHistory;
+use App\Models\AuditLog;
+use App\Models\Notification;
+use App\Models\Service;
+use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class ApplicationService
+{
+    public function listForUser(User $user, ?string $status = null, int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Application::where('user_id', $user->id)
+            ->with(['service:id,name,code'])
+            ->orderByDesc('created_at');
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function listForStaff(?string $status = null, ?int $serviceId = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Application::with(['user:id,name,email', 'service:id,name,code'])
+            ->where('status', '!=', Application::STATUS_DRAFT)
+            ->orderByDesc('submitted_at');
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        if ($serviceId) {
+            $query->where('service_id', $serviceId);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('registration_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    public function create(User $user, Service $service, array $formData): Application
+    {
+        if (! $service->isActive()) {
+            throw new BadRequestException('Layanan ini tidak tersedia untuk pengajuan.');
+        }
+
+        if (! $user->hasCompleteProfile()) {
+            throw new BadRequestException('Lengkapi profil Anda terlebih dahulu.');
+        }
+
+        return DB::transaction(function () use ($user, $service, $formData): Application {
+            $application = Application::create([
+                'registration_number' => $this->generateRegistrationNumber(),
+                'user_id' => $user->id,
+                'service_id' => $service->id,
+                'status' => Application::STATUS_DRAFT,
+                'form_data' => $formData,
+            ]);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status' => null,
+                'to_status' => Application::STATUS_DRAFT,
+                'actor_user_id' => $user->id,
+            ]);
+
+            return $application;
+        });
+    }
+
+    public function submit(Application $application, User $user): Application
+    {
+        $this->ensureOwnership($application, $user);
+
+        if (! $application->canTransitionTo(Application::STATUS_PENDING)) {
+            throw new BadRequestException('Pengajuan tidak dapat dikirim dari status saat ini.');
+        }
+
+        return DB::transaction(function () use ($application, $user): Application {
+            $fromStatus = $application->status;
+
+            $application->update([
+                'status' => Application::STATUS_PENDING,
+                'submitted_at' => now(),
+            ]);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status' => $fromStatus,
+                'to_status' => Application::STATUS_PENDING,
+                'actor_user_id' => $user->id,
+            ]);
+
+            Notification::create([
+                'user_id' => $user->id,
+                'application_id' => $application->id,
+                'type' => 'application_submitted',
+                'title' => 'Pengajuan Terkirim',
+                'message' => "Pengajuan {$application->registration_number} berhasil dikirim dan menunggu verifikasi.",
+            ]);
+
+            AuditLog::log('application_submitted', 'application', $application->id, $user->id);
+
+            return $application->fresh();
+        });
+    }
+
+    public function resubmit(Application $application, User $user, ?array $formData = null): Application
+    {
+        $this->ensureOwnership($application, $user);
+
+        if (! $application->canTransitionTo(Application::STATUS_PENDING)) {
+            throw new BadRequestException('Pengajuan tidak dapat dikirim ulang dari status saat ini.');
+        }
+
+        return DB::transaction(function () use ($application, $user, $formData): Application {
+            $fromStatus = $application->status;
+
+            $updateData = ['status' => Application::STATUS_PENDING];
+            if ($formData !== null) {
+                $updateData['form_data'] = $formData;
+            }
+
+            $application->update($updateData);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status' => $fromStatus,
+                'to_status' => Application::STATUS_PENDING,
+                'actor_user_id' => $user->id,
+                'public_note' => 'Pengajuan telah diperbaiki dan dikirim ulang.',
+            ]);
+
+            Notification::create([
+                'user_id' => $user->id,
+                'application_id' => $application->id,
+                'type' => 'application_resubmitted',
+                'title' => 'Pengajuan Dikirim Ulang',
+                'message' => "Pengajuan {$application->registration_number} telah diperbaiki dan dikirim ulang.",
+            ]);
+
+            return $application->fresh();
+        });
+    }
+
+    public function transitionStatus(
+        Application $application,
+        string $newStatus,
+        User $actor,
+        ?string $publicNote = null,
+        ?string $internalNote = null,
+    ): Application {
+        if (! $application->canTransitionTo($newStatus)) {
+            throw new BadRequestException(
+                "Transisi dari '{$application->getStatusLabel()}' ke '".(Application::STATUS_LABELS[$newStatus] ?? $newStatus)."' tidak diizinkan."
+            );
+        }
+
+        return DB::transaction(function () use ($application, $newStatus, $actor, $publicNote, $internalNote): Application {
+            $fromStatus = $application->status;
+
+            $application->update(['status' => $newStatus]);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status' => $fromStatus,
+                'to_status' => $newStatus,
+                'actor_user_id' => $actor->id,
+                'public_note' => $publicNote,
+                'internal_note' => $internalNote,
+            ]);
+
+            $this->notifyStatusChange($application, $fromStatus, $newStatus, $publicNote);
+
+            AuditLog::log(
+                'application_status_changed',
+                'application',
+                $application->id,
+                $actor->id,
+                ['from' => $fromStatus, 'to' => $newStatus],
+            );
+
+            return $application->fresh();
+        });
+    }
+
+    private function notifyStatusChange(Application $application, string $from, string $to, ?string $note): void
+    {
+        $label = Application::STATUS_LABELS[$to] ?? $to;
+        $messages = [
+            Application::STATUS_NEEDS_CORRECTION => "Pengajuan {$application->registration_number} perlu diperbaiki.".($note ? " Catatan: {$note}" : ''),
+            Application::STATUS_VERIFIED => "Pengajuan {$application->registration_number} telah terverifikasi.",
+            Application::STATUS_PROCESSING => "Pengajuan {$application->registration_number} sedang diproses.",
+            Application::STATUS_READY => "Surat untuk pengajuan {$application->registration_number} siap diambil di Polres.",
+            Application::STATUS_PICKED_UP => "Surat untuk pengajuan {$application->registration_number} telah diserahkan.",
+            Application::STATUS_REJECTED => "Pengajuan {$application->registration_number} ditolak.".($note ? " Alasan: {$note}" : ''),
+        ];
+
+        if (isset($messages[$to])) {
+            Notification::create([
+                'user_id' => $application->user_id,
+                'application_id' => $application->id,
+                'type' => "status_{$to}",
+                'title' => $label,
+                'message' => $messages[$to],
+            ]);
+        }
+    }
+
+    private function ensureOwnership(Application $application, User $user): void
+    {
+        if ($application->user_id !== $user->id) {
+            throw new ForbiddenException('Anda tidak memiliki akses ke pengajuan ini.');
+        }
+    }
+
+    private function generateRegistrationNumber(): string
+    {
+        $prefix = config('sipesat.registration_number_prefix', 'SPS');
+        $date = now()->format('Ymd');
+
+        do {
+            $random = strtoupper(Str::random(4));
+            $number = "{$prefix}-{$date}-{$random}";
+        } while (Application::where('registration_number', $number)->exists());
+
+        return $number;
+    }
+}

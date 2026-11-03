@@ -1,0 +1,203 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { Edit2, Filter, RotateCcw, Search, Users } from 'lucide-react';
+import { useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import type { User } from '@/types/auth';
+
+type Props = {
+    users: User[];
+    filters: {
+        role?: string;
+        search?: string;
+    };
+};
+
+export default function AdminUsersIndex({ users, filters }: Props) {
+    const [role, setRole] = useState(filters.role ?? '');
+    const [search, setSearch] = useState(filters.search ?? '');
+
+    const handleFilter = () => {
+        router.get(
+            '/admin/pengguna',
+            {
+                role: role && role !== 'all' ? role : undefined,
+                search: search || undefined,
+            },
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    const handleReset = () => {
+        setRole('');
+        setSearch('');
+        router.get('/admin/pengguna');
+    };
+
+    const roleLabels: Record<string, string> = {
+        masyarakat: 'Masyarakat',
+        petugas: 'Petugas',
+        admin: 'Admin',
+    };
+
+    const roleColors: Record<string, string> = {
+        masyarakat: 'bg-gray-100 text-gray-700 border-gray-200',
+        petugas: 'bg-blue-50 text-blue-700 border-blue-200',
+        admin: 'bg-purple-50 text-purple-700 border-purple-200',
+    };
+
+    return (
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Admin', href: '/admin/dashboard' },
+                { title: 'Kelola Pengguna', href: '/admin/pengguna' },
+            ]}
+        >
+            <Head title="Kelola Pengguna - SIPESAT" />
+
+            <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                {/* Header */}
+                <div className="flex flex-col gap-1">
+                    <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+                        Manajemen Pengguna & Peran
+                    </h1>
+                    <p className="text-xs text-gray-500 sm:text-sm">
+                        Kelola hak akses sistem (Admin, Petugas, Masyarakat)
+                        serta kelengkapan profil NIK pemohon.
+                    </p>
+                </div>
+
+                {/* Filters */}
+                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="absolute top-2.5 left-3 h-4 w-4 text-gray-400" />
+                            <Input
+                                placeholder="Cari nama atau email..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="pl-9 text-xs sm:text-sm"
+                            />
+                        </div>
+
+                        <Select
+                            value={role || 'all'}
+                            onValueChange={(val) =>
+                                setRole(val === 'all' ? '' : val)
+                            }
+                        >
+                            <SelectTrigger className="w-full text-xs sm:w-48 sm:text-sm">
+                                <SelectValue placeholder="Semua Role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Semua Role</SelectItem>
+                                <SelectItem value="masyarakat">
+                                    Masyarakat
+                                </SelectItem>
+                                <SelectItem value="petugas">Petugas</SelectItem>
+                                <SelectItem value="admin">Admin</SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        <div className="flex items-center gap-2">
+                            <Button
+                                onClick={handleFilter}
+                                size="sm"
+                                className="gap-1.5 bg-blue-700 text-white hover:bg-blue-800"
+                            >
+                                <Filter className="h-3.5 w-3.5" />
+                                <span>Filter</span>
+                            </Button>
+                            <Button
+                                onClick={handleReset}
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Users List */}
+                {users.length === 0 ? (
+                    <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                            <Users className="h-6 w-6" />
+                        </div>
+                        <h3 className="mt-3 text-sm font-semibold text-gray-900">
+                            Tidak ada pengguna ditemukan
+                        </h3>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Sesuaikan kata kunci pencarian atau role filter.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        {users.map((user) => (
+                            <div
+                                key={user.id}
+                                className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 sm:flex-row sm:items-center"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <p className="text-sm font-semibold text-gray-900">
+                                            {user.name}
+                                        </p>
+                                        <Badge
+                                            variant="outline"
+                                            className={
+                                                roleColors[user.role] ??
+                                                'bg-gray-100 text-gray-700'
+                                            }
+                                        >
+                                            {roleLabels[user.role] ?? user.role}
+                                        </Badge>
+                                        {!user.has_complete_profile && (
+                                            <Badge
+                                                variant="outline"
+                                                className="border-amber-200 bg-amber-50 text-[10px] text-amber-700"
+                                            >
+                                                Profil Belum Lengkap
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        {user.email}
+                                    </p>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <Button
+                                        asChild
+                                        size="sm"
+                                        variant="outline"
+                                        className="h-8 gap-1.5 text-xs hover:border-blue-300"
+                                    >
+                                        <Link
+                                            href={`/admin/pengguna/${user.id}/edit`}
+                                        >
+                                            <Edit2 className="h-3.5 w-3.5" />
+                                            <span>Kelola Akses</span>
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </AppLayout>
+    );
+}

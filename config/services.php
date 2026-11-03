@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'google' => [
+        'client_id' => config('sipesat_google.client_id'),
+        'client_secret' => config('sipesat_google.client_secret'),
+        'redirect' => config('sipesat_google.redirect'),
+    ],
+
 ];
