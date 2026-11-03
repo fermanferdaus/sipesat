@@ -10,7 +10,6 @@ declare module 'react' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            name: string;
             auth: Auth;
             flash: FlashToast | null;
             sidebarOpen: boolean;

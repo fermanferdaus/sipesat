@@ -7,3 +7,4 @@ export * from './app-sidebar';
 export * from './app-sidebar-header';
 export * from './nav-footer';
 export * from './nav-main';
+export * from './public-chrome';
