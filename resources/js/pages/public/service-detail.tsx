@@ -9,7 +9,7 @@ type Props = {
 };
 
 export default function ServiceDetail({ service }: Props) {
-    const { auth, name } = usePage().props;
+    const { auth } = usePage().props;
 
     const onlineUploads =
         service.requirements?.filter((r) => r.is_online_upload) ?? [];
@@ -47,7 +47,7 @@ export default function ServiceDetail({ service }: Props) {
                         </div>
                         <div className="flex flex-col border-l border-slate-200 pl-3">
                             <span className="text-sm leading-none font-extrabold tracking-tight text-slate-900">
-                                {name || 'SIPESAT'}
+                                SIPESAT
                             </span>
                             <span className="mt-0.5 text-[10px] font-bold text-blue-700 uppercase">
                                 Polres Tulang Bawang Barat

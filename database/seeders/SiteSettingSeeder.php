@@ -34,7 +34,7 @@ class SiteSettingSeeder extends Seeder
                 ],
                 [
                     'question' => 'Mengapa saya wajib login dengan Google OAuth dan mengisi NIK 16 digit?',
-                    'answer' => 'Autentikasi Google OAuth memastikan akun Anda sah dan email aktif untuk menerima pemberitahuan. NIK 16 digit sesuai e-KTP wajib diisi untuk verifikasi identitas kependudukan legal serta pencegahan pemalsuan dokumen. NIK Anda disimpan menggunakan enkripsi tingkat tinggi AES-256-GCM.',
+                    'answer' => 'Autentikasi Google OAuth memastikan akun Anda sah dan email aktif untuk menerima pemberitahuan. NIK 16 digit sesuai e-KTP wajib diisi untuk verifikasi identitas kependudukan legal serta pencegahan pemalsuan dokumen. NIK Anda tersimpan aman dan hanya ditampilkan sebagian kepada petugas.',
                 ],
                 [
                     'question' => 'Bagaimana jika berkas yang saya unggah kurang atau keliru?',
@@ -53,7 +53,7 @@ class SiteSettingSeeder extends Seeder
                     'answer' => 'Jika Anda menemukan kendala teknis atau perlakuan tidak profesional, Anda dapat menghubungi hotline pengaduan Siwas / Propam Polres Tulang Bawang Barat melalui WhatsApp 0821-8288-0110 atau aplikasi Dumas Presisi.',
                 ],
             ]),
-            'privacy_policy' => 'Seluruh data pribadi dan berkas dokumen yang Anda unggah melalui sistem SIPESAT dilindungi oleh standar keamanan data kependudukan dan Undang-Undang Perlindungan Data Pribadi (UU PDP). Dokumen disimpan pada penyimpanan privat non-publik dengan otorisasi terbatas, dan NIK dienkripsi secara aman dengan algoritma AES-256-GCM.',
+            'privacy_policy' => 'Seluruh data pribadi dan berkas dokumen yang Anda unggah melalui sistem SIPESAT dilindungi oleh standar keamanan data kependudukan dan Undang-Undang Perlindungan Data Pribadi (UU PDP). Dokumen disimpan pada penyimpanan privat non-publik, hanya dapat diakses oleh petugas berwenang, dan NIK Anda hanya ditampilkan sebagian kepada petugas.',
             'footer_note' => 'Hak Cipta © '.date('Y').' Kepolisian Resor Tulang Bawang Barat — Polda Lampung. Pelayanan Presisi: Prediktif, Responsibilitas, Transparansi Berkeadilan.',
         ];
 

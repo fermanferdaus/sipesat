@@ -7,7 +7,7 @@ import { InputError } from '@/components/feedback';
 import type { FormEvent } from 'react';
 
 export default function Login() {
-    const { flash, name } = usePage().props;
+    const { flash } = usePage().props;
 
     const { data, setData, post, processing, errors } = useForm({
         email: '',
@@ -52,7 +52,7 @@ export default function Login() {
                             />
                         </div>
                         <h1 className="mt-4 text-xl font-bold tracking-tight text-gray-900">
-                            Masuk ke {name || 'SIPESAT'}
+                            Masuk ke SIPESAT
                         </h1>
                         <p className="mt-1 text-xs text-gray-500">
                             Sistem Informasi Pelayanan Surat Terpadu Polres

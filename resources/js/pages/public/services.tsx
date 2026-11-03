@@ -22,7 +22,7 @@ type Props = {
 };
 
 export default function Services({ services }: Props) {
-    const { auth, name } = usePage().props;
+    const { auth } = usePage().props;
 
     const userDashboardRoute =
         auth?.user?.role === 'admin'
@@ -53,7 +53,7 @@ export default function Services({ services }: Props) {
                         </div>
                         <div className="flex flex-col border-l border-slate-200 pl-2.5">
                             <span className="text-sm leading-none font-extrabold tracking-tight text-slate-900">
-                                {name || 'SIPESAT'}
+                                SIPESAT
                             </span>
                             <span className="mt-0.5 text-[10px] font-bold text-blue-700 uppercase">
                                 Polres Tulang Bawang Barat
