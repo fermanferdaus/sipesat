@@ -112,6 +112,15 @@ export default function AdminShowService({ service }: Props) {
                         </div>
                     </div>
 
+                    {service.source_reference && (
+                        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-900">
+                            <span className="font-semibold text-blue-700">
+                                Dasar Regulasi / Rujukan Hukum:
+                            </span>{' '}
+                            <span>{service.source_reference}</span>
+                        </div>
+                    )}
+
                     <div className="mt-5 grid gap-4 text-xs sm:grid-cols-3">
                         <div className="rounded-lg border border-gray-100 bg-gray-50/50 p-3.5">
                             <span className="text-[11px] font-semibold tracking-wide text-gray-500 uppercase">

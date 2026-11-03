@@ -26,19 +26,19 @@ class SiteSettingSeeder extends Seeder
                 ],
                 [
                     'question' => 'Surat apa saja yang dapat diajukan melalui SIPESAT?',
-                    'answer' => 'Terdapat 5 jenis layanan utama: 1) SKCK (Surat Keterangan Catatan Kepolisian), 2) SKTLK (Surat Keterangan Tanda Lapor Kehilangan), 3) SIK (Surat Izin Keramaian & Hajatan), 4) SKBN (Rekomendasi Bebas Narkoba / Tes Urine), dan 5) Surat Pengawalan Lalu Lintas Jalan oleh Satlantas.',
+                    'answer' => 'Terdapat 5 jenis layanan kepolisian: 1) SKCK (Surat Keterangan Catatan Kepolisian), 2) SKTLK (Surat Keterangan Tanda Lapor Kehilangan), 3) SIK (Surat Izin Keramaian & Kegiatan Masyarakat), 4) SKBN (Rekomendasi Bebas Narkoba / Skrining Urine), dan 5) Surat Pengawalan & Pengaturan Lalu Lintas Jalan oleh Satlantas.',
                 ],
                 [
                     'question' => 'Apakah pembuatan surat kepolisian dikenakan biaya?',
                     'answer' => 'Sebagian besar layanan adalah GRATIS (Rp 0), seperti SKTLK (Laporan Kehilangan), Izin Keramaian, dan Pengawalan Lalu Lintas. Khusus untuk penerbitan SKCK dikenakan tarif resmi PNBP sebesar Rp 30.000,- sesuai Peraturan Pemerintah No. 76 Tahun 2020. Seluruh personel Polres Tulang Bawang Barat berkomitmen menolak segala bentuk pungli atau gratifikasi.',
                 ],
                 [
-                    'question' => 'Mengapa saya wajib login dengan Google OAuth dan mengisi NIK 16 digit?',
-                    'answer' => 'Autentikasi Google OAuth memastikan akun Anda sah dan email aktif untuk menerima pemberitahuan. NIK 16 digit sesuai e-KTP wajib diisi untuk verifikasi identitas kependudukan legal serta pencegahan pemalsuan dokumen. NIK Anda tersimpan aman dan hanya ditampilkan sebagian kepada petugas.',
+                    'question' => 'Mengapa pemohon wajib masuk akun dan mengisi NIK 16 digit?',
+                    'answer' => 'Verifikasi akun Google dan pengisian NIK 16 digit sesuai e-KTP wajib dipenuhi guna memastikan keabsahan data kependudukan pemohon serta mencegah pemalsuan surat keterangan kepolisian. Data identitas pemohon tersimpan aman sesuai ketentuan hukum perlindungan data.',
                 ],
                 [
                     'question' => 'Bagaimana jika berkas yang saya unggah kurang atau keliru?',
-                    'answer' => 'Petugas loket akan melakukan verifikasi berkas. Apabila ada dokumen yang tidak terbaca atau kurang lengkap, status pengajuan Anda akan diperbarui menjadi "Perlu Perbaikan" disertai catatan publik dari petugas. Anda cukup mengunggah ulang dokumen revisi melalui menu pengajuan tanpa harus membuat permohonan baru dari awal.',
+                    'answer' => 'Petugas loket akan melakukan verifikasi berkas. Apabila ada dokumen yang tidak terbaca atau kurang lengkap, status pengajuan Anda akan diperbarui menjadi "Perlu Perbaikan" disertai catatan resmi dari petugas. Anda cukup mengunggah ulang dokumen revisi melalui menu pengajuan tanpa harus membuat permohonan baru dari awal.',
                 ],
                 [
                     'question' => 'Kapan saya harus hadir ke kantor Polres Tulang Bawang Barat?',
@@ -46,11 +46,11 @@ class SiteSettingSeeder extends Seeder
                 ],
                 [
                     'question' => 'Berapa lama estimasi proses pembuatan surat selesai?',
-                    'answer' => 'Untuk SKTLK (Laporan Kehilangan) berkisar 15–30 menit setelah verifikasi. Untuk SKCK, SKBN, dan Pengawalan Jalan berkisar 1 hari kerja. Untuk Surat Izin Keramaian skala besar diproses 1–2 hari kerja karena membutuhkan koordinasi lintas fungsi dan izin lingkungan.',
+                    'answer' => 'Untuk SKTLK (Laporan Kehilangan) berkisar 15–30 menit di loket SPKT. Untuk SKCK, SKBN, dan Pengawalan Jalan berkisar 1 hari kerja. Untuk Surat Izin Keramaian skala besar diproses 1–3 hari kerja karena memerlukan verifikasi teknis dan pertimbangan keamanan wilayah.',
                 ],
                 [
                     'question' => 'Di mana saya dapat menyampaikan pengaduan terkait pelayanan?',
-                    'answer' => 'Jika Anda menemukan kendala teknis atau perlakuan tidak profesional, Anda dapat menghubungi hotline pengaduan Siwas / Propam Polres Tulang Bawang Barat melalui WhatsApp 0821-8288-0110 atau aplikasi Dumas Presisi.',
+                    'answer' => 'Jika Anda menemukan kendala pelayanan atau indikasi pungli, laporkan melalui Call Center Polri 110 (bebas pulsa 24 jam), WhatsApp Pelayanan Siwas Polres Tulang Bawang Barat di 0821-8288-0110, atau melalui layanan Dumas Presisi Polri.',
                 ],
             ]),
             'privacy_policy' => 'Seluruh data pribadi dan berkas dokumen yang Anda unggah melalui sistem SIPESAT dilindungi oleh standar keamanan data kependudukan dan Undang-Undang Perlindungan Data Pribadi (UU PDP). Dokumen disimpan pada penyimpanan privat non-publik, hanya dapat diakses oleh petugas berwenang, dan NIK Anda hanya ditampilkan sebagian kepada petugas.',

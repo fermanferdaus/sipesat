@@ -13,6 +13,7 @@ type ServiceItem = Pick<
     | 'description'
     | 'estimated_duration'
     | 'estimated_cost'
+    | 'source_reference'
 > & {
     requirements?: {
         label: string;

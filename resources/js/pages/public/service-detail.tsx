@@ -83,6 +83,17 @@ export default function ServiceDetail({ service, services, contact }: Props) {
                         {service.description}
                     </p>
 
+                    {service.source_reference && (
+                        <div className="mt-4 inline-flex max-w-3xl items-start gap-2 rounded-lg border border-white/20 bg-blue-700/60 px-3.5 py-2 text-xs text-blue-100">
+                            <span className="shrink-0 font-mono font-bold tracking-wider text-white uppercase">
+                                Dasar Regulasi:
+                            </span>
+                            <span className="leading-relaxed">
+                                {service.source_reference}
+                            </span>
+                        </div>
+                    )}
+
                     <div className="mt-8 grid max-w-3xl grid-cols-3 gap-6 border-t border-white/20 pt-6 sm:gap-8">
                         <div>
                             <p className="font-mono text-[10px] font-bold tracking-widest text-blue-200 uppercase">

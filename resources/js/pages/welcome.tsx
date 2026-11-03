@@ -24,6 +24,7 @@ type ServiceItem = Pick<
     | 'description'
     | 'estimated_duration'
     | 'estimated_cost'
+    | 'source_reference'
 > & {
     requirements?: {
         label: string;
@@ -127,11 +128,11 @@ export default function Welcome({ services, faqs, contact }: Props) {
         () => [
             {
                 value: String(services.length),
-                label: 'Jenis surat resmi online',
+                label: 'Jenis surat resmi terpadu',
             },
-            { value: '±1', label: 'Hari kerja proses verifikasi' },
-            { value: 'Rp0', label: 'Tanpa biaya layanan' },
-            { value: '24/7', label: 'Akses pengajuan kapan pun' },
+            { value: '15-30m', label: 'Estimasi pelayanan loket fisik' },
+            { value: 'Bebas Pungli', label: 'Transparan & PNBP resmi negara' },
+            { value: '110', label: 'Panggilan darurat Polri siaga 24 jam' },
         ],
         [services.length],
     );
