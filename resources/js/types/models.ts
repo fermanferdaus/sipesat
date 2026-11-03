@@ -53,6 +53,7 @@ export type Service = {
     id: number;
     code: string;
     name: string;
+    unit?: string;
     description: string;
     publication_status: string;
     pickup_instructions?: string;

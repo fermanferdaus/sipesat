@@ -14,7 +14,7 @@ class LandingController extends Controller
     {
         $services = Service::active()
             ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
-            ->select('id', 'code', 'name', 'description', 'estimated_duration', 'estimated_cost')
+            ->select('id', 'code', 'name', 'unit', 'description', 'estimated_duration', 'estimated_cost')
             ->orderBy('sort_order')
             ->get();
 
@@ -32,7 +32,7 @@ class LandingController extends Controller
     {
         $services = Service::active()
             ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
-            ->select('id', 'code', 'name', 'description', 'estimated_duration', 'estimated_cost')
+            ->select('id', 'code', 'name', 'unit', 'description', 'estimated_duration', 'estimated_cost')
             ->orderBy('sort_order')
             ->get();
 
@@ -53,7 +53,7 @@ class LandingController extends Controller
         $service->load(['requirements', 'formFields']);
 
         $services = Service::active()
-            ->select('id', 'code', 'name')
+            ->select('id', 'code', 'name', 'unit')
             ->orderBy('sort_order')
             ->get();
 

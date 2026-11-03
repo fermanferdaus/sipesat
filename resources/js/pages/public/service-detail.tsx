@@ -34,14 +34,6 @@ function pad(n: number) {
     return String(n).padStart(2, '0');
 }
 
-const serviceUnitMap: Record<string, string> = {
-    skck: 'Satintelkam',
-    sktlk: 'SPKT',
-    sik: 'Satintelkam',
-    skbn: 'Dokkes & Satresnarkoba',
-    sp2k: 'Satlantas',
-};
-
 export default function ServiceDetail({ service, services, contact }: Props) {
     const { auth } = usePage().props;
 
@@ -79,8 +71,8 @@ export default function ServiceDetail({ service, services, contact }: Props) {
                     </Link>
 
                     <p className={`${eyebrowOnBlue} mt-4`}>
-                        Layanan {service.code.toUpperCase()} —{' '}
-                        {serviceUnitMap[service.code] || 'Pelayanan Terpadu'}
+                        Layanan {service.code.toUpperCase()}
+                        {service.unit ? ` — ${service.unit}` : ''}
                     </p>
 
                     <h1 className="mt-2 max-w-4xl text-3xl font-extrabold tracking-tight sm:text-4xl xl:text-5xl">

@@ -9,6 +9,7 @@ type ServiceItem = Pick<
     | 'id'
     | 'code'
     | 'name'
+    | 'unit'
     | 'description'
     | 'estimated_duration'
     | 'estimated_cost'
@@ -106,6 +107,11 @@ export default function Services({ services, contact }: Props) {
                                         <h2 className="mt-2 text-lg font-bold tracking-tight text-slate-900">
                                             {service.name}
                                         </h2>
+                                        {service.unit && (
+                                            <p className="mt-1 font-mono text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                                                {service.unit}
+                                            </p>
+                                        )}
                                         <p className="mt-3 text-sm leading-relaxed text-slate-600">
                                             {service.description}
                                         </p>

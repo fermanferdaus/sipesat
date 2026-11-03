@@ -25,11 +25,13 @@ export default function AdminEditService({ service }: Props) {
     const { data, setData, put, processing, errors } = useForm({
         code: service.code,
         name: service.name,
+        unit: service.unit ?? '',
         description: service.description,
         publication_status: service.publication_status,
         pickup_instructions: service.pickup_instructions ?? '',
         estimated_duration: service.estimated_duration ?? '',
         estimated_cost: service.estimated_cost ?? '',
+        source_reference: service.source_reference ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -152,28 +154,53 @@ export default function AdminEditService({ service }: Props) {
                             </div>
                         </div>
 
-                        <div>
-                            <Label
-                                htmlFor="name"
-                                className="text-xs font-semibold text-gray-700"
-                            >
-                                Nama Surat / Layanan{' '}
-                                <span className="text-red-600">*</span>
-                            </Label>
-                            <Input
-                                id="name"
-                                type="text"
-                                value={data.name}
-                                onChange={(e) =>
-                                    setData('name', e.target.value)
-                                }
-                                required
-                                className="mt-1 text-xs sm:text-sm"
-                            />
-                            <InputError
-                                message={errors.name}
-                                className="mt-1"
-                            />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <Label
+                                    htmlFor="name"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Nama Surat / Layanan{' '}
+                                    <span className="text-red-600">*</span>
+                                </Label>
+                                <Input
+                                    id="name"
+                                    type="text"
+                                    value={data.name}
+                                    onChange={(e) =>
+                                        setData('name', e.target.value)
+                                    }
+                                    required
+                                    className="mt-1 text-xs sm:text-sm"
+                                />
+                                <InputError
+                                    message={errors.name}
+                                    className="mt-1"
+                                />
+                            </div>
+
+                            <div>
+                                <Label
+                                    htmlFor="unit"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Unit Kerja / Satuan Pelaksana
+                                </Label>
+                                <Input
+                                    id="unit"
+                                    type="text"
+                                    value={data.unit}
+                                    onChange={(e) =>
+                                        setData('unit', e.target.value)
+                                    }
+                                    placeholder="Satintelkam / SPKT / Satlantas"
+                                    className="mt-1 text-xs sm:text-sm"
+                                />
+                                <InputError
+                                    message={errors.unit}
+                                    className="mt-1"
+                                />
+                            </div>
                         </div>
 
                         <div>
@@ -275,6 +302,29 @@ export default function AdminEditService({ service }: Props) {
                                     className="mt-1"
                                 />
                             </div>
+                        </div>
+
+                        <div>
+                            <Label
+                                htmlFor="source_reference"
+                                className="text-xs font-semibold text-gray-700"
+                            >
+                                Dasar Regulasi / Rujukan Layanan
+                            </Label>
+                            <Input
+                                id="source_reference"
+                                type="text"
+                                value={data.source_reference}
+                                onChange={(e) =>
+                                    setData('source_reference', e.target.value)
+                                }
+                                placeholder="PP No. 76 Tahun 2020 tentang Jenis dan Tarif PNBP"
+                                className="mt-1 text-xs sm:text-sm"
+                            />
+                            <InputError
+                                message={errors.source_reference}
+                                className="mt-1"
+                            />
                         </div>
 
                         <div className="flex items-center gap-3 pt-2">

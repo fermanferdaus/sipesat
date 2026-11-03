@@ -13,6 +13,7 @@ class ServiceSeeder extends Seeder
             [
                 'code' => 'skck',
                 'name' => 'Surat Keterangan Catatan Kepolisian (SKCK)',
+                'unit' => 'Satintelkam',
                 'description' => 'Penerbitan surat keterangan resmi catatan kejahatan untuk keperluan melamar pekerjaan, pendaftaran CPNS/TNI/Polri, pendidikan lanjutan, dan kelengkapan administrasi instansi.',
                 'publication_status' => 'active',
                 'estimated_duration' => '1 Hari Kerja (30 Menit di Loket)',
@@ -37,6 +38,7 @@ class ServiceSeeder extends Seeder
             [
                 'code' => 'sktlk',
                 'name' => 'Surat Keterangan Tanda Lapor Kehilangan (SKTLK)',
+                'unit' => 'SPKT',
                 'description' => 'Pelayanan pelaporan resmi kehilangan dokumen dan surat berharga (KTP, SIM, STNK, BPKB, Ijazah, Buku Tabungan, Kartu ATM, Sertifikat Tanah) di Sentra Pelayanan Kepolisian Terpadu (SPKT).',
                 'publication_status' => 'active',
                 'estimated_duration' => '15 - 30 Menit',
@@ -59,6 +61,7 @@ class ServiceSeeder extends Seeder
             [
                 'code' => 'sik',
                 'name' => 'Surat Izin Keramaian (SIK)',
+                'unit' => 'Satintelkam',
                 'description' => 'Penerbitan izin kepolisian untuk penyelenggaraan kegiatan masyarakat yang berpotensi menghadirkan keramaian massa (hajatan hiburan musik, konser seni, festival budaya, perlombaan umum, dan kegiatan olahraga).',
                 'publication_status' => 'active',
                 'estimated_duration' => '1 - 2 Hari Kerja',
@@ -84,6 +87,7 @@ class ServiceSeeder extends Seeder
             [
                 'code' => 'skbn',
                 'name' => 'Surat Keterangan Rekomendasi Bebas Narkoba',
+                'unit' => 'Dokkes & Satresnarkoba',
                 'description' => 'Penerbitan surat rekomendasi kepolisian dan pengantar uji skrining narkotika melalui koordinasi Seksi Dokkes (Kedokteran & Kesehatan) dan Satresnarkoba untuk syarat kerja, kedinasan, atau pendidikan.',
                 'publication_status' => 'active',
                 'estimated_duration' => '1 Hari Kerja',
@@ -104,6 +108,7 @@ class ServiceSeeder extends Seeder
             [
                 'code' => 'sp2k',
                 'name' => 'Surat Pengawalan & Pengaturan Lalu Lintas',
+                'unit' => 'Satlantas',
                 'description' => 'Pelayanan permohonan bantuan pengawalan jalan raya bagi rombongan masyarakat (iring-iringan jenazah, konvoi kemanusiaan, wisata pelajar, tamu kedinasan) oleh Satuan Lalu Lintas (Satlantas).',
                 'publication_status' => 'active',
                 'estimated_duration' => '1 Hari Kerja',

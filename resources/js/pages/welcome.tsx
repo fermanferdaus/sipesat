@@ -20,6 +20,7 @@ type ServiceItem = Pick<
     | 'id'
     | 'code'
     | 'name'
+    | 'unit'
     | 'description'
     | 'estimated_duration'
     | 'estimated_cost'
@@ -56,24 +57,6 @@ const mockupFiles = [
     'ktp-elektronik.jpg',
     'kartu-keluarga.pdf',
     'pas-foto-4x6.jpg',
-];
-
-const tickerItems = [
-    'SKCK',
-    'SKTLK',
-    'SIK',
-    'SKBN',
-    'SP2K',
-    'Bebas Pungli',
-    'Darurat 110',
-    'Layanan SPKT Terpadu',
-];
-
-const stats = [
-    { value: '5', label: 'Jenis surat resmi online' },
-    { value: '±1', label: 'Hari kerja proses verifikasi' },
-    { value: 'Rp0', label: 'Tanpa biaya layanan' },
-    { value: '24/7', label: 'Akses pengajuan kapan pun' },
 ];
 
 const steps = [
@@ -119,21 +102,39 @@ export default function Welcome({ services, faqs, contact }: Props) {
               ? '/petugas/dashboard'
               : '/dashboard';
 
-    const serviceUnitMap: Record<string, { unit: string; category: string }> = {
-        skck: { unit: 'Satintelkam', category: 'intelkam' },
-        sktlk: { unit: 'SPKT', category: 'spkt' },
-        sik: { unit: 'Satintelkam', category: 'intelkam' },
-        skbn: { unit: 'Dokkes & Satresnarkoba', category: 'narkoba' },
-        sp2k: { unit: 'Satlantas', category: 'lantas' },
-    };
+    const categories = useMemo(() => {
+        const units = Array.from(
+            new Set(services.map((s) => s.unit).filter(Boolean)),
+        ) as string[];
+        return [
+            { key: 'all', label: 'Semua Layanan' },
+            ...units.map((u) => ({ key: u, label: u })),
+        ];
+    }, [services]);
 
-    const categories = [
-        { key: 'all', label: 'Semua Layanan' },
-        { key: 'intelkam', label: 'Intelkam' },
-        { key: 'spkt', label: 'SPKT' },
-        { key: 'narkoba', label: 'Dokkes' },
-        { key: 'lantas', label: 'Satlantas' },
-    ];
+    const tickerItems = useMemo(
+        () => [
+            ...services.map((s) => s.code.toUpperCase()),
+            'Bebas Pungli',
+            'Darurat 110',
+            'Pelayanan Presisi',
+            'Polres Tulang Bawang Barat',
+        ],
+        [services],
+    );
+
+    const stats = useMemo(
+        () => [
+            {
+                value: String(services.length),
+                label: 'Jenis surat resmi online',
+            },
+            { value: '±1', label: 'Hari kerja proses verifikasi' },
+            { value: 'Rp0', label: 'Tanpa biaya layanan' },
+            { value: '24/7', label: 'Akses pengajuan kapan pun' },
+        ],
+        [services.length],
+    );
 
     const filteredServices = useMemo(() => {
         return services.filter((service) => {
@@ -149,12 +150,8 @@ export default function Welcome({ services, faqs, contact }: Props) {
                         .toLowerCase()
                         .includes(searchQuery.toLowerCase()));
 
-            const serviceCategory =
-                serviceUnitMap[service.code]?.category || 'lainnya';
-
             const matchesCategory =
-                selectedCategory === 'all' ||
-                serviceCategory === selectedCategory;
+                selectedCategory === 'all' || service.unit === selectedCategory;
 
             return matchesSearch && matchesCategory;
         });
@@ -513,8 +510,7 @@ export default function Welcome({ services, faqs, contact }: Props) {
                                                 {service.name}
                                             </h3>
                                             <p className="mt-1 font-mono text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                                                {serviceUnitMap[service.code]
-                                                    ?.unit ||
+                                                {service.unit ||
                                                     'Pelayanan Terpadu'}
                                             </p>
                                             <p className="mt-3 text-sm leading-relaxed text-slate-600">

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $code
  * @property string $name
+ * @property string|null $unit
  * @property string $description
  * @property string $publication_status
  * @property string|null $pickup_instructions
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
 class Service extends Model
 {
     protected $fillable = [
-        'code', 'name', 'description', 'publication_status',
+        'code', 'name', 'unit', 'description', 'publication_status',
         'pickup_instructions', 'estimated_duration', 'estimated_cost',
         'verified_at', 'source_reference', 'sort_order',
     ];

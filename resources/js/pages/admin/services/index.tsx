@@ -97,6 +97,14 @@ export default function AdminServicesIndex({ services }: Props) {
                                         >
                                             {service.code.toUpperCase()}
                                         </Badge>
+                                        {service.unit && (
+                                            <Badge
+                                                variant="outline"
+                                                className="border-slate-200 bg-slate-50 text-xs text-slate-700"
+                                            >
+                                                {service.unit}
+                                            </Badge>
+                                        )}
                                         <Badge
                                             variant="outline"
                                             className={

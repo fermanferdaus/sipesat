@@ -36,6 +36,7 @@ class ServiceController extends Controller
         $data = $request->validate([
             'code' => 'required|string|max:50|unique:services,code',
             'name' => 'required|string|max:255',
+            'unit' => 'nullable|string|max:100',
             'description' => 'required|string',
             'publication_status' => 'required|in:draft,active,inactive',
             'pickup_instructions' => 'nullable|string',
@@ -71,6 +72,7 @@ class ServiceController extends Controller
         $data = $request->validate([
             'code' => "required|string|max:50|unique:services,code,{$service->id}",
             'name' => 'required|string|max:255',
+            'unit' => 'nullable|string|max:100',
             'description' => 'required|string',
             'publication_status' => 'required|in:draft,active,inactive',
             'pickup_instructions' => 'nullable|string',

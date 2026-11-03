@@ -20,11 +20,13 @@ export default function AdminCreateService() {
     const { data, setData, post, processing, errors } = useForm({
         code: '',
         name: '',
+        unit: '',
         description: '',
         publication_status: 'draft',
         pickup_instructions: '',
         estimated_duration: '',
         estimated_cost: '',
+        source_reference: '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -149,29 +151,54 @@ export default function AdminCreateService() {
                             </div>
                         </div>
 
-                        <div>
-                            <Label
-                                htmlFor="name"
-                                className="text-xs font-semibold text-gray-700"
-                            >
-                                Nama Lengkap Surat / Layanan{' '}
-                                <span className="text-red-600">*</span>
-                            </Label>
-                            <Input
-                                id="name"
-                                type="text"
-                                value={data.name}
-                                onChange={(e) =>
-                                    setData('name', e.target.value)
-                                }
-                                required
-                                placeholder="Surat Keterangan Catatan Kepolisian"
-                                className="mt-1 text-xs sm:text-sm"
-                            />
-                            <InputError
-                                message={errors.name}
-                                className="mt-1"
-                            />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <Label
+                                    htmlFor="name"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Nama Lengkap Surat / Layanan{' '}
+                                    <span className="text-red-600">*</span>
+                                </Label>
+                                <Input
+                                    id="name"
+                                    type="text"
+                                    value={data.name}
+                                    onChange={(e) =>
+                                        setData('name', e.target.value)
+                                    }
+                                    required
+                                    placeholder="Surat Keterangan Catatan Kepolisian"
+                                    className="mt-1 text-xs sm:text-sm"
+                                />
+                                <InputError
+                                    message={errors.name}
+                                    className="mt-1"
+                                />
+                            </div>
+
+                            <div>
+                                <Label
+                                    htmlFor="unit"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Unit Kerja / Satuan Pelaksana
+                                </Label>
+                                <Input
+                                    id="unit"
+                                    type="text"
+                                    value={data.unit}
+                                    onChange={(e) =>
+                                        setData('unit', e.target.value)
+                                    }
+                                    placeholder="Satintelkam / SPKT / Satlantas"
+                                    className="mt-1 text-xs sm:text-sm"
+                                />
+                                <InputError
+                                    message={errors.unit}
+                                    className="mt-1"
+                                />
+                            </div>
                         </div>
 
                         <div>
@@ -277,6 +304,29 @@ export default function AdminCreateService() {
                                     className="mt-1"
                                 />
                             </div>
+                        </div>
+
+                        <div>
+                            <Label
+                                htmlFor="source_reference"
+                                className="text-xs font-semibold text-gray-700"
+                            >
+                                Dasar Regulasi / Rujukan Layanan
+                            </Label>
+                            <Input
+                                id="source_reference"
+                                type="text"
+                                value={data.source_reference}
+                                onChange={(e) =>
+                                    setData('source_reference', e.target.value)
+                                }
+                                placeholder="PP No. 76 Tahun 2020 tentang Jenis dan Tarif PNBP"
+                                className="mt-1 text-xs sm:text-sm"
+                            />
+                            <InputError
+                                message={errors.source_reference}
+                                className="mt-1"
+                            />
                         </div>
 
                         <div className="flex items-center gap-3 pt-2">
