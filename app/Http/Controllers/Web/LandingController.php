@@ -36,8 +36,11 @@ class LandingController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        $contact = json_decode(SiteSetting::getValue('contact', '{}'), true);
+
         return Inertia::render('public/services', [
             'services' => $services,
+            'contact' => $contact,
         ]);
     }
 
@@ -49,8 +52,17 @@ class LandingController extends Controller
 
         $service->load(['requirements', 'formFields']);
 
+        $services = Service::active()
+            ->select('id', 'code', 'name')
+            ->orderBy('sort_order')
+            ->get();
+
+        $contact = json_decode(SiteSetting::getValue('contact', '{}'), true);
+
         return Inertia::render('public/service-detail', [
             'service' => $service,
+            'services' => $services,
+            'contact' => $contact,
         ]);
     }
 }

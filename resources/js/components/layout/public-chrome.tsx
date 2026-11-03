@@ -50,8 +50,10 @@ export function PublicNav({ links }: { links?: NavLink[] }) {
               : '/dashboard';
 
     const items = links ?? [
-        { href: '/', label: 'Beranda' },
-        { href: '/layanan', label: 'Layanan' },
+        { href: '/#layanan', label: 'Layanan' },
+        { href: '/#alur', label: 'Alur' },
+        { href: '/#faq', label: 'FAQ' },
+        { href: '/#kontak', label: 'Kontak' },
     ];
 
     return (
@@ -75,7 +77,8 @@ export function PublicNav({ links }: { links?: NavLink[] }) {
 
                 <nav className="hidden items-center gap-1 md:flex">
                     {items.map((item) =>
-                        item.href.startsWith('#') ? (
+                        item.href.startsWith('#') ||
+                        item.href.startsWith('/#') ? (
                             <a
                                 key={item.href}
                                 href={item.href}

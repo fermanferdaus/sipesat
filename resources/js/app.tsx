@@ -6,9 +6,15 @@ import { queryClient } from '@/config/queryClient';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 
+const standalonePages = ['welcome', 'public/', 'auth/'];
+const isStandalone = (name: string) =>
+    standalonePages.some(
+        (prefix) => name === prefix || name.startsWith(prefix),
+    );
+
 void createInertiaApp({
     title: (title) => (title ? `${title}` : 'SIPESAT'),
-    layout: (name) => (name === 'welcome' ? null : AppLayout),
+    layout: (name) => (isStandalone(name) ? null : AppLayout),
     strictMode: true,
     withApp(app) {
         return (

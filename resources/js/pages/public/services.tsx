@@ -21,6 +21,11 @@ type ServiceItem = Pick<
 
 type Props = {
     services: ServiceItem[];
+    contact?: {
+        address?: string;
+        phone?: string;
+        email?: string;
+    };
 };
 
 const gridPattern =
@@ -33,7 +38,7 @@ function pad(n: number) {
     return String(n).padStart(2, '0');
 }
 
-export default function Services({ services }: Props) {
+export default function Services({ services, contact }: Props) {
     const { auth } = usePage().props;
 
     return (
@@ -190,7 +195,11 @@ export default function Services({ services }: Props) {
                 </div>
             </main>
 
-            <PublicFooter variant="compact" />
+            <PublicFooter
+                variant="full"
+                services={services}
+                contact={contact}
+            />
         </div>
     );
 }
