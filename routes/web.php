@@ -22,6 +22,7 @@ Route::get('/layanan/{service:code}', [LandingController::class, 'serviceDetail'
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::get('/login/petugas', [LoginController::class, 'showInternal'])->name('login.internal');
     Route::post('/login', [LoginController::class, 'store']);
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');

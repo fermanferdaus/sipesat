@@ -20,6 +20,11 @@ class LoginController extends Controller
         return Inertia::render('auth/login');
     }
 
+    public function showInternal(): Response
+    {
+        return Inertia::render('auth/internal-login');
+    }
+
     public function store(InternalLoginRequest $request): RedirectResponse
     {
         try {
