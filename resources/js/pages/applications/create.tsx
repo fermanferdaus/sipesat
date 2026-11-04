@@ -137,7 +137,7 @@ export default function CreateApplication({ service }: Props) {
                 <form onSubmit={submit} className="space-y-6">
                     {/* Section 1: Dynamic Form Fields */}
                     {service.form_fields && service.form_fields.length > 0 && (
-                        <div className="rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <h2 className="text-base font-bold text-slate-900">
                                 Data Kebutuhan Surat
                             </h2>
@@ -248,7 +248,7 @@ export default function CreateApplication({ service }: Props) {
 
                     {/* Section 2: Online Uploads */}
                     {onlineUploads.length > 0 && (
-                        <div className="rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <div className="flex items-center gap-2">
                                 <FileUp className="h-5 w-5 text-blue-700" />
                                 <h2 className="text-base font-bold text-slate-900">

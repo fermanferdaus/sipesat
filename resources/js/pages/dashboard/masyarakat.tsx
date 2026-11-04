@@ -175,7 +175,7 @@ export default function MasyarakatDashboard({
                 </div>
 
                 {/* Recent Applications Card */}
-                <div className="rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">

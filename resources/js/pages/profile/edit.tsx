@@ -90,7 +90,7 @@ export default function ProfileEdit({ profile }: Props) {
                     <div className="lg:col-span-2">
                         <form
                             onSubmit={handleSubmit}
-                            className="space-y-6 rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8"
+                            className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8"
                         >
                             <div className="border-b border-slate-100 pb-4">
                                 <h2 className="text-base font-bold text-slate-900">

@@ -194,7 +194,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             <Link
                                 key={app.id}
                                 href={`/pengajuan/${app.id}`}
-                                className="block rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-700/60 hover:bg-blue-50/20"
+                                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-700/60 hover:bg-blue-50/20"
                             >
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0">
