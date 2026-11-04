@@ -4,9 +4,9 @@ export default function AppLogo() {
             <img
                 src="/logo-polri.svg"
                 alt="Logo Polri"
-                className="h-8 w-8 object-contain drop-shadow-xs"
+                className="h-8 w-8 shrink-0 object-contain drop-shadow-xs"
             />
-            <div className="flex flex-col text-left">
+            <div className="flex flex-col text-left group-data-[collapsible=icon]:hidden">
                 <span className="text-sm leading-none font-extrabold tracking-tight text-slate-900">
                     SIPESAT
                 </span>

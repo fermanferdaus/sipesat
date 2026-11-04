@@ -131,13 +131,16 @@ export function AppSidebar() {
             variant="sidebar"
             className="border-r border-slate-200 bg-white"
         >
-            <SidebarHeader className="border-b border-blue-100 bg-blue-50/50 p-4">
+            <SidebarHeader className="border-b border-blue-100 bg-blue-50/50 p-4 group-data-[collapsible=icon]:p-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             asChild
                             className="hover:bg-transparent"
+                            tooltip={{
+                                children: 'SIPESAT Polres Tulang Bawang Barat',
+                            }}
                         >
                             <Link href="/" prefetch>
                                 <AppLogo />
@@ -152,44 +155,49 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="border-t border-slate-200 p-2">
-                <div className="text-xs">
-                    <div className="flex items-center justify-between px-2.5 py-2">
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate font-bold text-slate-800">
-                                {auth?.user?.name || auth?.user?.email}
-                            </p>
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                                <span className="font-mono text-[10px] font-bold tracking-wider text-blue-700 uppercase">
-                                    {role ? roleLabels[role] || role : 'Tamu'}
-                                </span>
-                                {unreadNotifications > 0 && (
-                                    <span className="font-mono text-[10px] font-bold text-red-600">
-                                        ({unreadNotifications})
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="mt-2 space-y-1">
-                        <Link
-                            href="/"
-                            className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                        >
-                            <Globe className="h-4 w-4 text-blue-700" />
-                            <span>Lihat Beranda Publik</span>
-                        </Link>
-                        <Link
-                            href="/logout"
-                            method="post"
-                            as="button"
-                            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-700"
-                        >
-                            <LogOut className="h-4 w-4" />
-                            <span>Keluar</span>
-                        </Link>
+                {/* User Info - Hidden in collapsed icon mode */}
+                <div className="px-2.5 py-2 group-data-[collapsible=icon]:hidden">
+                    <p className="truncate text-xs font-bold text-slate-800">
+                        {auth?.user?.name || auth?.user?.email}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-bold tracking-wider text-blue-700 uppercase">
+                            {role ? roleLabels[role] || role : 'Tamu'}
+                        </span>
+                        {unreadNotifications > 0 && (
+                            <span className="font-mono text-[10px] font-bold text-red-600">
+                                ({unreadNotifications})
+                            </span>
+                        )}
                     </div>
                 </div>
+
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            tooltip={{ children: 'Lihat Beranda Publik' }}
+                            className="font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        >
+                            <Link href="/">
+                                <Globe className="h-4 w-4 shrink-0 text-blue-700" />
+                                <span>Lihat Beranda Publik</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            tooltip={{ children: 'Keluar' }}
+                            className="font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                            <Link href="/logout" method="post" as="button">
+                                <LogOut className="h-4 w-4 shrink-0" />
+                                <span>Keluar</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
             </SidebarFooter>
         </Sidebar>
     );
