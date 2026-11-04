@@ -126,11 +126,19 @@ export function AppSidebar() {
     };
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar
+            collapsible="icon"
+            variant="sidebar"
+            className="border-r border-slate-200 bg-white"
+        >
+            <SidebarHeader className="border-b border-slate-200 p-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="hover:bg-transparent"
+                        >
                             <Link href="/" prefetch>
                                 <AppLogo />
                             </Link>
@@ -139,15 +147,15 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="p-2">
                 <NavMain items={navItems} />
             </SidebarContent>
 
-            <SidebarFooter>
-                <div className="border-t border-sidebar-border/60 p-2 text-xs">
-                    <div className="flex items-center justify-between px-2 py-1.5">
+            <SidebarFooter className="border-t border-slate-200 p-2">
+                <div className="text-xs">
+                    <div className="flex items-center justify-between px-2.5 py-2">
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium text-sidebar-foreground">
+                            <p className="truncate font-bold text-slate-800">
                                 {auth?.user?.name || auth?.user?.email}
                             </p>
                             <div className="mt-0.5 flex items-center gap-1.5">
@@ -155,8 +163,8 @@ export function AppSidebar() {
                                     {role ? roleLabels[role] || role : 'Tamu'}
                                 </span>
                                 {unreadNotifications > 0 && (
-                                    <span className="flex items-center text-[10px] text-blue-600">
-                                        {unreadNotifications} baru
+                                    <span className="font-mono text-[10px] font-bold text-red-600">
+                                        ({unreadNotifications})
                                     </span>
                                 )}
                             </div>
@@ -166,16 +174,16 @@ export function AppSidebar() {
                     <div className="mt-2 space-y-1">
                         <Link
                             href="/"
-                            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground transition hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                            className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                         >
-                            <Globe className="h-4 w-4" />
+                            <Globe className="h-4 w-4 text-blue-700" />
                             <span>Lihat Beranda Publik</span>
                         </Link>
                         <Link
                             href="/logout"
                             method="post"
                             as="button"
-                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-red-600 transition hover:bg-red-50 hover:text-red-700"
+                            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-700"
                         >
                             <LogOut className="h-4 w-4" />
                             <span>Keluar</span>
