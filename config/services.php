@@ -36,9 +36,9 @@ return [
     ],
 
     'google' => [
-        'client_id' => config('sipesat_google.client_id'),
-        'client_secret' => config('sipesat_google.client_secret'),
-        'redirect' => config('sipesat_google.redirect'),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URL', '/auth/google/callback'),
     ],
 
 ];
