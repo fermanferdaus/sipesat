@@ -22,8 +22,6 @@ Route::get('/layanan/{service:code}', [LandingController::class, 'serviceDetail'
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::get('/login/petugas', [LoginController::class, 'showInternal'])->name('login.internal');
-    Route::post('/login', [LoginController::class, 'store']);
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
@@ -43,8 +41,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengajuan/{application}/dokumen', [ApplicationController::class, 'uploadDocument'])->name('applications.upload');
         Route::post('/pengajuan/{application}/kirim-ulang', [ApplicationController::class, 'resubmit'])->name('applications.resubmit');
     });
+});
 
-    Route::middleware('role:petugas')->prefix('petugas')->name('staff.')->group(function () {
+Route::domain(config('app.internal_domain'))->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [LoginController::class, 'showInternal'])->name('login.internal');
+        Route::post('/login', [LoginController::class, 'store']);
+    });
+
+    Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('staff.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
         Route::get('/pengajuan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/pengajuan/{application}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'show'])->name('applications.show');
@@ -56,7 +61,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengajuan/{application}/serahkan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'recordPickup'])->name('applications.record-pickup');
     });
 
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::resource('/pengguna', UserController::class)->names('users')->only(['index', 'edit', 'update']);
         Route::resource('/layanan', ServiceController::class)->names('services')->parameters(['layanan' => 'service']);

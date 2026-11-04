@@ -42,12 +42,8 @@ export function PublicTopBar() {
 export function PublicNav({ links }: { links?: NavLink[] }) {
     const { auth } = usePage().props;
 
-    const userDashboardRoute =
-        auth?.user?.role === 'admin'
-            ? '/admin/dashboard'
-            : auth?.user?.role === 'petugas'
-              ? '/petugas/dashboard'
-              : '/dashboard';
+    const dashboardRoute =
+        auth?.user?.role === 'masyarakat' ? '/dashboard' : '/';
 
     const items = links ?? [
         { href: '/#layanan', label: 'Layanan' },
@@ -102,8 +98,12 @@ export function PublicNav({ links }: { links?: NavLink[] }) {
                     asChild
                     className="rounded-full bg-blue-600 px-5 text-sm font-semibold text-white shadow-[3px_3px_0_0_#1e3a8a] hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                 >
-                    <Link href={auth?.user ? userDashboardRoute : '/login'}>
-                        {auth?.user ? 'Dashboard' : 'Masuk'}
+                    <Link href={auth?.user ? dashboardRoute : '/login'}>
+                        {auth?.user?.role === 'masyarakat'
+                            ? 'Dashboard'
+                            : auth?.user
+                              ? 'Beranda'
+                              : 'Masuk'}
                     </Link>
                 </Button>
             </div>

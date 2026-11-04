@@ -1,5 +1,5 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import { Lock } from 'lucide-react';
 import { FormEventHandler } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,14 +29,6 @@ export default function InternalLogin() {
 
             <main className="flex flex-1 flex-col justify-center px-6 py-14">
                 <div className="mx-auto w-full max-w-md">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.15em] text-slate-400 uppercase transition-colors hover:text-white"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        Kembali ke Beranda
-                    </Link>
-
                     <div className="mt-8 rounded-3xl border border-white/10 bg-slate-900 p-8 shadow-[8px_8px_0_0_#1e3a8a] sm:p-10">
                         <div className="flex items-center gap-3">
                             <AppLogoIcon className="h-11 w-11" />

@@ -97,11 +97,7 @@ export default function Welcome({ services, faqs, contact }: Props) {
     const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
     const userDashboardRoute =
-        auth?.user?.role === 'admin'
-            ? '/admin/dashboard'
-            : auth?.user?.role === 'petugas'
-              ? '/petugas/dashboard'
-              : '/dashboard';
+        auth?.user?.role === 'masyarakat' ? '/dashboard' : '/';
 
     const categories = useMemo(() => {
         const units = Array.from(
