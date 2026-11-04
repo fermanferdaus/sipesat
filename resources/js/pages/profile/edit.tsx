@@ -1,5 +1,5 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Lock, ShieldCheck, User } from 'lucide-react';
+import { Lock, User } from 'lucide-react';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
@@ -326,21 +326,6 @@ export default function ProfileEdit({ profile }: Props) {
                                     </span>
                                 </div>
                             </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                            <div className="flex items-center gap-2">
-                                <ShieldCheck className="h-4 w-4 text-blue-700" />
-                                <h2 className="text-sm font-bold text-slate-900">
-                                    Perlindungan Privasi NIK
-                                </h2>
-                            </div>
-                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                                Sesuai ketentuan kerahasiaan data kependudukan,
-                                NIK Anda disimpan terenkripsi dan hanya
-                                ditampilkan sebagian (masking) kepada petugas
-                                loket.
-                            </p>
                         </div>
                     </div>
                 </div>

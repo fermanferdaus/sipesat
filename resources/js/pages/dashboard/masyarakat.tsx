@@ -78,7 +78,7 @@ export default function MasyarakatDashboard({
                                 size="sm"
                                 className="rounded-full bg-white px-6 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
                             >
-                                <Link href="/layanan" className="gap-2">
+                                <Link href="/pengajuan/buat" className="gap-2">
                                     <PlusCircle className="h-4 w-4 text-blue-700" />
                                     <span>Buat Pengajuan</span>
                                 </Link>
@@ -213,7 +213,7 @@ export default function MasyarakatDashboard({
                                 className="mt-5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                                 size="sm"
                             >
-                                <Link href="/layanan">
+                                <Link href="/pengajuan/buat">
                                     Buat Pengajuan Pertama
                                 </Link>
                             </Button>

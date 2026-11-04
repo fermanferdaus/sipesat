@@ -1,17 +1,25 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Bell, Check, CheckCheck, FileText } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import type { Notification } from '@/types/models';
+import { unwrapData } from '@/lib/utils';
+import type { LaravelPaginator, Notification } from '@/types/models';
 
 type Props = {
-    notifications: Notification[];
+    notifications: Notification[] | LaravelPaginator<Notification>;
 };
 
 const gridPattern =
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
 
 export default function NotificationsIndex({ notifications }: Props) {
+    const notifList = unwrapData(notifications);
+    const paginationLinks =
+        notifications && 'links' in notifications
+            ? notifications.links
+            : undefined;
+
     const handleMarkAsRead = (id: string) => {
         router.post(
             `/notifikasi/${id}/baca`,
@@ -32,7 +40,7 @@ export default function NotificationsIndex({ notifications }: Props) {
         );
     };
 
-    const unreadCount = notifications.filter((n) => !n.read_at).length;
+    const unreadCount = notifList.filter((n) => !n.read_at).length;
 
     return (
         <AppLayout
@@ -86,7 +94,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                 </div>
 
                 {/* Notifications List */}
-                {notifications.length === 0 ? (
+                {notifList.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">
                             <Bell className="h-7 w-7" />
@@ -101,7 +109,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {notifications.map((notif) => (
+                        {notifList.map((notif) => (
                             <div
                                 key={notif.id}
                                 className={`rounded-2xl p-5 transition-all ${
@@ -170,6 +178,8 @@ export default function NotificationsIndex({ notifications }: Props) {
                                 </div>
                             </div>
                         ))}
+
+                        <Pagination links={paginationLinks} />
                     </div>
                 )}
             </div>

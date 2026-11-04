@@ -26,13 +26,27 @@ class ApplicationController extends Controller
         $applications = $this->applicationService->listForUser(
             $request->user(),
             $request->query('status'),
+            $request->query('search'),
         );
 
         return Inertia::render('applications/index', [
             'applications' => $applications,
             'filters' => [
                 'status' => $request->query('status'),
+                'search' => $request->query('search'),
             ],
+        ]);
+    }
+
+    public function selectService(): Response
+    {
+        $services = Service::active()
+            ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
+            ->orderBy('sort_order')
+            ->get();
+
+        return Inertia::render('applications/select-service', [
+            'services' => $services,
         ]);
     }
 
@@ -80,7 +94,7 @@ class ApplicationController extends Controller
         }
 
         $application->load([
-            'service:id,name,code,pickup_instructions',
+            'service' => fn ($q) => $q->with(['formFields', 'requirements']),
             'documents.requirement:id,label',
             'statusHistories' => fn ($q) => $q->with('actor:id,name')->orderBy('created_at'),
         ]);

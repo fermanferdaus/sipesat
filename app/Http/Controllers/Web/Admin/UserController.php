@@ -44,6 +44,13 @@ class UserController extends Controller
 
     public function update(Request $request, User $pengguna): RedirectResponse
     {
+        if ($request->filled('role')) {
+            $roleId = Role::where('code', $request->input('role'))->value('id');
+            if ($roleId) {
+                $request->merge(['role_id' => $roleId]);
+            }
+        }
+
         $request->validate([
             'name' => 'nullable|string|max:255',
             'role_id' => 'nullable|exists:roles,id',

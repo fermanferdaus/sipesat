@@ -69,7 +69,7 @@ export default function CreateApplication({ service }: Props) {
         <AppLayout
             breadcrumbs={[
                 { title: 'Dashboard', href: '/dashboard' },
-                { title: 'Pengajuan', href: '/pengajuan' },
+                { title: 'Buat Pengajuan', href: '/pengajuan/buat' },
                 {
                     title: `Ajukan ${service.name}`,
                     href: `/pengajuan/buat/${service.code}`,
@@ -88,11 +88,11 @@ export default function CreateApplication({ service }: Props) {
                     />
                     <div className="relative">
                         <Link
-                            href="/layanan"
+                            href="/pengajuan/buat"
                             className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-blue-200 uppercase transition-colors hover:text-white"
                         >
                             <ArrowLeft className="h-3.5 w-3.5" />
-                            <span>Kembali ke Katalog Layanan</span>
+                            <span>Kembali ke Pilih Surat</span>
                         </Link>
                         <div className="mt-3 flex flex-wrap items-center gap-3">
                             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
@@ -398,7 +398,7 @@ export default function CreateApplication({ service }: Props) {
                                 variant="outline"
                                 className="h-11 rounded-full border-slate-300 px-6 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                             >
-                                <Link href="/layanan">Batal</Link>
+                                <Link href="/pengajuan/buat">Batal</Link>
                             </Button>
                         </div>
                     </div>

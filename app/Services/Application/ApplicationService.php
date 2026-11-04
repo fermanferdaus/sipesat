@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 
 class ApplicationService
 {
-    public function listForUser(User $user, ?string $status = null, int $perPage = 15): LengthAwarePaginator
+    public function listForUser(User $user, ?string $status = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
     {
         $query = Application::where('user_id', $user->id)
             ->with(['service:id,name,code'])
@@ -24,6 +24,13 @@ class ApplicationService
 
         if ($status) {
             $query->where('status', $status);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('registration_number', 'like', "%{$search}%")
+                    ->orWhereHas('service', fn ($sq) => $sq->where('name', 'like', "%{$search}%"));
+            });
         }
 
         return $query->paginate($perPage);

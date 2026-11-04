@@ -1,15 +1,20 @@
 import { Head, Link } from '@inertiajs/react';
 import { Clock, Eye, Layers, PlusCircle, Settings2 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Service } from '@/types/models';
+import { unwrapData } from '@/lib/utils';
+import type { LaravelPaginator, Service } from '@/types/models';
 
 type Props = {
-    services: Service[];
+    services: Service[] | LaravelPaginator<Service>;
 };
 
 export default function AdminServicesIndex({ services }: Props) {
+    const serviceList = unwrapData(services);
+    const paginationLinks =
+        services && 'links' in services ? services.links : undefined;
     const statusLabels: Record<string, string> = {
         draft: 'Draft',
         active: 'Aktif',
@@ -57,7 +62,7 @@ export default function AdminServicesIndex({ services }: Props) {
                 </div>
 
                 {/* Services List */}
-                {services.length === 0 ? (
+                {serviceList.length === 0 ? (
                     <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <Layers className="h-6 w-6" />
@@ -81,7 +86,7 @@ export default function AdminServicesIndex({ services }: Props) {
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {services.map((service) => (
+                        {serviceList.map((service) => (
                             <div
                                 key={service.id}
                                 className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 md:flex-row md:items-center"
@@ -171,6 +176,8 @@ export default function AdminServicesIndex({ services }: Props) {
                                 </div>
                             </div>
                         ))}
+
+                        <Pagination links={paginationLinks} />
                     </div>
                 )}
             </div>

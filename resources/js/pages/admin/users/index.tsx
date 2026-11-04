@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Edit2, Filter, RotateCcw, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,10 +13,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { unwrapData } from '@/lib/utils';
 import type { User } from '@/types/auth';
+import type { LaravelPaginator } from '@/types/models';
 
 type Props = {
-    users: User[];
+    users: User[] | LaravelPaginator<User>;
     filters: {
         role?: string;
         search?: string;
@@ -25,6 +28,9 @@ type Props = {
 export default function AdminUsersIndex({ users, filters }: Props) {
     const [role, setRole] = useState(filters.role ?? '');
     const [search, setSearch] = useState(filters.search ?? '');
+
+    const userList = unwrapData(users);
+    const paginationLinks = users && 'links' in users ? users.links : undefined;
 
     const handleFilter = () => {
         router.get(
@@ -131,7 +137,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                 </div>
 
                 {/* Users List */}
-                {users.length === 0 ? (
+                {userList.length === 0 ? (
                     <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <Users className="h-6 w-6" />
@@ -145,7 +151,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {users.map((user) => (
+                        {userList.map((user) => (
                             <div
                                 key={user.id}
                                 className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 sm:flex-row sm:items-center"
@@ -155,15 +161,30 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                                         <p className="text-sm font-semibold text-gray-900">
                                             {user.name}
                                         </p>
-                                        <Badge
-                                            variant="outline"
-                                            className={
-                                                roleColors[user.role] ??
-                                                'bg-gray-100 text-gray-700'
-                                            }
-                                        >
-                                            {roleLabels[user.role] ?? user.role}
-                                        </Badge>
+                                        {(() => {
+                                            const roleCode =
+                                                typeof user.role === 'object' &&
+                                                user.role !== null
+                                                    ? user.role.code
+                                                    : user.role;
+                                            const roleName =
+                                                typeof user.role === 'object' &&
+                                                user.role !== null
+                                                    ? user.role.name
+                                                    : (roleLabels[roleCode] ??
+                                                      roleCode);
+                                            return (
+                                                <Badge
+                                                    variant="outline"
+                                                    className={
+                                                        roleColors[roleCode] ??
+                                                        'border-gray-200 bg-gray-100 text-gray-700'
+                                                    }
+                                                >
+                                                    {roleName}
+                                                </Badge>
+                                            );
+                                        })()}
                                         {!user.has_complete_profile && (
                                             <Badge
                                                 variant="outline"
@@ -195,6 +216,8 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                                 </div>
                             </div>
                         ))}
+
+                        <Pagination links={paginationLinks} />
                     </div>
                 )}
             </div>

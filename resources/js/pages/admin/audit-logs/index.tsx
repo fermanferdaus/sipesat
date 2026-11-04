@@ -2,13 +2,15 @@ import { Head, router } from '@inertiajs/react';
 import { Filter, RotateCcw, ScrollText, Search } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { AuditLog } from '@/types/models';
+import { unwrapData } from '@/lib/utils';
+import type { AuditLog, LaravelPaginator } from '@/types/models';
 
 type Props = {
-    logs: AuditLog[];
+    logs: AuditLog[] | LaravelPaginator<AuditLog>;
     filters: {
         action?: string;
         dateFrom?: string;
@@ -20,6 +22,9 @@ export default function AdminAuditLogsIndex({ logs, filters }: Props) {
     const [action, setAction] = useState(filters.action ?? '');
     const [dateFrom, setDateFrom] = useState(filters.dateFrom ?? '');
     const [dateTo, setDateTo] = useState(filters.dateTo ?? '');
+
+    const logList = unwrapData(logs);
+    const paginationLinks = logs && 'links' in logs ? logs.links : undefined;
 
     const handleFilter = () => {
         router.get(
@@ -123,7 +128,7 @@ export default function AdminAuditLogsIndex({ logs, filters }: Props) {
                 </div>
 
                 {/* Audit Logs List */}
-                {logs.length === 0 ? (
+                {logList.length === 0 ? (
                     <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <ScrollText className="h-6 w-6" />
@@ -137,7 +142,7 @@ export default function AdminAuditLogsIndex({ logs, filters }: Props) {
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {logs.map((log) => (
+                        {logList.map((log) => (
                             <div
                                 key={log.id}
                                 className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200"
@@ -203,6 +208,8 @@ export default function AdminAuditLogsIndex({ logs, filters }: Props) {
                                 </div>
                             </div>
                         ))}
+
+                        <Pagination links={paginationLinks} />
                     </div>
                 )}
             </div>

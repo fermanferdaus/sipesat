@@ -21,8 +21,13 @@ type Props = {
 export default function AdminEditUser({ user }: Props) {
     const { flash } = usePage().props;
 
+    const initialRole =
+        typeof user.role === 'object' && user.role !== null
+            ? user.role.code
+            : (user.role ?? 'masyarakat');
+
     const { data, setData, put, processing, errors } = useForm({
-        role: user.role,
+        role: initialRole,
     });
 
     const submit: FormEventHandler = (e) => {

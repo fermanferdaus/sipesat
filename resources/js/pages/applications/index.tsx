@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { Pagination } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,14 +19,16 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { unwrapData } from '@/lib/utils';
 import {
     STATUS_LABELS,
     type Application,
     type ApplicationStatus,
+    type LaravelPaginator,
 } from '@/types/models';
 
 type Props = {
-    applications: Application[];
+    applications: Application[] | LaravelPaginator<Application>;
     filters: {
         status?: ApplicationStatus;
         search?: string;
@@ -39,6 +42,12 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
     const { flash } = usePage().props;
     const [status, setStatus] = useState(filters.status ?? '');
     const [search, setSearch] = useState(filters.search ?? '');
+
+    const appList = unwrapData(applications);
+    const paginationLinks =
+        applications && 'links' in applications
+            ? applications.links
+            : undefined;
 
     const handleFilter = () => {
         router.get(
@@ -93,7 +102,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             size="sm"
                             className="shrink-0 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
                         >
-                            <Link href="/layanan" className="gap-2">
+                            <Link href="/pengajuan/buat" className="gap-2">
                                 <PlusCircle className="h-4 w-4 text-blue-700" />
                                 <span>Buat Pengajuan Baru</span>
                             </Link>
@@ -168,7 +177,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                 </div>
 
                 {/* Application List */}
-                {applications.length === 0 ? (
+                {appList.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">
                             <FileText className="h-7 w-7" />
@@ -185,12 +194,14 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             className="mt-5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                             size="sm"
                         >
-                            <Link href="/layanan">Ajukan Permohonan</Link>
+                            <Link href="/pengajuan/buat">
+                                Ajukan Permohonan
+                            </Link>
                         </Button>
                     </div>
                 ) : (
                     <div className="space-y-3">
-                        {applications.map((app) => (
+                        {appList.map((app) => (
                             <Link
                                 key={app.id}
                                 href={`/pengajuan/${app.id}`}
@@ -231,6 +242,8 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 </div>
                             </Link>
                         ))}
+
+                        <Pagination links={paginationLinks} />
                     </div>
                 )}
             </div>
