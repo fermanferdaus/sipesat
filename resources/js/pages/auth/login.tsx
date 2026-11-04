@@ -1,5 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { ShieldCheck } from 'lucide-react';
 import { PublicFooter, PublicTopBar } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 
@@ -34,7 +34,7 @@ export default function Login() {
                         />
                         <div>
                             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                                Masuk SIPESAT
+                                Masuk
                             </h1>
                             <p className="mt-0.5 font-mono text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                                 Polres Tulang Bawang Barat
@@ -91,21 +91,13 @@ export default function Login() {
                                     fill="#EA4335"
                                 />
                             </svg>
-                            Masuk / Daftar dengan Akun Google
+                            Masuk dengan Akun Google
                         </a>
                     </Button>
                     <p className="mt-3 text-center text-[11px] text-slate-500">
                         Satu akun untuk semua layanan surat resmi Polres Tulang
                         Bawang Barat
                     </p>
-
-                    <Link
-                        href="/"
-                        className="mt-8 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[11px] font-medium text-slate-500 hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3 w-3" />
-                        Kembali ke Beranda Layanan
-                    </Link>
                 </section>
             </main>
 
