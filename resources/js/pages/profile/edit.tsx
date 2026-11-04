@@ -19,6 +19,9 @@ type Props = {
     profile: UserProfile | null;
 };
 
+const gridPattern =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
+
 export default function ProfileEdit({ profile }: Props) {
     const { flash, auth } = usePage().props;
 
@@ -47,18 +50,25 @@ export default function ProfileEdit({ profile }: Props) {
             <Head title="Profil Saya — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Header */}
-                <div className="flex flex-col gap-1">
-                    <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
-                        Identitas Pemohon
-                    </p>
-                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                        Profil Saya
-                    </h1>
-                    <p className="text-sm text-slate-600">
-                        Lengkapi NIK dan identitas diri Anda untuk memulai
-                        permohonan surat kepolisian resmi.
-                    </p>
+                {/* Hero Blue Banner */}
+                <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0"
+                        style={{ backgroundImage: gridPattern }}
+                    />
+                    <div className="relative">
+                        <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-200 uppercase">
+                            Identitas Pemohon
+                        </p>
+                        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                            Profil Saya
+                        </h1>
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100">
+                            Lengkapi NIK dan data diri kependudukan Anda untuk
+                            memulai permohonan surat kepolisian resmi.
+                        </p>
+                    </div>
                 </div>
 
                 {flash?.message && (
@@ -80,8 +90,18 @@ export default function ProfileEdit({ profile }: Props) {
                     <div className="lg:col-span-2">
                         <form
                             onSubmit={handleSubmit}
-                            className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8"
+                            className="space-y-6 rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8"
                         >
+                            <div className="border-b border-slate-100 pb-4">
+                                <h2 className="text-base font-bold text-slate-900">
+                                    Data Pribadi Sesuai KTP
+                                </h2>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Pastikan nama dan NIK sesuai dengan dokumen
+                                    asli
+                                </p>
+                            </div>
+
                             <div>
                                 <Label
                                     htmlFor="full_name"
@@ -281,24 +301,24 @@ export default function ProfileEdit({ profile }: Props) {
 
                     {/* Sidebar / Info Column */}
                     <div className="space-y-5">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="rounded-2xl border-2 border-blue-700 bg-blue-50/60 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-2">
                                 <User className="h-4 w-4 text-blue-700" />
-                                <h2 className="text-sm font-bold text-slate-900">
+                                <h2 className="text-sm font-bold text-blue-900">
                                     Informasi Akun
                                 </h2>
                             </div>
                             <div className="mt-4 space-y-3 text-xs">
                                 <div>
-                                    <span className="block font-medium text-slate-400">
+                                    <span className="block font-medium text-slate-500">
                                         Email Terdaftar
                                     </span>
-                                    <span className="font-mono font-semibold text-slate-800">
+                                    <span className="font-mono font-bold text-slate-900">
                                         {auth?.user?.email}
                                     </span>
                                 </div>
-                                <div className="border-t border-slate-100 pt-3">
-                                    <span className="block font-medium text-slate-400">
+                                <div className="border-t border-blue-100 pt-3">
+                                    <span className="block font-medium text-slate-500">
                                         Peran Sistem
                                     </span>
                                     <span className="font-mono text-xs font-bold tracking-wider text-blue-700 uppercase">
@@ -308,18 +328,18 @@ export default function ProfileEdit({ profile }: Props) {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border-2 border-blue-700 bg-blue-50/50 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-2">
                                 <ShieldCheck className="h-4 w-4 text-blue-700" />
-                                <h2 className="text-sm font-bold text-blue-900">
+                                <h2 className="text-sm font-bold text-slate-900">
                                     Perlindungan Privasi NIK
                                 </h2>
                             </div>
-                            <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                            <p className="mt-2 text-xs leading-relaxed text-slate-600">
                                 Sesuai ketentuan kerahasiaan data kependudukan,
-                                NIK hanya ditampilkan sebagian (masking) kepada
-                                petugas untuk menjaga kerahasiaan identitas
-                                Anda.
+                                NIK Anda disimpan terenkripsi dan hanya
+                                ditampilkan sebagian (masking) kepada petugas
+                                loket.
                             </p>
                         </div>
                     </div>

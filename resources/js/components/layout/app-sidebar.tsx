@@ -131,7 +131,7 @@ export function AppSidebar() {
             variant="sidebar"
             className="border-r border-slate-200 bg-white"
         >
-            <SidebarHeader className="border-b border-slate-200 p-4">
+            <SidebarHeader className="border-b border-blue-100 bg-blue-50/50 p-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton

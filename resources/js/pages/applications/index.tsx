@@ -32,6 +32,9 @@ type Props = {
     };
 };
 
+const gridPattern =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
+
 export default function ApplicationsIndex({ applications, filters }: Props) {
     const { flash } = usePage().props;
     const [status, setStatus] = useState(filters.status ?? '');
@@ -64,30 +67,38 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
             <Head title="Pengajuan Saya — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
-                            Riwayat Permohonan
-                        </p>
-                        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                            Daftar Pengajuan Saya
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-600">
-                            Pantau riwayat dan perkembangan proses berkas surat
-                            Anda secara terperinci.
-                        </p>
+                {/* Hero Blue Banner */}
+                <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0"
+                        style={{ backgroundImage: gridPattern }}
+                    />
+                    <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-200 uppercase">
+                                Riwayat Permohonan
+                            </p>
+                            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                                Daftar Pengajuan Saya
+                            </h1>
+                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100">
+                                Pantau riwayat dan perkembangan proses
+                                verifikasi berkas surat kepolisian Anda secara
+                                terperinci.
+                            </p>
+                        </div>
+                        <Button
+                            asChild
+                            size="sm"
+                            className="shrink-0 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                        >
+                            <Link href="/layanan" className="gap-2">
+                                <PlusCircle className="h-4 w-4 text-blue-700" />
+                                <span>Buat Pengajuan Baru</span>
+                            </Link>
+                        </Button>
                     </div>
-                    <Button
-                        asChild
-                        size="sm"
-                        className="rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
-                    >
-                        <Link href="/layanan" className="gap-1.5">
-                            <PlusCircle className="h-4 w-4" />
-                            <span>Buat Pengajuan Baru</span>
-                        </Link>
-                    </Button>
                 </div>
 
                 {flash?.message && (
@@ -183,7 +194,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             <Link
                                 key={app.id}
                                 href={`/pengajuan/${app.id}`}
-                                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-700/40"
+                                className="block rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-700/60 hover:bg-blue-50/20"
                             >
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0">
@@ -210,7 +221,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <span className="font-mono text-xs font-bold tracking-wider text-blue-700 uppercase">
+                                        <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-blue-700 uppercase">
                                             {STATUS_LABELS[
                                                 app.status as ApplicationStatus
                                             ] ?? app.status}

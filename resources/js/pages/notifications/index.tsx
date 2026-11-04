@@ -8,6 +8,9 @@ type Props = {
     notifications: Notification[];
 };
 
+const gridPattern =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
+
 export default function NotificationsIndex({ notifications }: Props) {
     const handleMarkAsRead = (id: string) => {
         router.post(
@@ -41,39 +44,45 @@ export default function NotificationsIndex({ notifications }: Props) {
             <Head title="Notifikasi Pelayanan — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
-                            Pusat Pesan
-                        </p>
-                        <div className="mt-1 flex items-center gap-3">
-                            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                                Notifikasi Pelayanan
-                            </h1>
-                            {unreadCount > 0 && (
-                                <span className="font-mono text-xs font-bold tracking-wider text-red-600 uppercase">
-                                    [{unreadCount} Baru]
-                                </span>
-                            )}
+                {/* Hero Blue Banner */}
+                <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0"
+                        style={{ backgroundImage: gridPattern }}
+                    />
+                    <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-200 uppercase">
+                                Pusat Pesan & Informasi
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-3">
+                                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                                    Notifikasi Pelayanan
+                                </h1>
+                                {unreadCount > 0 && (
+                                    <span className="rounded-full bg-red-600 px-3 py-0.5 font-mono text-xs font-bold tracking-wider text-white uppercase shadow-[2px_2px_0_0_#991b1b]">
+                                        {unreadCount} Baru
+                                    </span>
+                                )}
+                            </div>
+                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100">
+                                Pemberitahuan status berkas, verifikasi petugas,
+                                dan instruksi pengambilan surat kepolisian Anda.
+                            </p>
                         </div>
-                        <p className="mt-1 text-sm text-slate-600">
-                            Pemberitahuan perubahan status berkas dan instruksi
-                            operasional loket resmi.
-                        </p>
-                    </div>
 
-                    {unreadCount > 0 && (
-                        <Button
-                            onClick={handleMarkAllAsRead}
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                            <CheckCheck className="h-4 w-4 text-blue-700" />
-                            <span>Tandai Semua Dibaca</span>
-                        </Button>
-                    )}
+                        {unreadCount > 0 && (
+                            <Button
+                                onClick={handleMarkAllAsRead}
+                                size="sm"
+                                className="shrink-0 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                            >
+                                <CheckCheck className="h-4 w-4 text-blue-700" />
+                                <span>Tandai Semua Dibaca</span>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {/* Notifications List */}

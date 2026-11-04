@@ -13,6 +13,9 @@ type Props = {
     service: Service;
 };
 
+const gridPattern =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
+
 export default function CreateApplication({ service }: Props) {
     const { flash, errors } = usePage().props;
     const [formData, setFormData] = useState<Record<string, string>>({});
@@ -76,26 +79,46 @@ export default function CreateApplication({ service }: Props) {
             <Head title={`Ajukan ${service.name} — SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Header */}
-                <div className="flex flex-col gap-2">
-                    <Link
-                        href="/layanan"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase transition-colors hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Katalog Layanan</span>
-                    </Link>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                            {service.name}
-                        </h1>
-                        <span className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
-                            [{service.code.toUpperCase()}]
-                        </span>
+                {/* Hero Blue Banner */}
+                <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0"
+                        style={{ backgroundImage: gridPattern }}
+                    />
+                    <div className="relative">
+                        <Link
+                            href="/layanan"
+                            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-blue-200 uppercase transition-colors hover:text-white"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            <span>Kembali ke Katalog Layanan</span>
+                        </Link>
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                                {service.name}
+                            </h1>
+                            <span className="rounded-lg bg-blue-700/80 px-2.5 py-1 font-mono text-xs font-bold tracking-[0.2em] text-blue-100 uppercase">
+                                [{service.code.toUpperCase()}]
+                            </span>
+                        </div>
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100">
+                            {service.description}
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-blue-100">
+                            {service.estimated_duration && (
+                                <span className="rounded-full bg-blue-700/80 px-3 py-1 font-mono">
+                                    Estimasi Pelayanan:{' '}
+                                    {service.estimated_duration}
+                                </span>
+                            )}
+                            {service.estimated_cost && (
+                                <span className="rounded-full bg-blue-700/80 px-3 py-1 font-mono">
+                                    Biaya: {service.estimated_cost}
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <p className="text-sm text-slate-600">
-                        {service.description}
-                    </p>
                 </div>
 
                 {flash?.message && (
@@ -114,7 +137,7 @@ export default function CreateApplication({ service }: Props) {
                 <form onSubmit={submit} className="space-y-6">
                     {/* Section 1: Dynamic Form Fields */}
                     {service.form_fields && service.form_fields.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                        <div className="rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <h2 className="text-base font-bold text-slate-900">
                                 Data Kebutuhan Surat
                             </h2>
@@ -225,7 +248,7 @@ export default function CreateApplication({ service }: Props) {
 
                     {/* Section 2: Online Uploads */}
                     {onlineUploads.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                        <div className="rounded-2xl border border-l-4 border-slate-200 border-l-blue-600 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <div className="flex items-center gap-2">
                                 <FileUp className="h-5 w-5 text-blue-700" />
                                 <h2 className="text-base font-bold text-slate-900">
