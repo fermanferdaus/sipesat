@@ -32,14 +32,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
 
-    Route::middleware(['role:masyarakat', 'profile.complete'])->group(function () {
+    Route::middleware(['role:masyarakat'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'masyarakat'])->name('dashboard');
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
-        Route::get('/pengajuan/buat/{service:code}', [ApplicationController::class, 'create'])->name('applications.create');
-        Route::post('/pengajuan', [ApplicationController::class, 'store'])->name('applications.store');
         Route::get('/pengajuan/{application}', [ApplicationController::class, 'show'])->name('applications.show');
-        Route::post('/pengajuan/{application}/dokumen', [ApplicationController::class, 'uploadDocument'])->name('applications.upload');
-        Route::post('/pengajuan/{application}/kirim-ulang', [ApplicationController::class, 'resubmit'])->name('applications.resubmit');
+
+        Route::middleware('profile.complete')->group(function () {
+            Route::get('/pengajuan/buat/{service:code}', [ApplicationController::class, 'create'])->name('applications.create');
+            Route::post('/pengajuan', [ApplicationController::class, 'store'])->name('applications.store');
+            Route::post('/pengajuan/{application}/dokumen', [ApplicationController::class, 'uploadDocument'])->name('applications.upload');
+            Route::post('/pengajuan/{application}/kirim-ulang', [ApplicationController::class, 'resubmit'])->name('applications.resubmit');
+        });
     });
 });
 

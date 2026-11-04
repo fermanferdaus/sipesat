@@ -20,11 +20,7 @@ class GoogleAuthController extends Controller
     public function callback(): RedirectResponse
     {
         try {
-            $user = $this->authService->handleGoogleCallback();
-
-            if (! $user->hasCompleteProfile()) {
-                return redirect()->route('profile.edit');
-            }
+            $this->authService->handleGoogleCallback();
 
             return redirect()->route('dashboard');
         } catch (\Throwable $e) {
