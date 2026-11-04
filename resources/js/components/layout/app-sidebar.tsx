@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/layout/app-logo';
 import { NavMain } from '@/components/layout/nav-main';
-import { Badge } from '@/components/ui/badge';
 import {
     Sidebar,
     SidebarContent,
@@ -152,12 +151,9 @@ export function AppSidebar() {
                                 {auth?.user?.name || auth?.user?.email}
                             </p>
                             <div className="mt-0.5 flex items-center gap-1.5">
-                                <Badge
-                                    variant="secondary"
-                                    className="h-4 px-1 text-[10px] tracking-wider uppercase"
-                                >
+                                <span className="font-mono text-[10px] font-bold tracking-wider text-blue-700 uppercase">
                                     {role ? roleLabels[role] || role : 'Tamu'}
-                                </Badge>
+                                </span>
                                 {unreadNotifications > 0 && (
                                     <span className="flex items-center text-[10px] text-blue-600">
                                         {unreadNotifications} baru
@@ -179,7 +175,7 @@ export function AppSidebar() {
                             href="/logout"
                             method="post"
                             as="button"
-                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-red-600 transition hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
+                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-red-600 transition hover:bg-red-50 hover:text-red-700"
                         >
                             <LogOut className="h-4 w-4" />
                             <span>Keluar</span>

@@ -1,11 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Bell, FileText, PlusCircle } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     STATUS_LABELS,
-    STATUS_COLORS,
     type Application,
     type ApplicationStatus,
 } from '@/types/models';
@@ -26,39 +24,44 @@ export default function MasyarakatDashboard({
 
     return (
         <AppLayout breadcrumbs={[{ title: 'Dashboard', href: '/dashboard' }]}>
-            <Head title="Dashboard Pemohon - SIPESAT" />
+            <Head title="Dashboard Pemohon — SIPESAT" />
 
-            <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+            <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
                 {/* Header Welcome Bar */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+                        <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
+                            Portal Pemohon Surat
+                        </p>
+                        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                             Selamat Datang, {auth?.user?.name || 'Pemohon'}
                         </h1>
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+                        <p className="mt-1 text-sm text-slate-600">
                             Pantau proses dan status berkas permohonan surat
                             kepolisian Anda secara berkala.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button asChild variant="outline" size="sm">
-                            <Link href="/notifikasi" className="gap-1.5">
-                                <Bell className="h-4 w-4" />
+                    <div className="flex items-center gap-3">
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            <Link href="/notifikasi" className="gap-2">
+                                <Bell className="h-4 w-4 text-blue-700" />
                                 <span>Notifikasi</span>
                                 {unreadNotifications > 0 && (
-                                    <Badge
-                                        variant="destructive"
-                                        className="h-4 px-1 text-[10px]"
-                                    >
-                                        {unreadNotifications}
-                                    </Badge>
+                                    <span className="font-mono text-[10px] font-bold text-red-600">
+                                        ({unreadNotifications})
+                                    </span>
                                 )}
                             </Link>
                         </Button>
                         <Button
                             asChild
                             size="sm"
-                            className="bg-blue-700 text-white hover:bg-blue-800"
+                            className="rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                         >
                             <Link href="/layanan" className="gap-1.5">
                                 <PlusCircle className="h-4 w-4" />
@@ -71,10 +74,10 @@ export default function MasyarakatDashboard({
                 {/* Flash Alert */}
                 {flash?.message && (
                     <div
-                        className={`rounded-lg border p-3.5 text-xs font-medium ${
+                        className={`rounded-2xl border p-4 text-xs font-semibold ${
                             flash.type === 'error'
                                 ? 'border-red-200 bg-red-50 text-red-700'
-                                : 'border-green-200 bg-green-50 text-green-700'
+                                : 'border-blue-200 bg-blue-50 text-blue-700'
                         }`}
                     >
                         {flash.message}
@@ -83,78 +86,78 @@ export default function MasyarakatDashboard({
 
                 {/* Metrics Grid */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                        <p className="text-xs font-medium tracking-wider text-gray-500 uppercase">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <p className="font-mono text-xs font-bold tracking-wider text-slate-500 uppercase">
                             Total Pengajuan
                         </p>
-                        <p className="mt-2 text-3xl font-extrabold text-gray-900">
+                        <p className="mt-2 text-3xl font-extrabold text-slate-900">
                             {total}
                         </p>
-                        <p className="mt-1 text-[11px] text-gray-500">
+                        <p className="mt-1 text-xs text-slate-500">
                             Semua permohonan yang pernah diajukan
                         </p>
                     </div>
-                    <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-5 shadow-xs">
-                        <p className="text-xs font-medium tracking-wider text-blue-700 uppercase">
+                    <div className="rounded-2xl border-2 border-blue-700 bg-blue-50/40 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <p className="font-mono text-xs font-bold tracking-wider text-blue-700 uppercase">
                             Menunggu Verifikasi
                         </p>
                         <p className="mt-2 text-3xl font-extrabold text-blue-700">
                             {statusCounts.pending_verification ?? 0}
                         </p>
-                        <p className="mt-1 text-[11px] text-blue-600/80">
+                        <p className="mt-1 text-xs text-blue-700/80">
                             Menunggu pemeriksaan berkas oleh petugas
                         </p>
                     </div>
-                    <div className="rounded-xl border border-green-100 bg-green-50/40 p-5 shadow-xs">
-                        <p className="text-xs font-medium tracking-wider text-green-700 uppercase">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <p className="font-mono text-xs font-bold tracking-wider text-slate-500 uppercase">
                             Siap Diambil di Loket
                         </p>
-                        <p className="mt-2 text-3xl font-extrabold text-green-700">
+                        <p className="mt-2 text-3xl font-extrabold text-slate-900">
                             {statusCounts.ready_for_pickup ?? 0}
                         </p>
-                        <p className="mt-1 text-[11px] text-green-600/80">
-                            Surat selesai dicetak, silakan ambil fisik
+                        <p className="mt-1 text-xs text-slate-500">
+                            Surat selesai diproses loket fisik
                         </p>
                     </div>
                 </div>
 
                 {/* Recent Applications Card */}
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                    <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div>
-                            <h2 className="text-sm font-semibold text-gray-900">
+                            <h2 className="text-base font-bold text-slate-900">
                                 Pengajuan Terbaru
                             </h2>
-                            <p className="text-xs text-gray-500">
-                                5 permohonan terkini Anda
+                            <p className="text-xs text-slate-500">
+                                5 permohonan surat terkini Anda
                             </p>
                         </div>
                         <Button asChild variant="ghost" size="sm">
                             <Link
                                 href="/pengajuan"
-                                className="gap-1 text-xs text-blue-700 hover:text-blue-800"
+                                className="gap-1 font-mono text-xs font-bold text-blue-700 hover:text-blue-800"
                             >
                                 <span>Lihat Semua</span>
-                                <ArrowRight className="h-3 w-3" />
+                                <ArrowRight className="h-3.5 w-3.5" />
                             </Link>
                         </Button>
                     </div>
 
                     {recentApplications.length === 0 ? (
                         <div className="py-12 text-center">
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">
                                 <FileText className="h-6 w-6" />
                             </div>
-                            <h3 className="mt-3 text-sm font-semibold text-gray-900">
+                            <h3 className="mt-3 text-sm font-bold text-slate-900">
                                 Belum ada riwayat permohonan
                             </h3>
-                            <p className="mt-1 text-xs text-gray-500">
+                            <p className="mt-1 text-xs text-slate-500">
                                 Mulai ajukan permohonan surat kepolisian secara
                                 online sekarang.
                             </p>
                             <Button
                                 asChild
-                                className="mt-4 bg-blue-700 text-white hover:bg-blue-800"
+                                className="mt-5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                                 size="sm"
                             >
                                 <Link href="/layanan">
@@ -163,26 +166,26 @@ export default function MasyarakatDashboard({
                             </Button>
                         </div>
                     ) : (
-                        <div className="mt-4 divide-y divide-gray-100">
+                        <div className="mt-4 divide-y divide-slate-100">
                             {recentApplications.map((app) => (
                                 <Link
                                     key={app.id}
                                     href={`/pengajuan/${app.id}`}
-                                    className="flex flex-col justify-between gap-3 py-3.5 transition hover:bg-gray-50/70 sm:flex-row sm:items-center sm:px-2"
+                                    className="flex flex-col justify-between gap-3 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:px-3"
                                 >
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-mono text-xs font-semibold text-gray-900">
+                                            <span className="font-mono text-xs font-bold text-slate-900">
                                                 {app.registration_number}
                                             </span>
-                                            <span className="text-gray-300">
+                                            <span className="text-slate-300">
                                                 •
                                             </span>
-                                            <span className="truncate text-xs font-medium text-gray-700">
+                                            <span className="truncate text-xs font-semibold text-slate-700">
                                                 {app.service?.name}
                                             </span>
                                         </div>
-                                        <p className="mt-1 text-[11px] text-gray-500">
+                                        <p className="mt-1 text-xs text-slate-500">
                                             Diajukan pada{' '}
                                             {new Date(
                                                 app.created_at,
@@ -194,18 +197,12 @@ export default function MasyarakatDashboard({
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <Badge
-                                            className={
-                                                STATUS_COLORS[
-                                                    app.status as ApplicationStatus
-                                                ]
-                                            }
-                                        >
+                                        <span className="font-mono text-[11px] font-bold tracking-wider text-blue-700 uppercase">
                                             {STATUS_LABELS[
                                                 app.status as ApplicationStatus
                                             ] ?? app.status}
-                                        </Badge>
-                                        <ArrowRight className="hidden h-4 w-4 text-gray-400 sm:block" />
+                                        </span>
+                                        <ArrowRight className="hidden h-4 w-4 text-slate-400 sm:block" />
                                     </div>
                                 </Link>
                             ))}

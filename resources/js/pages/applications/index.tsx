@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -21,7 +20,6 @@ import {
 } from '@/components/ui/select';
 import {
     STATUS_LABELS,
-    STATUS_COLORS,
     type Application,
     type ApplicationStatus,
 } from '@/types/models';
@@ -63,16 +61,19 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                 { title: 'Pengajuan Saya', href: '/pengajuan' },
             ]}
         >
-            <Head title="Pengajuan Saya - SIPESAT" />
+            <Head title="Pengajuan Saya — SIPESAT" />
 
-            <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+            <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
                 {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+                        <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
+                            Riwayat Permohonan
+                        </p>
+                        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                             Daftar Pengajuan Saya
                         </h1>
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+                        <p className="mt-1 text-sm text-slate-600">
                             Pantau riwayat dan perkembangan proses berkas surat
                             Anda secara terperinci.
                         </p>
@@ -80,7 +81,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                     <Button
                         asChild
                         size="sm"
-                        className="bg-blue-700 text-white hover:bg-blue-800"
+                        className="rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                     >
                         <Link href="/layanan" className="gap-1.5">
                             <PlusCircle className="h-4 w-4" />
@@ -91,10 +92,10 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
 
                 {flash?.message && (
                     <div
-                        className={`rounded-lg border p-3.5 text-xs font-medium ${
+                        className={`rounded-2xl border p-4 text-xs font-semibold ${
                             flash.type === 'error'
                                 ? 'border-red-200 bg-red-50 text-red-700'
-                                : 'border-green-200 bg-green-50 text-green-700'
+                                : 'border-blue-200 bg-blue-50 text-blue-700'
                         }`}
                     >
                         {flash.message}
@@ -102,15 +103,15 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                 )}
 
                 {/* Filters */}
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="flex flex-col gap-3 sm:flex-row">
                         <div className="relative flex-1">
-                            <Search className="absolute top-2.5 left-3 h-4 w-4 text-gray-400" />
+                            <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                             <Input
                                 placeholder="Cari nomor registrasi..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="pl-9 text-xs sm:text-sm"
+                                className="h-11 rounded-xl border-slate-300 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                             />
                         </div>
                         <Select
@@ -119,7 +120,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 setStatus(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="w-full text-xs sm:w-56 sm:text-sm">
+                            <SelectTrigger className="h-11 w-full rounded-xl border-slate-300 text-sm text-slate-900 focus-visible:border-blue-700 sm:w-56">
                                 <SelectValue placeholder="Semua Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -137,7 +138,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             <Button
                                 onClick={handleFilter}
                                 size="sm"
-                                className="gap-1.5 bg-blue-700 text-white hover:bg-blue-800"
+                                className="h-11 rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                             >
                                 <Filter className="h-3.5 w-3.5" />
                                 <span>Terapkan</span>
@@ -146,7 +147,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 onClick={handleReset}
                                 variant="outline"
                                 size="sm"
-                                className="gap-1.5"
+                                className="h-11 rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                             >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 <span>Reset</span>
@@ -157,20 +158,20 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
 
                 {/* Application List */}
                 {applications.length === 0 ? (
-                    <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
-                            <FileText className="h-6 w-6" />
+                    <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">
+                            <FileText className="h-7 w-7" />
                         </div>
-                        <h3 className="mt-3 text-sm font-semibold text-gray-900">
+                        <h3 className="mt-4 text-base font-bold text-slate-900">
                             Tidak ada pengajuan ditemukan
                         </h3>
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-slate-500">
                             Coba ubah kata kunci filter atau ajukan permohonan
-                            baru.
+                            surat baru.
                         </p>
                         <Button
                             asChild
-                            className="mt-4 bg-blue-700 text-white hover:bg-blue-800"
+                            className="mt-5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                             size="sm"
                         >
                             <Link href="/layanan">Ajukan Permohonan</Link>
@@ -182,22 +183,22 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             <Link
                                 key={app.id}
                                 href={`/pengajuan/${app.id}`}
-                                className="block rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+                                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-700/40"
                             >
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-mono text-sm font-bold text-gray-900">
+                                            <span className="font-mono text-sm font-bold text-slate-900">
                                                 {app.registration_number}
                                             </span>
-                                            <span className="text-gray-300">
+                                            <span className="text-slate-300">
                                                 •
                                             </span>
-                                            <span className="truncate text-sm font-medium text-gray-700">
+                                            <span className="truncate text-sm font-semibold text-slate-700">
                                                 {app.service?.name}
                                             </span>
                                         </div>
-                                        <p className="mt-1 text-xs text-gray-500">
+                                        <p className="mt-1 text-xs text-slate-500">
                                             Diajukan pada{' '}
                                             {new Date(
                                                 app.created_at,
@@ -209,18 +210,12 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <Badge
-                                            className={
-                                                STATUS_COLORS[
-                                                    app.status as ApplicationStatus
-                                                ]
-                                            }
-                                        >
+                                        <span className="font-mono text-xs font-bold tracking-wider text-blue-700 uppercase">
                                             {STATUS_LABELS[
                                                 app.status as ApplicationStatus
                                             ] ?? app.status}
-                                        </Badge>
-                                        <ArrowRight className="hidden h-4 w-4 text-gray-400 sm:block" />
+                                        </span>
+                                        <ArrowRight className="hidden h-4 w-4 text-slate-400 sm:block" />
                                     </div>
                                 </div>
                             </Link>

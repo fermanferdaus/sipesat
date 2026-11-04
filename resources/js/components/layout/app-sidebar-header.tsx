@@ -13,7 +13,7 @@ export function AppSidebarHeader({
     const { auth, unreadNotifications } = usePage().props;
 
     return (
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border/50 px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-6">
             <div className="flex items-center gap-2">
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
@@ -24,12 +24,12 @@ export function AppSidebarHeader({
                     asChild
                     variant="ghost"
                     size="sm"
-                    className="relative h-9 px-2.5 text-muted-foreground hover:text-foreground"
+                    className="relative h-9 px-2.5 text-slate-500 hover:text-blue-700"
                 >
                     <Link href="/notifikasi" aria-label="Notifikasi">
                         <Bell className="h-4 w-4" />
                         {unreadNotifications > 0 && (
-                            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">
+                            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 font-mono text-[10px] font-bold text-white">
                                 {unreadNotifications > 99
                                     ? '99+'
                                     : unreadNotifications}
@@ -39,12 +39,12 @@ export function AppSidebarHeader({
                 </Button>
 
                 {auth?.user && (
-                    <div className="hidden items-center gap-2 border-l border-border pl-3 text-xs md:flex">
+                    <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 text-xs md:flex">
                         <div className="flex flex-col text-right">
-                            <span className="font-medium text-foreground">
+                            <span className="font-semibold text-slate-800">
                                 {auth.user.name || auth.user.email}
                             </span>
-                            <span className="text-[11px] text-muted-foreground capitalize">
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-blue-700 uppercase">
                                 {auth.user.role}
                             </span>
                         </div>

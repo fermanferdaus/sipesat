@@ -14,7 +14,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel className="font-mono text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                Menu Utama
+            </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
@@ -22,6 +24,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
+                            className="font-medium text-slate-700 data-[active=true]:border-l-2 data-[active=true]:border-blue-700 data-[active=true]:bg-blue-50/70 data-[active=true]:font-bold data-[active=true]:text-blue-700"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}

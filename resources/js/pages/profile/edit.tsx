@@ -44,28 +44,31 @@ export default function ProfileEdit({ profile }: Props) {
                 { title: 'Profil Saya', href: '/profil' },
             ]}
         >
-            <Head title="Profil Saya - SIPESAT" />
+            <Head title="Profil Saya — SIPESAT" />
 
-            <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+            <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
                 {/* Header */}
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                        Profil Pemohon
+                    <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
+                        Identitas Pemohon
+                    </p>
+                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                        Profil Saya
                     </h1>
-                    <p className="text-xs text-gray-500 sm:text-sm">
+                    <p className="text-sm text-slate-600">
                         Lengkapi NIK dan identitas diri Anda untuk memulai
-                        permohonan surat kepolisian.
+                        permohonan surat kepolisian resmi.
                     </p>
                 </div>
 
                 {flash?.message && (
                     <div
-                        className={`rounded-lg border p-3.5 text-xs font-medium ${
+                        className={`rounded-2xl border p-4 text-xs font-semibold ${
                             flash.type === 'error'
                                 ? 'border-red-200 bg-red-50 text-red-700'
                                 : flash.type === 'warning'
                                   ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                  : 'border-green-200 bg-green-50 text-green-700'
+                                  : 'border-blue-200 bg-blue-50 text-blue-700'
                         }`}
                     >
                         {flash.message}
@@ -77,12 +80,12 @@ export default function ProfileEdit({ profile }: Props) {
                     <div className="lg:col-span-2">
                         <form
                             onSubmit={handleSubmit}
-                            className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6"
+                            className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8"
                         >
                             <div>
                                 <Label
                                     htmlFor="full_name"
-                                    className="text-xs font-semibold text-gray-700"
+                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
                                     Nama Lengkap Sesuai KTP{' '}
                                     <span className="text-red-600">*</span>
@@ -94,18 +97,18 @@ export default function ProfileEdit({ profile }: Props) {
                                         setData('full_name', e.target.value)
                                     }
                                     placeholder="Nama lengkap"
-                                    className="mt-1 text-xs sm:text-sm"
+                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                 />
                                 <InputError
                                     message={errors.full_name}
-                                    className="mt-1"
+                                    className="mt-1.5"
                                 />
                             </div>
 
                             <div>
                                 <Label
                                     htmlFor="nik"
-                                    className="text-xs font-semibold text-gray-700"
+                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
                                     Nomor Induk Kependudukan (NIK 16 Digit){' '}
                                     <span className="text-red-600">*</span>
@@ -121,14 +124,14 @@ export default function ProfileEdit({ profile }: Props) {
                                     }
                                     maxLength={16}
                                     placeholder="Contoh: 1812010101900001"
-                                    className="mt-1 font-mono text-xs sm:text-sm"
+                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white font-mono text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                 />
                                 <InputError
                                     message={errors.nik}
-                                    className="mt-1"
+                                    className="mt-1.5"
                                 />
-                                <p className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-500">
-                                    <Lock className="h-3 w-3 text-blue-700" />
+                                <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                                    <Lock className="h-3.5 w-3.5 text-blue-700" />
                                     <span>
                                         NIK Anda tersimpan aman dan hanya
                                         ditampilkan sebagian kepada petugas.
@@ -140,7 +143,7 @@ export default function ProfileEdit({ profile }: Props) {
                                 <div>
                                     <Label
                                         htmlFor="birth_place"
-                                        className="text-xs font-semibold text-gray-700"
+                                        className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                     >
                                         Tempat Lahir
                                     </Label>
@@ -154,17 +157,17 @@ export default function ProfileEdit({ profile }: Props) {
                                             )
                                         }
                                         placeholder="Kota / Kabupaten"
-                                        className="mt-1 text-xs sm:text-sm"
+                                        className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                     />
                                     <InputError
                                         message={errors.birth_place}
-                                        className="mt-1"
+                                        className="mt-1.5"
                                     />
                                 </div>
                                 <div>
                                     <Label
                                         htmlFor="birth_date"
-                                        className="text-xs font-semibold text-gray-700"
+                                        className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                     >
                                         Tanggal Lahir
                                     </Label>
@@ -178,11 +181,11 @@ export default function ProfileEdit({ profile }: Props) {
                                                 e.target.value,
                                             )
                                         }
-                                        className="mt-1 text-xs sm:text-sm"
+                                        className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                     />
                                     <InputError
                                         message={errors.birth_date}
-                                        className="mt-1"
+                                        className="mt-1.5"
                                     />
                                 </div>
                             </div>
@@ -190,7 +193,7 @@ export default function ProfileEdit({ profile }: Props) {
                             <div>
                                 <Label
                                     htmlFor="gender"
-                                    className="text-xs font-semibold text-gray-700"
+                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
                                     Jenis Kelamin
                                 </Label>
@@ -200,7 +203,7 @@ export default function ProfileEdit({ profile }: Props) {
                                         setData('gender', val)
                                     }
                                 >
-                                    <SelectTrigger className="mt-1 text-xs sm:text-sm">
+                                    <SelectTrigger className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600">
                                         <SelectValue placeholder="Pilih Jenis Kelamin" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -214,14 +217,14 @@ export default function ProfileEdit({ profile }: Props) {
                                 </Select>
                                 <InputError
                                     message={errors.gender}
-                                    className="mt-1"
+                                    className="mt-1.5"
                                 />
                             </div>
 
                             <div>
                                 <Label
                                     htmlFor="address"
-                                    className="text-xs font-semibold text-gray-700"
+                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
                                     Alamat Domisili Sesuai KTP
                                 </Label>
@@ -232,18 +235,18 @@ export default function ProfileEdit({ profile }: Props) {
                                         setData('address', e.target.value)
                                     }
                                     placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan"
-                                    className="mt-1 text-xs sm:text-sm"
+                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                 />
                                 <InputError
                                     message={errors.address}
-                                    className="mt-1"
+                                    className="mt-1.5"
                                 />
                             </div>
 
                             <div>
                                 <Label
                                     htmlFor="phone"
-                                    className="text-xs font-semibold text-gray-700"
+                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
                                     Nomor Telepon / WhatsApp Aktif
                                 </Label>
@@ -254,11 +257,11 @@ export default function ProfileEdit({ profile }: Props) {
                                         setData('phone', e.target.value)
                                     }
                                     placeholder="08xxxxxxxxxx"
-                                    className="mt-1 text-xs sm:text-sm"
+                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                                 />
                                 <InputError
                                     message={errors.phone}
-                                    className="mt-1"
+                                    className="mt-1.5"
                                 />
                             </div>
 
@@ -266,7 +269,7 @@ export default function ProfileEdit({ profile }: Props) {
                                 <Button
                                     type="submit"
                                     disabled={processing}
-                                    className="bg-blue-700 text-white hover:bg-blue-800"
+                                    className="h-11 rounded-full bg-blue-600 px-8 text-sm font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                                 >
                                     {processing
                                         ? 'Menyimpan...'
@@ -277,42 +280,42 @@ export default function ProfileEdit({ profile }: Props) {
                     </div>
 
                     {/* Sidebar / Info Column */}
-                    <div className="space-y-4">
-                        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                    <div className="space-y-5">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-2">
                                 <User className="h-4 w-4 text-blue-700" />
-                                <h2 className="text-sm font-semibold text-gray-900">
+                                <h2 className="text-sm font-bold text-slate-900">
                                     Informasi Akun
                                 </h2>
                             </div>
-                            <div className="mt-3 space-y-2 text-xs">
+                            <div className="mt-4 space-y-3 text-xs">
                                 <div>
-                                    <span className="block text-gray-400">
+                                    <span className="block font-medium text-slate-400">
                                         Email Terdaftar
                                     </span>
-                                    <span className="font-medium text-gray-800">
+                                    <span className="font-mono font-semibold text-slate-800">
                                         {auth?.user?.email}
                                     </span>
                                 </div>
-                                <div className="border-t border-gray-100 pt-2">
-                                    <span className="block text-gray-400">
+                                <div className="border-t border-slate-100 pt-3">
+                                    <span className="block font-medium text-slate-400">
                                         Peran Sistem
                                     </span>
-                                    <span className="font-medium text-gray-800 capitalize">
+                                    <span className="font-mono text-xs font-bold tracking-wider text-blue-700 uppercase">
                                         {auth?.user?.role}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-5 shadow-xs">
+                        <div className="rounded-2xl border-2 border-blue-700 bg-blue-50/50 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-2">
                                 <ShieldCheck className="h-4 w-4 text-blue-700" />
-                                <h2 className="text-sm font-semibold text-blue-900">
+                                <h2 className="text-sm font-bold text-blue-900">
                                     Perlindungan Privasi NIK
                                 </h2>
                             </div>
-                            <p className="mt-2 text-xs leading-relaxed text-blue-950">
+                            <p className="mt-2 text-xs leading-relaxed text-slate-700">
                                 Sesuai ketentuan kerahasiaan data kependudukan,
                                 NIK hanya ditampilkan sebagian (masking) kepada
                                 petugas untuk menjaga kerahasiaan identitas
