@@ -1,6 +1,6 @@
 export default function AppLogo() {
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
             <img
                 src="/logo-polri.svg"
                 alt="Logo Polri"

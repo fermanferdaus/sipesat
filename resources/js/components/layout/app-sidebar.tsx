@@ -131,18 +131,22 @@ export function AppSidebar() {
             variant="sidebar"
             className="border-r border-slate-200 bg-white"
         >
-            <SidebarHeader className="border-b border-blue-100 bg-blue-50/50 p-4 group-data-[collapsible=icon]:p-2">
-                <SidebarMenu>
-                    <SidebarMenuItem>
+            <SidebarHeader className="border-b border-blue-100 bg-blue-50/50 p-4 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:py-2">
+                <SidebarMenu className="group-data-[collapsible=icon]:items-center">
+                    <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            className="hover:bg-transparent"
+                            className="group-data-[collapsible=icon]:justify-center hover:bg-transparent"
                             tooltip={{
                                 children: 'SIPESAT Polres Tulang Bawang Barat',
                             }}
                         >
-                            <Link href="/" prefetch>
+                            <Link
+                                href="/"
+                                prefetch
+                                className="group-data-[collapsible=icon]:justify-center"
+                            >
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -150,11 +154,11 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent className="p-2">
+            <SidebarContent className="p-2 group-data-[collapsible=icon]:p-0">
                 <NavMain items={navItems} />
             </SidebarContent>
 
-            <SidebarFooter className="border-t border-slate-200 p-2">
+            <SidebarFooter className="border-t border-slate-200 p-2 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:py-2">
                 {/* User Info - Hidden in collapsed icon mode */}
                 <div className="px-2.5 py-2 group-data-[collapsible=icon]:hidden">
                     <p className="truncate text-xs font-bold text-slate-800">
@@ -172,28 +176,40 @@ export function AppSidebar() {
                     </div>
                 </div>
 
-                <SidebarMenu>
-                    <SidebarMenuItem>
+                <SidebarMenu className="group-data-[collapsible=icon]:items-center">
+                    <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
                         <SidebarMenuButton
                             asChild
                             tooltip={{ children: 'Lihat Beranda Publik' }}
-                            className="font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            className="font-medium text-slate-600 group-data-[collapsible=icon]:justify-center hover:bg-slate-100 hover:text-slate-900"
                         >
-                            <Link href="/">
+                            <Link
+                                href="/"
+                                className="group-data-[collapsible=icon]:justify-center"
+                            >
                                 <Globe className="h-4 w-4 shrink-0 text-blue-700" />
-                                <span>Lihat Beranda Publik</span>
+                                <span className="group-data-[collapsible=icon]:hidden">
+                                    Lihat Beranda Publik
+                                </span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    <SidebarMenuItem>
+                    <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
                         <SidebarMenuButton
                             asChild
                             tooltip={{ children: 'Keluar' }}
-                            className="font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
+                            className="font-medium text-red-600 group-data-[collapsible=icon]:justify-center hover:bg-red-50 hover:text-red-700"
                         >
-                            <Link href="/logout" method="post" as="button">
+                            <Link
+                                href="/logout"
+                                method="post"
+                                as="button"
+                                className="group-data-[collapsible=icon]:justify-center"
+                            >
                                 <LogOut className="h-4 w-4 shrink-0" />
-                                <span>Keluar</span>
+                                <span className="group-data-[collapsible=icon]:hidden">
+                                    Keluar
+                                </span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
