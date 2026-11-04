@@ -18,8 +18,9 @@ test('public login on main domain renders citizen portal', function () {
     );
 });
 
-test('internal login is rendered on staff subdomain', function () {
-    $response = $this->get('http://staff.localhost/login');
+test('internal login is rendered on internal subdomain', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $response = $this->get("http://{$internalHost}/login");
 
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
@@ -33,7 +34,14 @@ test('admin dashboard is hidden with 404 on main domain', function () {
     $response->assertNotFound();
 });
 
-test('petugas can login on staff subdomain and is redirected to staff dashboard', function () {
+test('petugas dashboard is hidden with 404 on main domain', function () {
+    $response = $this->get('/petugas/dashboard');
+
+    $response->assertNotFound();
+});
+
+test('petugas can login on internal subdomain and is redirected to staff dashboard', function () {
+    $internalHost = (string) config('app.internal_domain');
     $role = Role::where('code', 'petugas')->firstOrFail();
     $user = User::create([
         'role_id' => $role->id,
@@ -44,7 +52,7 @@ test('petugas can login on staff subdomain and is redirected to staff dashboard'
         'is_active' => true,
     ]);
 
-    $response = $this->post('http://staff.localhost/login', [
+    $response = $this->post("http://{$internalHost}/login", [
         'email' => $user->email,
         'password' => 'password123',
     ]);
@@ -53,7 +61,8 @@ test('petugas can login on staff subdomain and is redirected to staff dashboard'
     $this->assertAuthenticatedAs($user);
 });
 
-test('admin can login on staff subdomain and is redirected to admin dashboard', function () {
+test('admin can login on internal subdomain and is redirected to admin dashboard', function () {
+    $internalHost = (string) config('app.internal_domain');
     $role = Role::where('code', 'admin')->firstOrFail();
     $user = User::create([
         'role_id' => $role->id,
@@ -64,7 +73,7 @@ test('admin can login on staff subdomain and is redirected to admin dashboard', 
         'is_active' => true,
     ]);
 
-    $response = $this->post('http://staff.localhost/login', [
+    $response = $this->post("http://{$internalHost}/login", [
         'email' => $user->email,
         'password' => 'password123',
     ]);
@@ -73,7 +82,8 @@ test('admin can login on staff subdomain and is redirected to admin dashboard', 
     $this->assertAuthenticatedAs($user);
 });
 
-test('masyarakat cannot login through internal portal on staff subdomain', function () {
+test('masyarakat cannot login through internal portal on internal subdomain', function () {
+    $internalHost = (string) config('app.internal_domain');
     $role = Role::where('code', 'masyarakat')->firstOrFail();
     User::create([
         'role_id' => $role->id,
@@ -84,11 +94,11 @@ test('masyarakat cannot login through internal portal on staff subdomain', funct
         'is_active' => true,
     ]);
 
-    $response = $this->from('http://staff.localhost/login')->post('http://staff.localhost/login', [
+    $response = $this->from("http://{$internalHost}/login")->post("http://{$internalHost}/login", [
         'email' => 'warga@gmail.com',
         'password' => 'password123',
     ]);
 
-    $response->assertRedirect('http://staff.localhost/login');
+    $response->assertRedirect("http://{$internalHost}/login");
     $this->assertGuest();
 });
