@@ -80,6 +80,17 @@ export default function CreateApplication({ service, profile }: Props) {
             <Head title={`Ajukan ${service.name} — SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+                {/* Back Button */}
+                <div className="flex items-center gap-2">
+                    <Link
+                        href="/pengajuan/buat"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase transition-colors hover:text-blue-700"
+                    >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Kembali ke Pilih Surat</span>
+                    </Link>
+                </div>
+
                 {/* Hero Blue Banner */}
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div
@@ -88,13 +99,6 @@ export default function CreateApplication({ service, profile }: Props) {
                         style={{ backgroundImage: gridPattern }}
                     />
                     <div className="relative">
-                        <Link
-                            href="/pengajuan/buat"
-                            className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-blue-200 uppercase transition-colors hover:text-white"
-                        >
-                            <ArrowLeft className="h-3.5 w-3.5" />
-                            <span>Kembali ke Pilih Surat</span>
-                        </Link>
                         <div className="mt-3 flex flex-wrap items-center gap-3">
                             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                                 {service.name}
