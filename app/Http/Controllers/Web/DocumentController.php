@@ -20,7 +20,7 @@ class DocumentController extends Controller
 
         return response()->streamDownload(
             fn () => print ($this->documentService->getFileContent($document)),
-            $document->original_filename,
+            basename($document->storage_path),
             ['Content-Type' => $document->mime_type],
         );
     }
