@@ -21,11 +21,19 @@ class DocumentController extends Controller
 
         return response()->streamDownload(
             fn () => print ($this->documentService->getFileContent($document)),
-            Str::beforeLast(basename($document->storage_path), '.enc')
-                .(str_contains($document->original_filename, '.')
-                    ? '.'.Str::afterLast($document->original_filename, '.')
-                    : ''),
+            Str::slug($document->application->service->code)
+                .'-'.Str::slug($document->application->user->name)
+                .'.'.$this->getExtension($document),
             ['Content-Type' => $document->mime_type],
         );
+    }
+
+    private function getExtension(ApplicationDocument $document): string
+    {
+        if (! str_contains($document->original_filename, '.')) {
+            return 'bin';
+        }
+
+        return Str::afterLast($document->original_filename, '.');
     }
 }

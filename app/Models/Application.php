@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property array|null $form_data
  * @property Carbon|null $submitted_at
+ * @property-read Service $service
+ * @property-read User $user
  */
 class Application extends Model
 {
