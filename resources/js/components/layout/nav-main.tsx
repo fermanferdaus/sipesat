@@ -20,7 +20,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
             </SidebarGroupLabel>
             <SidebarMenu className="group-data-[collapsible=icon]:items-center">
                 {items.map((item) => {
-                    const active = isCurrentUrl(item.href);
+                    const active =
+                        isCurrentUrl(item.href) ||
+                        (item.href === '/pengajuan' &&
+                            isCurrentUrl(item.href, undefined, true) &&
+                            !isCurrentUrl('/pengajuan/buat', undefined, true));
 
                     return (
                         <SidebarMenuItem
