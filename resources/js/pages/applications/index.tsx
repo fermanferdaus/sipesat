@@ -131,7 +131,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 placeholder="Cari nomor registrasi..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="h-9 rounded-xl border-slate-300 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
+                                className="h-11 rounded-xl border-slate-300 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
                             />
                         </div>
                         <Select
@@ -140,7 +140,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 setStatus(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="h-9 w-full rounded-xl border-slate-300 text-sm text-slate-900 focus-visible:border-blue-700 sm:w-56">
+                            <SelectTrigger className="data-[size=default]:h-11 w-full rounded-xl border-slate-300 text-sm text-slate-900 focus-visible:border-blue-700 sm:w-56">
                                 <SelectValue placeholder="Semua Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -158,7 +158,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                             <Button
                                 onClick={handleFilter}
                                 size="sm"
-                                className="h-9 rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
+                                className="h-11 rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
                             >
                                 <Filter className="h-3.5 w-3.5" />
                                 <span>Terapkan</span>
@@ -167,7 +167,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 onClick={handleReset}
                                 variant="outline"
                                 size="sm"
-                                className="h-9 rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                className="h-11 rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                             >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 <span>Reset</span>

@@ -222,7 +222,10 @@ export default function ProfileEdit({ profile }: Props) {
                                             setData('gender', val)
                                         }
                                     >
-                                        <SelectTrigger className="mt-1.5 h-11 w-full rounded-xl border-slate-300 bg-white px-4 text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600 data-[size=default]:h-11 [&_svg]:size-4">
+                                        <SelectTrigger
+                                            style={{ height: '2.75rem' }}
+                                            className="mt-1.5 h-11 w-full rounded-xl border-slate-300 bg-white px-4 text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600 data-[size=default]:h-11 [&_svg]:size-4"
+                                        >
                                             <SelectValue placeholder="Pilih Jenis Kelamin" />
                                         </SelectTrigger>
                                         <SelectContent>
