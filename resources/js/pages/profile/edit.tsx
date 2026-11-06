@@ -207,36 +207,63 @@ export default function ProfileEdit({ profile }: Props) {
                                 </div>
                             </div>
 
-                            <div>
-                                <Label
-                                    htmlFor="gender"
-                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
-                                >
-                                    Jenis Kelamin{' '}
-                                    <span className="text-red-600">*</span>
-                                </Label>
-                                <Select
-                                    value={data.gender}
-                                    onValueChange={(val) =>
-                                        setData('gender', val)
-                                    }
-                                >
-                                    <SelectTrigger className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600">
-                                        <SelectValue placeholder="Pilih Jenis Kelamin" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="male">
-                                            Laki-laki
-                                        </SelectItem>
-                                        <SelectItem value="female">
-                                            Perempuan
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <InputError
-                                    message={errors.gender}
-                                    className="mt-1.5"
-                                />
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <Label
+                                        htmlFor="gender"
+                                        className="text-xs font-bold tracking-wider text-slate-700 uppercase"
+                                    >
+                                        Jenis Kelamin{' '}
+                                        <span className="text-red-600">*</span>
+                                    </Label>
+                                    <Select
+                                        value={data.gender}
+                                        onValueChange={(val) =>
+                                            setData('gender', val)
+                                        }
+                                    >
+                                        <SelectTrigger className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600">
+                                            <SelectValue placeholder="Pilih Jenis Kelamin" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="male">
+                                                Laki-laki
+                                            </SelectItem>
+                                            <SelectItem value="female">
+                                                Perempuan
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError
+                                        message={errors.gender}
+                                        className="mt-1.5"
+                                    />
+                                </div>
+
+                                <div>
+                                    <Label
+                                        htmlFor="phone"
+                                        className="text-xs font-bold tracking-wider text-slate-700 uppercase"
+                                    >
+                                        Nomor Telepon / WhatsApp Aktif{' '}
+                                        <span className="text-red-600">*</span>
+                                    </Label>
+                                    <Input
+                                        id="phone"
+                                        type="tel"
+                                        required
+                                        value={data.phone}
+                                        onChange={(e) =>
+                                            setData('phone', e.target.value)
+                                        }
+                                        placeholder="08xxxxxxxxxx"
+                                        className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
+                                    />
+                                    <InputError
+                                        message={errors.phone}
+                                        className="mt-1.5"
+                                    />
+                                </div>
                             </div>
 
                             <div>
@@ -247,7 +274,7 @@ export default function ProfileEdit({ profile }: Props) {
                                     Alamat Domisili Sesuai KTP{' '}
                                     <span className="text-red-600">*</span>
                                 </Label>
-                                <Input
+                                <textarea
                                     id="address"
                                     required
                                     value={data.address}
@@ -255,35 +282,11 @@ export default function ProfileEdit({ profile }: Props) {
                                         setData('address', e.target.value)
                                     }
                                     placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan"
-                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
+                                    rows={4}
+                                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none"
                                 />
                                 <InputError
                                     message={errors.address}
-                                    className="mt-1.5"
-                                />
-                            </div>
-
-                            <div>
-                                <Label
-                                    htmlFor="phone"
-                                    className="text-xs font-bold tracking-wider text-slate-700 uppercase"
-                                >
-                                    Nomor Telepon / WhatsApp Aktif{' '}
-                                    <span className="text-red-600">*</span>
-                                </Label>
-                                <Input
-                                    id="phone"
-                                    type="tel"
-                                    required
-                                    value={data.phone}
-                                    onChange={(e) =>
-                                        setData('phone', e.target.value)
-                                    }
-                                    placeholder="08xxxxxxxxxx"
-                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
-                                />
-                                <InputError
-                                    message={errors.phone}
                                     className="mt-1.5"
                                 />
                             </div>
