@@ -21,11 +21,20 @@ class DocumentController extends Controller
 
         return response()->streamDownload(
             fn () => print ($this->documentService->getFileContent($document)),
-            Str::slug($document->application->service->code)
+            $this->getDocumentBasename($document)
                 .'-'.Str::slug($document->application->user->name)
                 .'.'.$this->getExtension($document),
             ['Content-Type' => $document->mime_type],
         );
+    }
+
+    private function getDocumentBasename(ApplicationDocument $document): string
+    {
+        $requirementLabel = $document->requirement?->label;
+
+        return $requirementLabel !== null
+            ? Str::slug($requirementLabel)
+            : Str::slug($document->application->service->code);
     }
 
     private function getExtension(ApplicationDocument $document): string
