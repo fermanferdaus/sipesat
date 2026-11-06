@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, FileUp } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileUp, UserRound } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
@@ -7,16 +7,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InputError } from '@/components/feedback/input-error';
-import type { Service } from '@/types/models';
+import type { Service, UserProfile } from '@/types/models';
 
 type Props = {
     service: Service;
+    profile: UserProfile;
 };
 
 const gridPattern =
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
 
-export default function CreateApplication({ service }: Props) {
+export default function CreateApplication({ service, profile }: Props) {
     const { flash, errors } = usePage().props;
     const [formData, setFormData] = useState<Record<string, string>>({});
     const [files, setFiles] = useState<Record<number, File>>({});
@@ -135,6 +136,74 @@ export default function CreateApplication({ service }: Props) {
 
                 {/* Form Card */}
                 <form onSubmit={submit} className="space-y-6">
+                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                                    <UserRound className="h-5 w-5 text-blue-700" />
+                                    Data Pemohon
+                                </h2>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Data umum diambil dari Profil Saya dan
+                                    digunakan pada setiap pengajuan.
+                                </p>
+                            </div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/profil">Ubah Profil</Link>
+                            </Button>
+                        </div>
+                        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+                            <div>
+                                <dt className="text-xs text-slate-500">
+                                    Nama Lengkap
+                                </dt>
+                                <dd className="mt-1 font-semibold text-slate-900">
+                                    {profile.full_name}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-slate-500">NIK</dt>
+                                <dd className="mt-1 font-mono font-semibold text-slate-900">
+                                    {profile.nik}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-slate-500">
+                                    Tempat, Tanggal Lahir
+                                </dt>
+                                <dd className="mt-1 font-medium text-slate-900">
+                                    {profile.birth_place}, {profile.birth_date}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-slate-500">
+                                    Jenis Kelamin
+                                </dt>
+                                <dd className="mt-1 font-medium text-slate-900">
+                                    {profile.gender === 'male'
+                                        ? 'Laki-laki'
+                                        : 'Perempuan'}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-slate-500">
+                                    Nomor Telepon
+                                </dt>
+                                <dd className="mt-1 font-medium text-slate-900">
+                                    {profile.phone}
+                                </dd>
+                            </div>
+                            <div className="sm:col-span-2">
+                                <dt className="text-xs text-slate-500">
+                                    Alamat
+                                </dt>
+                                <dd className="mt-1 font-medium text-slate-900">
+                                    {profile.address}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+
                     {/* Section 1: Dynamic Form Fields */}
                     {service.form_fields && service.form_fields.length > 0 && (
                         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">

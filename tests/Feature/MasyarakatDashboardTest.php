@@ -28,6 +28,33 @@ test('citizen with incomplete profile lands on dashboard first', function () {
     );
 });
 
+test('citizen profile is incomplete until all reusable identity details exist', function () {
+    $role = Role::where('code', 'masyarakat')->firstOrFail();
+    $citizen = User::create([
+        'role_id' => $role->id,
+        'name' => 'Warga Profil Parsial',
+        'email' => 'profil.parsial@sipesat.test',
+        'is_active' => true,
+    ]);
+
+    $profile = $citizen->profile()->create([
+        'full_name' => 'Warga Profil Parsial',
+        'nik_ciphertext' => encrypt('1812012345678901'),
+    ]);
+
+    expect($citizen->hasCompleteProfile())->toBeFalse();
+
+    $profile->update([
+        'birth_place' => 'Panaragan',
+        'birth_date' => '1990-01-01',
+        'gender' => 'male',
+        'address_ciphertext' => encrypt('Tulang Bawang Barat'),
+        'phone_ciphertext' => encrypt('081234567890'),
+    ]);
+
+    expect($citizen->fresh()->hasCompleteProfile())->toBeTrue();
+});
+
 test('citizen with incomplete profile is redirected to profile when attempting to create application', function () {
     $role = Role::where('code', 'masyarakat')->firstOrFail();
     $citizen = User::create([
@@ -97,6 +124,9 @@ test('citizen with complete profile can access create application page from serv
     $citizen->profile()->create([
         'full_name' => 'Warga Lengkap Bin Fulan',
         'nik_ciphertext' => encrypt('1812012345678901'),
+        'birth_place' => 'Panaragan',
+        'birth_date' => '1990-01-01',
+        'gender' => 'male',
         'phone_ciphertext' => encrypt('081234567890'),
         'address_ciphertext' => encrypt('Tulang Bawang Barat'),
     ]);

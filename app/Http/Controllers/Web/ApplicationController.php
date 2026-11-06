@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Service;
 use App\Services\Application\ApplicationService;
 use App\Services\Application\DocumentService;
+use App\Services\Profile\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,6 +20,7 @@ class ApplicationController extends Controller
     public function __construct(
         private readonly ApplicationService $applicationService,
         private readonly DocumentService $documentService,
+        private readonly ProfileService $profileService,
     ) {}
 
     public function index(Request $request): Response
@@ -50,7 +52,7 @@ class ApplicationController extends Controller
         ]);
     }
 
-    public function create(Service $service): Response
+    public function create(Request $request, Service $service): Response
     {
         if (! $service->isActive()) {
             abort(404);
@@ -60,6 +62,7 @@ class ApplicationController extends Controller
 
         return Inertia::render('applications/create', [
             'service' => $service,
+            'profile' => $this->profileService->getDecryptedProfile($request->user()),
         ]);
     }
 

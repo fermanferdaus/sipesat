@@ -158,10 +158,12 @@ export default function ProfileEdit({ profile }: Props) {
                                         htmlFor="birth_place"
                                         className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                     >
-                                        Tempat Lahir
+                                        Tempat Lahir{' '}
+                                        <span className="text-red-600">*</span>
                                     </Label>
                                     <Input
                                         id="birth_place"
+                                        required
                                         value={data.birth_place}
                                         onChange={(e) =>
                                             setData(
@@ -182,11 +184,13 @@ export default function ProfileEdit({ profile }: Props) {
                                         htmlFor="birth_date"
                                         className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                     >
-                                        Tanggal Lahir
+                                        Tanggal Lahir{' '}
+                                        <span className="text-red-600">*</span>
                                     </Label>
                                     <Input
                                         id="birth_date"
                                         type="date"
+                                        required
                                         value={data.birth_date}
                                         onChange={(e) =>
                                             setData(
@@ -208,7 +212,8 @@ export default function ProfileEdit({ profile }: Props) {
                                     htmlFor="gender"
                                     className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
-                                    Jenis Kelamin
+                                    Jenis Kelamin{' '}
+                                    <span className="text-red-600">*</span>
                                 </Label>
                                 <Select
                                     value={data.gender}
@@ -239,10 +244,12 @@ export default function ProfileEdit({ profile }: Props) {
                                     htmlFor="address"
                                     className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
-                                    Alamat Domisili Sesuai KTP
+                                    Alamat Domisili Sesuai KTP{' '}
+                                    <span className="text-red-600">*</span>
                                 </Label>
                                 <Input
                                     id="address"
+                                    required
                                     value={data.address}
                                     onChange={(e) =>
                                         setData('address', e.target.value)
@@ -261,10 +268,13 @@ export default function ProfileEdit({ profile }: Props) {
                                     htmlFor="phone"
                                     className="text-xs font-bold tracking-wider text-slate-700 uppercase"
                                 >
-                                    Nomor Telepon / WhatsApp Aktif
+                                    Nomor Telepon / WhatsApp Aktif{' '}
+                                    <span className="text-red-600">*</span>
                                 </Label>
                                 <Input
                                     id="phone"
+                                    type="tel"
+                                    required
                                     value={data.phone}
                                     onChange={(e) =>
                                         setData('phone', e.target.value)

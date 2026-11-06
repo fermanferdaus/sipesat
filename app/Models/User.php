@@ -94,6 +94,11 @@ class User extends Authenticatable
         }
 
         return $this->profile->full_name
-            && $this->profile->nik_ciphertext;
+            && $this->profile->nik_ciphertext
+            && $this->profile->birth_place
+            && $this->profile->birth_date
+            && $this->profile->gender
+            && $this->profile->address_ciphertext
+            && $this->profile->phone_ciphertext;
     }
 }
