@@ -22,7 +22,7 @@ class DocumentController extends Controller
         return response()->streamDownload(
             fn () => print ($this->documentService->getFileContent($document)),
             $this->getDocumentBasename($document)
-                .'-'.Str::slug($document->application->user->name)
+                .'_'.$document->application->user->name
                 .'.'.$this->getExtension($document),
             ['Content-Type' => $document->mime_type],
         );
@@ -30,11 +30,17 @@ class DocumentController extends Controller
 
     private function getDocumentBasename(ApplicationDocument $document): string
     {
-        $requirementLabel = $document->requirement?->label;
+        $label = $document->requirement?->label;
 
-        return $requirementLabel !== null
-            ? Str::slug($requirementLabel)
-            : Str::slug($document->application->service->code);
+        if ($label === null) {
+            return Str::slug($document->application->service->code);
+        }
+
+        $label = preg_replace('/\s*\(.*$/', '', $label) ?? $label;
+        $label = preg_replace('/^(Pindaian|Salinan|Fotokopi|Bukti)\s+/i', '', $label) ?? $label;
+        $label = trim($label, " \t\n\r\0\x0B/");
+
+        return $label !== '' ? $label : Str::slug($document->application->service->code);
     }
 
     private function getExtension(ApplicationDocument $document): string
