@@ -8,8 +8,11 @@ use App\Exceptions\ForbiddenException;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DocumentService
 {
@@ -21,10 +24,9 @@ class DocumentService
 
         $this->validateFile($file);
 
-        $path = $file->store(
-            "applications/{$application->id}/documents",
-            'private',
-        );
+        $path = "applications/{$application->id}/documents/".Str::random(40).'.enc';
+
+        Storage::disk('private')->put($path, Crypt::encryptString($file->getContent()));
 
         return ApplicationDocument::create([
             'application_id' => $application->id,
@@ -53,7 +55,13 @@ class DocumentService
 
     public function getFileContent(ApplicationDocument $document): string
     {
-        return Storage::disk('private')->get($document->storage_path);
+        $content = Storage::disk('private')->get($document->storage_path);
+
+        try {
+            return Crypt::decryptString($content);
+        } catch (DecryptException) {
+            return $content;
+        }
     }
 
     private function validateFile(UploadedFile $file): void
