@@ -263,10 +263,9 @@ export default function StaffShowApplication({
                                         <div>
                                             <p className="text-xs font-semibold text-gray-800">
                                                 {doc.requirement?.label ||
-                                                    doc.original_filename}
+                                                    `Dokumen #${doc.id}`}
                                             </p>
                                             <p className="text-[11px] text-gray-400">
-                                                {doc.original_filename} •{' '}
                                                 {Math.round(
                                                     doc.file_size / 1024,
                                                 )}{' '}

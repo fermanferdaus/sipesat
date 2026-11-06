@@ -357,10 +357,9 @@ export default function ShowApplication({ application }: Props) {
                                         <div>
                                             <p className="text-sm font-bold text-slate-900">
                                                 {doc.requirement?.label ||
-                                                    doc.original_filename}
+                                                    `Dokumen #${doc.id}`}
                                             </p>
                                             <p className="font-mono text-xs text-slate-500">
-                                                {doc.original_filename} •{' '}
                                                 {Math.round(
                                                     doc.file_size / 1024,
                                                 )}{' '}
