@@ -20,11 +20,19 @@ export function NavMain({ items }: { items: NavItem[] }) {
             </SidebarGroupLabel>
             <SidebarMenu className="group-data-[collapsible=icon]:items-center">
                 {items.map((item) => {
+                    const isApplicationsItem = item.href === '/pengajuan';
+                    const isCreateApplicationItem =
+                        item.href === '/pengajuan/buat';
                     const active =
-                        isCurrentUrl(item.href) ||
-                        (item.href === '/pengajuan' &&
-                            isCurrentUrl(item.href, undefined, true) &&
-                            !isCurrentUrl('/pengajuan/buat', undefined, true));
+                        isCurrentUrl(item.href, undefined, true) &&
+                        (!isApplicationsItem ||
+                            !isCurrentUrl(
+                                '/pengajuan/buat',
+                                undefined,
+                                true,
+                            )) &&
+                        (!isCreateApplicationItem ||
+                            isCurrentUrl('/pengajuan/buat', undefined, true));
 
                     return (
                         <SidebarMenuItem
