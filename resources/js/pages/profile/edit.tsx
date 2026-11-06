@@ -1,5 +1,5 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Lock, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
@@ -150,13 +150,6 @@ export default function ProfileEdit({ profile }: Props) {
                                     message={errors.nik}
                                     className="mt-1.5"
                                 />
-                                <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-                                    <Lock className="h-3.5 w-3.5 text-blue-700" />
-                                    <span>
-                                        NIK Anda tersimpan aman dan hanya
-                                        ditampilkan sebagian kepada petugas.
-                                    </span>
-                                </p>
                             </div>
 
                             <div className="grid gap-4 sm:grid-cols-2">
