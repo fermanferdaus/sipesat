@@ -39,6 +39,7 @@ class DocumentController extends Controller
         $label = preg_replace('/\s*\(.*$/', '', $label) ?? $label;
         $label = preg_replace('/^(Pindaian|Salinan|Fotokopi|Bukti)\s+/i', '', $label) ?? $label;
         $label = trim($label, " \t\n\r\0\x0B/");
+        $label = str_replace(['/', '\\'], '-', $label);
 
         return $label !== '' ? $label : Str::slug($document->application->service->code);
     }
