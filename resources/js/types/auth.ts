@@ -7,6 +7,7 @@ export type User = {
     role: UserRole | { id: number; code: UserRole; name: string };
     has_complete_profile: boolean;
     avatar?: string;
+    profile_photo?: boolean;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

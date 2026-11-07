@@ -31,6 +31,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
 
     Route::middleware(['role:masyarakat'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'masyarakat'])->name('dashboard');

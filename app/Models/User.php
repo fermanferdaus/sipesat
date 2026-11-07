@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string|null $name
+ * @property string|null $profile_photo_path
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string|null $password
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property-read Role $role
  * @property-read UserProfile|null $profile
  */
-#[Fillable(['name', 'email', 'password', 'role_id', 'account_status'])]
+#[Fillable(['name', 'email', 'password', 'role_id', 'account_status', 'profile_photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

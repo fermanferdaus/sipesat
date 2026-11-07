@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\UpdateProfilePhotoRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Services\Profile\ProfileService;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,26 @@ class ProfileController extends Controller
         return back()->with('flash', [
             'type' => 'success',
             'message' => 'Profil berhasil diperbarui.',
+        ]);
+    }
+
+    public function updatePhoto(UpdateProfilePhotoRequest $request): RedirectResponse
+    {
+        $this->profileService->updatePhoto($request->user(), $request->file('photo'));
+
+        return back()->with('flash', [
+            'type' => 'success',
+            'message' => 'Foto profil berhasil diperbarui.',
+        ]);
+    }
+
+    public function deletePhoto(Request $request): RedirectResponse
+    {
+        $this->profileService->deletePhoto($request->user());
+
+        return back()->with('flash', [
+            'type' => 'success',
+            'message' => 'Foto profil berhasil dihapus.',
         ]);
     }
 }

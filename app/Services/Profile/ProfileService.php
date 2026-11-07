@@ -6,10 +6,49 @@ use App\Exceptions\BadRequestException;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\UserProfile;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class ProfileService
 {
+    public function updatePhoto(User $user, UploadedFile $photo): void
+    {
+        $disk = Storage::disk('public');
+        $oldPath = $user->profile_photo_path;
+        $newPath = $photo->store('profile-photos', 'public');
+
+        if ($newPath === false) {
+            throw new RuntimeException('Foto profil gagal disimpan.');
+        }
+
+        try {
+            $user->update(['profile_photo_path' => $newPath]);
+        } catch (Throwable $exception) {
+            $disk->delete($newPath);
+
+            throw $exception;
+        }
+
+        if ($oldPath) {
+            $disk->delete($oldPath);
+        }
+    }
+
+    public function deletePhoto(User $user): void
+    {
+        $oldPath = $user->profile_photo_path;
+
+        if (! $oldPath) {
+            return;
+        }
+
+        $user->update(['profile_photo_path' => null]);
+        Storage::disk('public')->delete($oldPath);
+    }
+
     public function updateProfile(User $user, array $data): UserProfile
     {
         $this->validateNik($data['nik'] ?? '');

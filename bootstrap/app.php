@@ -58,11 +58,17 @@ return Application::configure(basePath: dirname(__DIR__))
             $e->getStatusCode()
         ));
 
-        $exceptions->renderable(fn (ValidationException $e): Response => $envelope(
-            'Validation failed. Please check the errors field for details.',
-            422,
-            $e->errors()
-        ));
+        $exceptions->renderable(function (ValidationException $e, Request $request) use ($envelope): ?Response {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return $envelope(
+                'Validation failed. Please check the errors field for details.',
+                422,
+                $e->errors(),
+            );
+        });
 
         $exceptions->renderable(fn (AuthenticationException $e): Response => $envelope(
             'Authentication required. Please sign in or provide a valid authorization token.',

@@ -140,7 +140,7 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 setStatus(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="data-[size=default]:h-11 w-full rounded-xl border-slate-300 text-sm text-slate-900 focus-visible:border-blue-700 sm:w-56">
+                            <SelectTrigger className="w-full rounded-xl border-slate-300 text-sm text-slate-900 focus-visible:border-blue-700 data-[size=default]:h-11 sm:w-56">
                                 <SelectValue placeholder="Semua Status" />
                             </SelectTrigger>
                             <SelectContent>

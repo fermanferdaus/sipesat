@@ -47,7 +47,10 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'role' => $user->role->code,
                     'has_complete_profile' => $user->hasCompleteProfile(),
-                    'avatar' => 'https://ui-avatars.com/api/?name='.urlencode($user->name ?: 'User').'&background=1d4ed8&color=ffffff&bold=true',
+                    'profile_photo' => (bool) $user->profile_photo_path,
+                    'avatar' => $user->profile_photo_path
+                        ? '/storage/'.$user->profile_photo_path
+                        : 'https://ui-avatars.com/api/?name='.urlencode($user->name ?: 'User').'&background=1d4ed8&color=ffffff&bold=true',
                 ] : null,
             ],
             'flash' => $request->session()->get('flash'),
