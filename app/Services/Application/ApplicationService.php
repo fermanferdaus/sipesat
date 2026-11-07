@@ -8,6 +8,7 @@ use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -121,6 +122,13 @@ class ApplicationService
                 'message' => "Pengajuan {$application->registration_number} berhasil dikirim dan menunggu verifikasi.",
             ]);
 
+            $this->notifyStaff(
+                $application,
+                'application_submitted',
+                'Pengajuan Baru',
+                "Pengajuan {$application->registration_number} oleh {$user->name} menunggu verifikasi.",
+            );
+
             AuditLog::log('application_submitted', 'application', $application->id, $user->id);
 
             return $application->fresh();
@@ -160,6 +168,13 @@ class ApplicationService
                 'title' => 'Pengajuan Dikirim Ulang',
                 'message' => "Pengajuan {$application->registration_number} telah diperbaiki dan dikirim ulang.",
             ]);
+
+            $this->notifyStaff(
+                $application,
+                'application_resubmitted',
+                'Pengajuan Dikirim Ulang',
+                "Pengajuan {$application->registration_number} oleh {$user->name} telah diperbaiki dan menunggu verifikasi.",
+            );
 
             return $application->fresh();
         });
@@ -225,6 +240,23 @@ class ApplicationService
                 'type' => "status_{$to}",
                 'title' => $label,
                 'message' => $messages[$to],
+            ]);
+        }
+    }
+
+    private function notifyStaff(Application $application, string $type, string $title, string $message): void
+    {
+        $staffIds = User::whereHas('role', fn ($query) => $query
+            ->whereIn('code', [Role::PETUGAS, Role::ADMIN]))
+            ->pluck('id');
+
+        foreach ($staffIds as $staffId) {
+            Notification::create([
+                'user_id' => $staffId,
+                'application_id' => $application->id,
+                'type' => $type,
+                'title' => $title,
+                'message' => $message,
             ]);
         }
     }

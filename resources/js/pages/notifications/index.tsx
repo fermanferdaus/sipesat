@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, CheckCheck, FileText } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Pagination } from '@/components/common';
@@ -14,6 +14,7 @@ const gridPattern =
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
 
 export default function NotificationsIndex({ notifications }: Props) {
+    const userRole = usePage().props.auth?.user?.role;
     const notifList = unwrapData(notifications);
     const paginationLinks =
         notifications && 'links' in notifications
@@ -41,6 +42,11 @@ export default function NotificationsIndex({ notifications }: Props) {
     };
 
     const unreadCount = notifList.filter((n) => !n.read_at).length;
+
+    const berkasHref = (applicationId: number) =>
+        userRole === 'masyarakat'
+            ? `/pengajuan/${applicationId}`
+            : `/petugas/pengajuan/${applicationId}`;
 
     return (
         <AppLayout
@@ -153,7 +159,9 @@ export default function NotificationsIndex({ notifications }: Props) {
                                                 className="rounded-full bg-blue-600 px-4 text-xs font-semibold text-white shadow-[2px_3px_0_0_#1e3a8a] transition-all hover:bg-blue-700 hover:shadow-none"
                                             >
                                                 <Link
-                                                    href={`/pengajuan/${notif.application_id}`}
+                                                    href={berkasHref(
+                                                        notif.application_id,
+                                                    )}
                                                     className="gap-1.5"
                                                 >
                                                     <FileText className="h-3.5 w-3.5" />

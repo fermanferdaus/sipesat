@@ -89,8 +89,8 @@ export default function StaffApplicationsIndex({
 
                 {/* Filters */}
                 <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="relative">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="relative flex-1">
                             <Search className="absolute top-2.5 left-3 h-4 w-4 text-gray-400" />
                             <Input
                                 placeholder="Cari nomor registrasi..."

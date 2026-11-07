@@ -55,7 +55,7 @@ Route::domain(config('app.internal_domain'))->group(function () {
         Route::post('/login', [LoginController::class, 'store']);
     });
 
-    Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('staff.')->group(function () {
+    Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('staff.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
         Route::get('/pengajuan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/pengajuan/{application}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'show'])->name('applications.show');

@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Application;
+use App\Models\Notification;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\Application\ApplicationService;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceSeeder;
 
@@ -104,4 +106,65 @@ test('citizen can view application detail', function () {
         ->component('applications/show')
         ->where('application.registration_number', 'SKCK-DETAIL-001')
     );
+});
+
+test('staff and admin receive notification when citizen submits application', function () {
+    $citizen = User::create([
+        'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
+        'name' => 'Warga Submit',
+        'email' => 'warga.submit@sipesat.test',
+    ]);
+    $staff = User::create([
+        'role_id' => Role::where('code', 'petugas')->firstOrFail()->id,
+        'name' => 'Petugas Uji',
+        'email' => 'petugas.uji@sipesat.test',
+    ]);
+    $admin = User::create([
+        'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
+        'name' => 'Admin Uji',
+        'email' => 'admin.uji@sipesat.test',
+    ]);
+
+    $application = Application::create([
+        'registration_number' => 'SKCK-SUBMIT-001',
+        'user_id' => $citizen->id,
+        'service_id' => Service::firstOrFail()->id,
+        'status' => Application::STATUS_DRAFT,
+        'form_data' => [],
+    ]);
+
+    app(ApplicationService::class)->submit($application, $citizen);
+
+    expect(Notification::where('user_id', $staff->id)->where('type', 'application_submitted')->exists())->toBeTrue()
+        ->and(Notification::where('user_id', $admin->id)->where('type', 'application_submitted')->exists())->toBeTrue();
+});
+
+test('admin can view application detail via staff route', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $citizen = User::create([
+        'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
+        'name' => 'Warga Berkas',
+        'email' => 'warga.berkas@sipesat.test',
+    ]);
+    $admin = User::create([
+        'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
+        'name' => 'Admin Berkas',
+        'email' => 'admin.berkas@sipesat.test',
+    ]);
+
+    $application = Application::create([
+        'registration_number' => 'SKCK-ADMIN-001',
+        'user_id' => $citizen->id,
+        'service_id' => Service::firstOrFail()->id,
+        'status' => Application::STATUS_PENDING,
+        'form_data' => [],
+    ]);
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/petugas/pengajuan/{$application->id}")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('staff/applications/show')
+            ->where('application.registration_number', 'SKCK-ADMIN-001')
+        );
 });

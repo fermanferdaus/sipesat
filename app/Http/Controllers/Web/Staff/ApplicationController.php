@@ -48,10 +48,18 @@ class ApplicationController extends Controller
             'pickupRecord.handedOverBy:id,name',
         ]);
 
+        $allowed = Application::ALLOWED_TRANSITIONS[$application->status] ?? [];
+
         return Inertia::render('staff/applications/show', [
             'application' => $application,
-            'allowedTransitions' => Application::ALLOWED_TRANSITIONS[$application->status] ?? [],
-            'statusLabels' => Application::STATUS_LABELS,
+            'canTransitions' => [
+                'verify' => in_array(Application::STATUS_VERIFIED, $allowed, true),
+                'requestCorrection' => in_array(Application::STATUS_NEEDS_CORRECTION, $allowed, true),
+                'reject' => in_array(Application::STATUS_REJECTED, $allowed, true),
+                'startProcessing' => in_array(Application::STATUS_PROCESSING, $allowed, true),
+                'readyForPickup' => in_array(Application::STATUS_READY, $allowed, true),
+                'recordPickup' => in_array(Application::STATUS_PICKED_UP, $allowed, true),
+            ],
         ]);
     }
 

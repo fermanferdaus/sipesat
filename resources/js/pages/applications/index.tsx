@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select';
 import { unwrapData } from '@/lib/utils';
 import {
+    STATUS_COLORS,
     STATUS_LABELS,
     type Application,
     type ApplicationStatus,
@@ -232,7 +233,13 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-blue-700 uppercase">
+                                        <span
+                                            className={`rounded-full border border-current/30 px-3 py-1 font-mono text-[11px] font-bold tracking-wider uppercase ${
+                                                STATUS_COLORS[
+                                                    app.status as ApplicationStatus
+                                                ] ?? 'bg-gray-100 text-gray-700'
+                                            }`}
+                                        >
                                             {STATUS_LABELS[
                                                 app.status as ApplicationStatus
                                             ] ?? app.status}
