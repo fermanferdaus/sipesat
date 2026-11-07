@@ -19,11 +19,24 @@ class DocumentController extends Controller
     {
         $this->documentService->getAuthorizedDocument($document, $request->user());
 
+        $filename = $this->getDocumentBasename($document)
+            .'_'.$document->application->user->name
+            .'.'.$this->getExtension($document);
+
+        if ($request->boolean('preview')) {
+            return response()->stream(
+                fn () => print ($this->documentService->getFileContent($document)),
+                200,
+                [
+                    'Content-Type' => $document->mime_type,
+                    'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                ],
+            );
+        }
+
         return response()->streamDownload(
             fn () => print ($this->documentService->getFileContent($document)),
-            $this->getDocumentBasename($document)
-                .'_'.$document->application->user->name
-                .'.'.$this->getExtension($document),
+            $filename,
             ['Content-Type' => $document->mime_type],
         );
     }

@@ -77,7 +77,6 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
             <Head title="Pengajuan Saya — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Hero Blue Banner */}
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div
                         aria-hidden
@@ -122,8 +121,6 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                         {flash.message}
                     </div>
                 )}
-
-                {/* Filters */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="flex flex-col gap-3 sm:flex-row">
                         <div className="relative flex-1">
@@ -176,8 +173,6 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                         </div>
                     </div>
                 </div>
-
-                {/* Application List */}
                 {appList.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">

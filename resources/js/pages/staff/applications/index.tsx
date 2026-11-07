@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, FileText, Filter, RotateCcw, Search } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
@@ -26,7 +26,7 @@ type Props = {
     applications: Application[] | LaravelPaginator<Application>;
     filters: {
         status?: ApplicationStatus;
-        service?: string;
+        service_id?: string;
         search?: string;
     };
     services: Array<{ id: number; code: string; name: string }>;
@@ -37,8 +37,10 @@ export default function StaffApplicationsIndex({
     filters,
     services,
 }: Props) {
+    const { auth } = usePage().props;
+    const isAdmin = auth?.user?.role === 'admin';
     const [status, setStatus] = useState(filters.status ?? '');
-    const [service, setService] = useState(filters.service ?? '');
+    const [serviceId, setServiceId] = useState(filters.service_id ?? '');
     const [search, setSearch] = useState(filters.search ?? '');
 
     const appList = unwrapData(applications);
@@ -52,7 +54,8 @@ export default function StaffApplicationsIndex({
             '/petugas/pengajuan',
             {
                 status: status && status !== 'all' ? status : undefined,
-                service: service && service !== 'all' ? service : undefined,
+                service_id:
+                    serviceId && serviceId !== 'all' ? serviceId : undefined,
                 search: search || undefined,
             },
             { preserveState: true, preserveScroll: true },
@@ -61,7 +64,7 @@ export default function StaffApplicationsIndex({
 
     const handleReset = () => {
         setStatus('');
-        setService('');
+        setServiceId('');
         setSearch('');
         router.get('/petugas/pengajuan');
     };
@@ -69,14 +72,16 @@ export default function StaffApplicationsIndex({
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Petugas', href: '/petugas/dashboard' },
+                {
+                    title: isAdmin ? 'Admin' : 'Petugas',
+                    href: isAdmin ? '/admin/dashboard' : '/petugas/dashboard',
+                },
                 { title: 'Antrean Pengajuan', href: '/petugas/pengajuan' },
             ]}
         >
-            <Head title="Antrean Pengajuan - Petugas SIPESAT" />
+            <Head title="Antrean Pengajuan - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Header */}
                 <div className="flex flex-col gap-1">
                     <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
                         Antrean Verifikasi Surat
@@ -86,12 +91,10 @@ export default function StaffApplicationsIndex({
                         diverifikasi dan diproses oleh loket.
                     </p>
                 </div>
-
-                {/* Filters */}
-                <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <div className="relative flex-1">
-                            <Search className="absolute top-2.5 left-3 h-4 w-4 text-gray-400" />
+                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="relative">
+                            <Search className="absolute top-3 left-3 h-4 w-4 text-gray-400" />
                             <Input
                                 placeholder="Cari nomor registrasi..."
                                 value={search}
@@ -122,9 +125,9 @@ export default function StaffApplicationsIndex({
                         </Select>
 
                         <Select
-                            value={service || 'all'}
+                            value={serviceId ? String(serviceId) : 'all'}
                             onValueChange={(val) =>
-                                setService(val === 'all' ? '' : val)
+                                setServiceId(val === 'all' ? '' : val)
                             }
                         >
                             <SelectTrigger className="text-xs sm:text-sm">
@@ -135,7 +138,10 @@ export default function StaffApplicationsIndex({
                                     Semua Layanan
                                 </SelectItem>
                                 {services.map((svc) => (
-                                    <SelectItem key={svc.id} value={svc.code}>
+                                    <SelectItem
+                                        key={svc.id}
+                                        value={String(svc.id)}
+                                    >
                                         {svc.name}
                                     </SelectItem>
                                 ))}
@@ -143,28 +149,17 @@ export default function StaffApplicationsIndex({
                         </Select>
                     </div>
 
-                    <div className="mt-3 flex items-center gap-2">
-                        <Button
-                            onClick={handleFilter}
-                            size="sm"
-                            className="gap-1.5 bg-blue-700 text-white hover:bg-blue-800"
-                        >
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-gray-100 pt-4">
+                        <Button onClick={handleFilter}>
                             <Filter className="h-3.5 w-3.5" />
                             <span>Terapkan Filter</span>
                         </Button>
-                        <Button
-                            onClick={handleReset}
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5"
-                        >
+                        <Button onClick={handleReset} variant="outline">
                             <RotateCcw className="h-3.5 w-3.5" />
                             <span>Reset</span>
                         </Button>
                     </div>
                 </div>
-
-                {/* Queue List */}
                 {appList.length === 0 ? (
                     <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
@@ -200,7 +195,11 @@ export default function StaffApplicationsIndex({
                                             </span>
                                         </div>
                                         <p className="mt-1 text-xs text-gray-500">
-                                            Diajukan pada{' '}
+                                            Pemohon:{' '}
+                                            <span className="font-semibold text-gray-700">
+                                                {app.user?.name || 'Masyarakat'}
+                                            </span>{' '}
+                                            • Diajukan pada{' '}
                                             {new Date(
                                                 app.created_at,
                                             ).toLocaleDateString('id-ID', {

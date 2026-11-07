@@ -99,11 +99,12 @@ class ApplicationController extends Controller
         $application->load([
             'service' => fn ($q) => $q->with(['formFields', 'requirements']),
             'documents.requirement:id,label',
-            'statusHistories' => fn ($q) => $q->with('actor:id,name')->orderBy('created_at'),
+            'statusHistories' => fn ($q) => $q->with('actor:id,name'),
         ]);
 
         return Inertia::render('applications/show', [
             'application' => $application,
+            'profile' => $this->profileService->getDecryptedProfile($request->user()),
         ]);
     }
 
@@ -124,6 +125,12 @@ class ApplicationController extends Controller
 
     public function resubmit(Request $request, Application $application): RedirectResponse
     {
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $key => $file) {
+                $this->documentService->upload($application, $file, (int) $key ?: null, $request->user());
+            }
+        }
+
         $this->applicationService->resubmit(
             $application,
             $request->user(),

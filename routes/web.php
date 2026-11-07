@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\Admin\AuditLogController;
 use App\Http\Controllers\Web\Admin\ReportController;
 use App\Http\Controllers\Web\Admin\RequirementController;
 use App\Http\Controllers\Web\Admin\ServiceController;
@@ -65,18 +64,18 @@ Route::domain(config('app.internal_domain'))->group(function () {
         Route::post('/pengajuan/{application}/proses', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'startProcessing'])->name('applications.start-processing');
         Route::post('/pengajuan/{application}/siap-ambil', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'readyForPickup'])->name('applications.ready-for-pickup');
         Route::post('/pengajuan/{application}/serahkan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'recordPickup'])->name('applications.record-pickup');
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     });
 
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
-        Route::resource('/pengguna', UserController::class)->names('users')->only(['index', 'edit', 'update']);
+        Route::resource('/pengguna', UserController::class)->names('users')->only(['index', 'store', 'edit', 'update']);
         Route::resource('/layanan', ServiceController::class)->names('services')->parameters(['layanan' => 'service']);
         Route::get('/layanan/{service}/persyaratan', [RequirementController::class, 'index'])->name('requirements.index');
         Route::post('/layanan/{service}/persyaratan', [RequirementController::class, 'store'])->name('requirements.store');
         Route::put('/persyaratan/{requirement}', [RequirementController::class, 'update'])->name('requirements.update');
         Route::delete('/persyaratan/{requirement}', [RequirementController::class, 'destroy'])->name('requirements.destroy');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
     });

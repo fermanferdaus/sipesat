@@ -33,7 +33,6 @@ export default function AdminShowService({ service }: Props) {
             <Head title={`Detail Layanan ${service.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Back Link */}
                 <div className="flex items-center gap-2">
                     <Link
                         href="/admin/layanan"
@@ -44,7 +43,6 @@ export default function AdminShowService({ service }: Props) {
                     </Link>
                 </div>
 
-                {/* Primary Card */}
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6">
                     <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
                         <div>
@@ -84,11 +82,7 @@ export default function AdminShowService({ service }: Props) {
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
-                            <Button
-                                asChild
-                                size="sm"
-                                className="gap-1.5 bg-blue-700 text-white hover:bg-blue-800"
-                            >
+                            <Button asChild size="sm">
                                 <Link
                                     href={`/admin/layanan/${service.id}/edit`}
                                 >
@@ -96,12 +90,7 @@ export default function AdminShowService({ service }: Props) {
                                     <span>Edit Layanan</span>
                                 </Link>
                             </Button>
-                            <Button
-                                asChild
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5"
-                            >
+                            <Button asChild variant="outline" size="sm">
                                 <Link
                                     href={`/admin/layanan/${service.id}/persyaratan`}
                                 >
@@ -151,7 +140,6 @@ export default function AdminShowService({ service }: Props) {
                     </div>
                 </div>
 
-                {/* Requirements List */}
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                     <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                         <div>
@@ -233,7 +221,6 @@ export default function AdminShowService({ service }: Props) {
                     )}
                 </div>
 
-                {/* Form Fields List */}
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                     <div className="border-b border-gray-100 pb-3">
                         <h2 className="text-sm font-semibold text-gray-900">

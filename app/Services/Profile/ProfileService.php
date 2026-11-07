@@ -2,6 +2,7 @@
 
 namespace App\Services\Profile;
 
+use App\Config\AppConfig;
 use App\Exceptions\BadRequestException;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -65,7 +66,7 @@ class ProfileService
             $profileData = [
                 'full_name' => $data['full_name'],
                 'nik_ciphertext' => encrypt($data['nik']),
-                'nik_hmac' => hash_hmac('sha256', $data['nik'], config('sipesat.nik_hmac_key')),
+                'nik_hmac' => hash_hmac('sha256', $data['nik'], AppConfig::getNikHmacKey()),
                 'birth_place' => $data['birth_place'] ?? null,
                 'birth_date' => $data['birth_date'] ?? null,
                 'gender' => $data['gender'] ?? null,

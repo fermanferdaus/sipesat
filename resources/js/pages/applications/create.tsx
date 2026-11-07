@@ -1,12 +1,13 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, FileUp, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileUp } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
+import { FlashAlert, InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { InputError } from '@/components/feedback/input-error';
+import { ApplicantSummaryCard } from '@/features/applications';
+import AppLayout from '@/layouts/app-layout';
 import type { Service, UserProfile } from '@/types/models';
 
 type Props = {
@@ -18,7 +19,7 @@ const gridPattern =
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
 
 export default function CreateApplication({ service, profile }: Props) {
-    const { flash, errors } = usePage().props;
+    const { errors } = usePage().props;
     const [formData, setFormData] = useState<Record<string, string>>({});
     const [files, setFiles] = useState<Record<number, File>>({});
     const [agree, setAgree] = useState(false);
@@ -80,7 +81,6 @@ export default function CreateApplication({ service, profile }: Props) {
             <Head title={`Ajukan ${service.name} — SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Back Button */}
                 <div className="flex items-center gap-2">
                     <Link
                         href="/pengajuan/buat"
@@ -91,7 +91,6 @@ export default function CreateApplication({ service, profile }: Props) {
                     </Link>
                 </div>
 
-                {/* Hero Blue Banner */}
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div
                         aria-hidden
@@ -126,200 +125,17 @@ export default function CreateApplication({ service, profile }: Props) {
                     </div>
                 </div>
 
-                {flash?.message && (
-                    <div
-                        className={`rounded-2xl border p-4 text-xs font-semibold ${
-                            flash.type === 'error'
-                                ? 'border-red-200 bg-red-50 text-red-700'
-                                : 'border-blue-200 bg-blue-50 text-blue-700'
-                        }`}
-                    >
-                        {flash.message}
-                    </div>
-                )}
+                <FlashAlert />
 
-                {/* Form Card */}
                 <form onSubmit={submit} className="space-y-6">
-                    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
-                        <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                            <div>
-                                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                                    <UserRound className="h-5 w-5 text-blue-700" />
-                                    Data Pemohon
-                                </h2>
-                                <p className="mt-0.5 text-xs text-slate-500">
-                                    Data umum diambil dari Profil Saya dan
-                                    digunakan pada setiap pengajuan.
-                                </p>
-                            </div>
-                            <Button asChild variant="outline" size="sm">
-                                <Link href="/profil">Ubah Profil</Link>
-                            </Button>
-                        </div>
-                        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
-                            <div>
-                                <dt className="text-xs text-slate-500">
-                                    Nama Lengkap
-                                </dt>
-                                <dd className="mt-1 font-semibold text-slate-900">
-                                    {profile.full_name}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs text-slate-500">NIK</dt>
-                                <dd className="mt-1 font-mono font-semibold text-slate-900">
-                                    {profile.nik}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs text-slate-500">
-                                    Tempat, Tanggal Lahir
-                                </dt>
-                                <dd className="mt-1 font-medium text-slate-900">
-                                    {profile.birth_place}, {profile.birth_date}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs text-slate-500">
-                                    Jenis Kelamin
-                                </dt>
-                                <dd className="mt-1 font-medium text-slate-900">
-                                    {profile.gender === 'male'
-                                        ? 'Laki-laki'
-                                        : 'Perempuan'}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-xs text-slate-500">
-                                    Nomor Telepon
-                                </dt>
-                                <dd className="mt-1 font-medium text-slate-900">
-                                    {profile.phone}
-                                </dd>
-                            </div>
-                            <div className="sm:col-span-2">
-                                <dt className="text-xs text-slate-500">
-                                    Alamat
-                                </dt>
-                                <dd className="mt-1 font-medium text-slate-900">
-                                    {profile.address}
-                                </dd>
-                            </div>
-                        </dl>
-                    </section>
+                    <ApplicantSummaryCard
+                        profile={profile}
+                        formFields={service.form_fields}
+                        formData={formData}
+                        errors={errors}
+                        onFieldChange={handleFieldChange}
+                    />
 
-                    {/* Section 1: Dynamic Form Fields */}
-                    {service.form_fields && service.form_fields.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
-                            <h2 className="text-base font-bold text-slate-900">
-                                Data Kebutuhan Surat
-                            </h2>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                                Lengkapi data spesifik permohonan dengan teliti
-                                dan benar.
-                            </p>
-
-                            <div className="mt-6 space-y-5">
-                                {service.form_fields.map((field) => (
-                                    <div key={field.id}>
-                                        <Label
-                                            htmlFor={field.field_key}
-                                            className="text-xs font-bold tracking-wider text-slate-700 uppercase"
-                                        >
-                                            {field.label}
-                                            {field.is_required && (
-                                                <span className="text-red-600">
-                                                    {' '}
-                                                    *
-                                                </span>
-                                            )}
-                                        </Label>
-                                        {field.help_text && (
-                                            <p className="mt-0.5 text-[11px] text-slate-500">
-                                                {field.help_text}
-                                            </p>
-                                        )}
-
-                                        {field.field_type === 'textarea' ? (
-                                            <textarea
-                                                id={field.field_key}
-                                                name={field.field_key}
-                                                value={
-                                                    formData[field.field_key] ??
-                                                    ''
-                                                }
-                                                onChange={(e) =>
-                                                    handleFieldChange(
-                                                        field.field_key,
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder={field.placeholder}
-                                                required={field.is_required}
-                                                className="mt-1.5 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none"
-                                                rows={3}
-                                            />
-                                        ) : field.field_type === 'checkbox' ? (
-                                            <div className="mt-2.5 flex items-center gap-2.5">
-                                                <Checkbox
-                                                    id={field.field_key}
-                                                    checked={
-                                                        formData[
-                                                            field.field_key
-                                                        ] === '1'
-                                                    }
-                                                    onCheckedChange={(
-                                                        checked,
-                                                    ) =>
-                                                        handleFieldChange(
-                                                            field.field_key,
-                                                            checked ? '1' : '0',
-                                                        )
-                                                    }
-                                                />
-                                                <label
-                                                    htmlFor={field.field_key}
-                                                    className="text-xs font-medium text-slate-700"
-                                                >
-                                                    {field.placeholder ||
-                                                        field.label}
-                                                </label>
-                                            </div>
-                                        ) : (
-                                            <Input
-                                                id={field.field_key}
-                                                type={field.field_type}
-                                                name={field.field_key}
-                                                value={
-                                                    formData[field.field_key] ??
-                                                    ''
-                                                }
-                                                onChange={(e) =>
-                                                    handleFieldChange(
-                                                        field.field_key,
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder={field.placeholder}
-                                                required={field.is_required}
-                                                className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
-                                            />
-                                        )}
-                                        <InputError
-                                            message={
-                                                errors[
-                                                    `form_data.${field.field_key}`
-                                                ]
-                                            }
-                                            className="mt-1.5"
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Section 2: Online Uploads */}
                     {onlineUploads.length > 0 && (
                         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <div className="flex items-center gap-2">
@@ -396,7 +212,6 @@ export default function CreateApplication({ service, profile }: Props) {
                         </div>
                     )}
 
-                    {/* Section 3: Physical Documents Info */}
                     {physicalDocs.length > 0 && (
                         <div className="rounded-2xl border-2 border-blue-700 bg-blue-50/50 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                             <h2 className="text-base font-bold text-blue-900">
@@ -428,7 +243,6 @@ export default function CreateApplication({ service, profile }: Props) {
                         </div>
                     )}
 
-                    {/* Section 4: Declaration & Submit */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                         <div className="flex items-start gap-3">
                             <Checkbox

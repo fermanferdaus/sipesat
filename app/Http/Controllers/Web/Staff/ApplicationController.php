@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Web\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Staff\TransitionApplicationRequest;
 use App\Models\Application;
-use App\Models\PickupRecord;
 use App\Models\Service;
 use App\Services\Application\ApplicationService;
+use App\Services\Profile\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,6 +17,7 @@ class ApplicationController extends Controller
 {
     public function __construct(
         private readonly ApplicationService $applicationService,
+        private readonly ProfileService $profileService,
     ) {}
 
     public function index(Request $request): Response
@@ -28,7 +30,7 @@ class ApplicationController extends Controller
 
         return Inertia::render('staff/applications/index', [
             'applications' => $applications,
-            'services' => Service::active()->select('id', 'name')->get(),
+            'services' => Service::active()->select('id', 'code', 'name')->get(),
             'filters' => [
                 'status' => $request->query('status'),
                 'service_id' => $request->query('service_id'),
@@ -44,7 +46,7 @@ class ApplicationController extends Controller
             'user.profile',
             'service',
             'documents.requirement:id,label',
-            'statusHistories' => fn ($q) => $q->with('actor:id,name')->orderBy('created_at'),
+            'statusHistories' => fn ($q) => $q->with('actor:id,name'),
             'pickupRecord.handedOverBy:id,name',
         ]);
 
@@ -52,6 +54,7 @@ class ApplicationController extends Controller
 
         return Inertia::render('staff/applications/show', [
             'application' => $application,
+            'applicantProfile' => $this->profileService->getDecryptedProfile($application->user),
             'canTransitions' => [
                 'verify' => in_array(Application::STATUS_VERIFIED, $allowed, true),
                 'requestCorrection' => in_array(Application::STATUS_NEEDS_CORRECTION, $allowed, true),
@@ -63,91 +66,79 @@ class ApplicationController extends Controller
         ]);
     }
 
-    public function verify(Request $request, Application $application): RedirectResponse
+    public function verify(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
         $this->applicationService->transitionStatus(
             $application,
             Application::STATUS_VERIFIED,
             $request->user(),
-            $request->input('public_note'),
-            $request->input('internal_note'),
+            $request->validated('public_note'),
+            $request->validated('internal_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Pengajuan berhasil diverifikasi.']);
     }
 
-    public function requestCorrection(Request $request, Application $application): RedirectResponse
+    public function requestCorrection(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
-        $request->validate(['public_note' => 'required|string|max:1000']);
-
         $this->applicationService->transitionStatus(
             $application,
             Application::STATUS_NEEDS_CORRECTION,
             $request->user(),
-            $request->input('public_note'),
-            $request->input('internal_note'),
+            $request->validated('public_note'),
+            $request->validated('internal_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Permintaan perbaikan berhasil dikirim.']);
     }
 
-    public function reject(Request $request, Application $application): RedirectResponse
+    public function reject(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
-        $request->validate(['public_note' => 'required|string|max:1000']);
-
         $this->applicationService->transitionStatus(
             $application,
             Application::STATUS_REJECTED,
             $request->user(),
-            $request->input('public_note'),
-            $request->input('internal_note'),
+            $request->validated('public_note'),
+            $request->validated('internal_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Pengajuan berhasil ditolak.']);
     }
 
-    public function startProcessing(Request $request, Application $application): RedirectResponse
+    public function startProcessing(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
         $this->applicationService->transitionStatus(
             $application,
             Application::STATUS_PROCESSING,
             $request->user(),
-            $request->input('public_note'),
-            $request->input('internal_note'),
+            $request->validated('public_note'),
+            $request->validated('internal_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Proses pengajuan dimulai.']);
     }
 
-    public function readyForPickup(Request $request, Application $application): RedirectResponse
+    public function readyForPickup(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
         $this->applicationService->transitionStatus(
             $application,
             Application::STATUS_READY,
             $request->user(),
-            $request->input('public_note'),
-            $request->input('internal_note'),
+            $request->validated('public_note'),
+            $request->validated('internal_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Pengajuan ditandai siap diambil.']);
     }
 
-    public function recordPickup(Request $request, Application $application): RedirectResponse
+    public function recordPickup(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
-        $this->applicationService->transitionStatus(
+        $this->applicationService->recordPickup(
             $application,
-            Application::STATUS_PICKED_UP,
             $request->user(),
-            null,
-            $request->input('internal_note'),
+            $request->validated('internal_note'),
+            $request->validated('verification_note'),
         );
-
-        PickupRecord::create([
-            'application_id' => $application->id,
-            'handed_over_by' => $request->user()->id,
-            'picked_up_at' => now(),
-            'verification_note' => $request->input('verification_note'),
-        ]);
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Penyerahan surat berhasil dicatat.']);
     }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Admin\UserManagementService;
@@ -34,6 +36,24 @@ class UserController extends Controller
         ]);
     }
 
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+        $roleId = Role::where('code', $validated['role'])->value('id');
+
+        $this->userManagementService->createInternalUser([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'role_id' => $roleId,
+        ], $request->user());
+
+        return redirect()->route('admin.users.index')->with('flash', [
+            'type' => 'success',
+            'message' => 'Akun personel internal berhasil ditambahkan.',
+        ]);
+    }
+
     public function edit(User $pengguna): Response
     {
         return Inertia::render('admin/users/edit', [
@@ -42,22 +62,13 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $pengguna): RedirectResponse
+    public function update(UpdateUserRequest $request, User $pengguna): RedirectResponse
     {
-        if ($request->filled('role')) {
-            $roleId = Role::where('code', $request->input('role'))->value('id');
-            if ($roleId) {
-                $request->merge(['role_id' => $roleId]);
-            }
-        }
-
-        $request->validate([
-            'name' => 'nullable|string|max:255',
-            'role_id' => 'nullable|exists:roles,id',
-            'account_status' => 'nullable|in:active,inactive,suspended',
-        ]);
-
-        $this->userManagementService->updateUser($pengguna, $request->only(['name', 'role_id', 'account_status']), $request->user());
+        $this->userManagementService->updateUser(
+            $pengguna,
+            $request->validated(),
+            $request->user(),
+        );
 
         return redirect()->route('admin.users.index')->with('flash', [
             'type' => 'success',

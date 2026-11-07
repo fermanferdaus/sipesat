@@ -49,8 +49,6 @@ export default function Services({ services, contact }: Props) {
 
             <PublicTopBar />
             <PublicNav />
-
-            {/* Hero */}
             <section className="relative w-full overflow-hidden bg-blue-600 px-6 py-14 text-white sm:py-16 lg:px-16 xl:px-24">
                 <div
                     aria-hidden
@@ -81,8 +79,6 @@ export default function Services({ services, contact }: Props) {
                     </p>
                 </div>
             </section>
-
-            {/* Kartu layanan */}
             <main className="w-full bg-slate-50 px-6 py-16 lg:px-16 xl:px-24">
                 <div className="mx-auto w-full max-w-7xl">
                     {services.length === 0 ? (

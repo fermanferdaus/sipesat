@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\AuditLog;
 use App\Models\Service;
+use App\Models\ServiceRequirement;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -67,5 +68,24 @@ class ServiceManagementService
 
         AuditLog::log('service_deleted', 'service', $service->id, $admin->id);
         $service->delete();
+    }
+
+    public function createRequirement(Service $service, array $data): ServiceRequirement
+    {
+        return ServiceRequirement::create(array_merge($data, [
+            'service_id' => $service->id,
+        ]));
+    }
+
+    public function updateRequirement(ServiceRequirement $requirement, array $data): ServiceRequirement
+    {
+        $requirement->update($data);
+
+        return $requirement->fresh();
+    }
+
+    public function deleteRequirement(ServiceRequirement $requirement): void
+    {
+        $requirement->delete();
     }
 }

@@ -13,7 +13,7 @@ class UserManagementService
 {
     public function list(?string $role = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
     {
-        $query = User::with('role')
+        $query = User::with(['role', 'profile'])
             ->orderByDesc('created_at');
 
         if ($role) {
@@ -27,7 +27,13 @@ class UserManagementService
             });
         }
 
-        return $query->paginate($perPage);
+        $paginator = $query->paginate($perPage);
+
+        $paginator->getCollection()->transform(
+            fn (User $user) => $user->setAttribute('has_complete_profile', $user->hasCompleteProfile()),
+        );
+
+        return $paginator;
     }
 
     public function updateUser(User $user, array $data, User $admin): User

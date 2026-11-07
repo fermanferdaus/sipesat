@@ -3,63 +3,47 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SaveRequirementRequest;
 use App\Models\Service;
 use App\Models\ServiceRequirement;
+use App\Services\Admin\ServiceManagementService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RequirementController extends Controller
 {
+    public function __construct(
+        private readonly ServiceManagementService $serviceManagementService,
+    ) {}
+
     public function index(Service $service): Response
     {
+        $service->load('requirements');
+
         return Inertia::render('admin/requirements/index', [
-            'service' => $service->load('requirements'),
+            'service' => $service,
+            'requirements' => $service->requirements,
         ]);
     }
 
-    public function store(Request $request, Service $service): RedirectResponse
+    public function store(SaveRequirementRequest $request, Service $service): RedirectResponse
     {
-        $data = $request->validate([
-            'label' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'requirement_type' => 'required|in:document,text,physical',
-            'is_required' => 'boolean',
-            'is_online_upload' => 'boolean',
-            'is_physical_document' => 'boolean',
-            'allowed_file_types' => 'nullable|string|max:255',
-            'max_file_size_kb' => 'nullable|integer|min:1',
-            'sort_order' => 'integer',
-        ]);
-
-        $service->requirements()->create($data);
+        $this->serviceManagementService->createRequirement($service, $request->validated());
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil ditambahkan.']);
     }
 
-    public function update(Request $request, ServiceRequirement $requirement): RedirectResponse
+    public function update(SaveRequirementRequest $request, ServiceRequirement $requirement): RedirectResponse
     {
-        $data = $request->validate([
-            'label' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'requirement_type' => 'required|in:document,text,physical',
-            'is_required' => 'boolean',
-            'is_online_upload' => 'boolean',
-            'is_physical_document' => 'boolean',
-            'allowed_file_types' => 'nullable|string|max:255',
-            'max_file_size_kb' => 'nullable|integer|min:1',
-            'sort_order' => 'integer',
-        ]);
-
-        $requirement->update($data);
+        $this->serviceManagementService->updateRequirement($requirement, $request->validated());
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil diperbarui.']);
     }
 
     public function destroy(ServiceRequirement $requirement): RedirectResponse
     {
-        $requirement->delete();
+        $this->serviceManagementService->deleteRequirement($requirement);
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil dihapus.']);
     }

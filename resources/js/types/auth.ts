@@ -5,6 +5,7 @@ export type User = {
     name: string;
     email: string;
     role: UserRole | { id: number; code: UserRole; name: string };
+    account_status?: 'active' | 'inactive' | 'suspended';
     has_complete_profile: boolean;
     avatar?: string;
     profile_photo?: boolean;

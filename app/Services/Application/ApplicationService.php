@@ -2,12 +2,14 @@
 
 namespace App\Services\Application;
 
+use App\Config\AppConfig;
 use App\Exceptions\BadRequestException;
 use App\Exceptions\ForbiddenException;
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
@@ -221,6 +223,32 @@ class ApplicationService
         });
     }
 
+    public function recordPickup(
+        Application $application,
+        User $actor,
+        ?string $internalNote = null,
+        ?string $verificationNote = null,
+    ): Application {
+        return DB::transaction(function () use ($application, $actor, $internalNote, $verificationNote): Application {
+            $updated = $this->transitionStatus(
+                $application,
+                Application::STATUS_PICKED_UP,
+                $actor,
+                null,
+                $internalNote,
+            );
+
+            PickupRecord::create([
+                'application_id' => $application->id,
+                'handed_over_by' => $actor->id,
+                'picked_up_at' => now(),
+                'verification_note' => $verificationNote,
+            ]);
+
+            return $updated;
+        });
+    }
+
     private function notifyStatusChange(Application $application, string $from, string $to, ?string $note): void
     {
         $label = Application::STATUS_LABELS[$to] ?? $to;
@@ -270,7 +298,7 @@ class ApplicationService
 
     private function generateRegistrationNumber(): string
     {
-        $prefix = config('sipesat.registration_number_prefix', 'SPS');
+        $prefix = AppConfig::getRegistrationNumberPrefix();
         $date = now()->format('Ymd');
 
         do {

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Application;
 use App\Services\Admin\ReportService;
 use App\Services\Notification\NotificationService;
 use Illuminate\Http\Request;
@@ -12,46 +11,34 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function masyarakat(Request $request, NotificationService $notificationService): Response
+    public function __construct(
+        private readonly ReportService $reportService,
+        private readonly NotificationService $notificationService,
+    ) {}
+
+    public function masyarakat(Request $request): Response
     {
         $user = $request->user();
-
-        $statusCounts = Application::where('user_id', $user->id)
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $recentApplications = Application::where('user_id', $user->id)
-            ->with('service:id,name,code')
-            ->orderByDesc('created_at')
-            ->limit(5)
-            ->get();
+        $dashboardData = $this->reportService->getMasyarakatDashboardData($user);
 
         return Inertia::render('dashboard/masyarakat', [
-            'statusCounts' => $statusCounts,
-            'recentApplications' => $recentApplications,
-            'unreadNotifications' => $notificationService->unreadCount($user),
+            'statusCounts' => $dashboardData['statusCounts'],
+            'recentApplications' => $dashboardData['recentApplications'],
+            'unreadNotifications' => $this->notificationService->unreadCount($user),
         ]);
     }
 
-    public function staff(Request $request): Response
+    public function staff(): Response
     {
-        $statusCounts = Application::where('status', '!=', Application::STATUS_DRAFT)
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
         return Inertia::render('dashboard/staff', [
-            'statusCounts' => $statusCounts,
+            'statusCounts' => $this->reportService->getStaffStatusCounts(),
         ]);
     }
 
-    public function admin(ReportService $reportService): Response
+    public function admin(): Response
     {
-        $stats = $reportService->getStatistics();
-
         return Inertia::render('dashboard/admin', [
-            'stats' => $stats,
+            'stats' => $this->reportService->getStatistics(),
         ]);
     }
 }

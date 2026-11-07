@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SaveServiceRequest;
 use App\Models\Service;
 use App\Services\Admin\ServiceManagementService;
 use Illuminate\Http\RedirectResponse;
@@ -31,21 +32,9 @@ class ServiceController extends Controller
         return Inertia::render('admin/services/create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SaveServiceRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'code' => 'required|string|max:50|unique:services,code',
-            'name' => 'required|string|max:255',
-            'unit' => 'nullable|string|max:100',
-            'description' => 'required|string',
-            'publication_status' => 'required|in:draft,active,inactive',
-            'pickup_instructions' => 'nullable|string',
-            'estimated_duration' => 'nullable|string|max:255',
-            'estimated_cost' => 'nullable|string|max:255',
-            'source_reference' => 'nullable|string|max:255',
-        ]);
-
-        $this->serviceManagementService->create($data, $request->user());
+        $this->serviceManagementService->create($request->validated(), $request->user());
 
         return redirect()->route('admin.services.index')->with('flash', [
             'type' => 'success',
@@ -63,25 +52,13 @@ class ServiceController extends Controller
     public function edit(Service $service): Response
     {
         return Inertia::render('admin/services/edit', [
-            'service' => $service->load(['requirements', 'formFields']),
+            'service' => $this->serviceManagementService->getServiceWithDetails($service),
         ]);
     }
 
-    public function update(Request $request, Service $service): RedirectResponse
+    public function update(SaveServiceRequest $request, Service $service): RedirectResponse
     {
-        $data = $request->validate([
-            'code' => "required|string|max:50|unique:services,code,{$service->id}",
-            'name' => 'required|string|max:255',
-            'unit' => 'nullable|string|max:100',
-            'description' => 'required|string',
-            'publication_status' => 'required|in:draft,active,inactive',
-            'pickup_instructions' => 'nullable|string',
-            'estimated_duration' => 'nullable|string|max:255',
-            'estimated_cost' => 'nullable|string|max:255',
-            'source_reference' => 'nullable|string|max:255',
-        ]);
-
-        $this->serviceManagementService->update($service, $data, $request->user());
+        $this->serviceManagementService->update($service, $request->validated(), $request->user());
 
         return redirect()->route('admin.services.index')->with('flash', [
             'type' => 'success',

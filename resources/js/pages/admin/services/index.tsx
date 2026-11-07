@@ -37,7 +37,6 @@ export default function AdminServicesIndex({ services }: Props) {
             <Head title="Kelola Layanan - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
@@ -49,19 +48,14 @@ export default function AdminServicesIndex({ services }: Props) {
                         </p>
                     </div>
 
-                    <Button
-                        asChild
-                        size="sm"
-                        className="bg-blue-700 text-white hover:bg-blue-800"
-                    >
-                        <Link href="/admin/layanan/create" className="gap-1.5">
+                    <Button asChild size="sm">
+                        <Link href="/admin/layanan/create">
                             <PlusCircle className="h-4 w-4" />
                             <span>Buat Layanan Baru</span>
                         </Link>
                     </Button>
                 </div>
 
-                {/* Services List */}
                 {serviceList.length === 0 ? (
                     <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
@@ -74,11 +68,7 @@ export default function AdminServicesIndex({ services }: Props) {
                             Buat layanan pertama agar masyarakat dapat mulai
                             mengajukan surat secara online.
                         </p>
-                        <Button
-                            asChild
-                            className="mt-4 bg-blue-700 text-white hover:bg-blue-800"
-                            size="sm"
-                        >
+                        <Button asChild className="mt-4" size="sm">
                             <Link href="/admin/layanan/create">
                                 Buat Layanan Baru
                             </Link>

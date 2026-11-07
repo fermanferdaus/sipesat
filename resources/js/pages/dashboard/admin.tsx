@@ -2,10 +2,10 @@ import { Head, Link } from '@inertiajs/react';
 import {
     BarChart3,
     CheckCircle2,
+    ClipboardList,
     Clock,
     FileText,
     Layers,
-    ScrollText,
     Settings,
     Users,
 } from 'lucide-react';
@@ -37,7 +37,6 @@ export default function AdminDashboard({ stats }: Props) {
             <Head title="Dashboard Administrator - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
@@ -49,8 +48,6 @@ export default function AdminDashboard({ stats }: Props) {
                         </p>
                     </div>
                 </div>
-
-                {/* Primary Metrics Grid */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                         <div className="flex items-center justify-between">
@@ -112,8 +109,6 @@ export default function AdminDashboard({ stats }: Props) {
                         </p>
                     </div>
                 </div>
-
-                {/* Per-Service Breakdown */}
                 {Object.keys(stats.by_service).length > 0 && (
                     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                         <div className="border-b border-gray-100 pb-3">
@@ -144,21 +139,35 @@ export default function AdminDashboard({ stats }: Props) {
                         </div>
                     </div>
                 )}
-
-                {/* Quick Management Links */}
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                     <h2 className="text-sm font-semibold text-gray-900">
                         Menu Pintasan Administrator
                     </h2>
                     <p className="mt-0.5 text-xs text-gray-500">
-                        Akses cepat ke modul pengaturan, audit log, dan master
+                        Akses cepat ke modul pengaturan, laporan, dan master
                         data
                     </p>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                         <Button
                             asChild
                             variant="outline"
-                            className="h-auto flex-col items-start gap-1 p-3.5 text-left hover:border-blue-300"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
+                        >
+                            <Link href="/petugas/pengajuan">
+                                <ClipboardList className="h-4 w-4 text-blue-700" />
+                                <span className="text-xs font-semibold text-gray-900">
+                                    Antrean Pengajuan
+                                </span>
+                                <span className="text-[11px] text-gray-500">
+                                    Verifikasi & proses surat
+                                </span>
+                            </Link>
+                        </Button>
+
+                        <Button
+                            asChild
+                            variant="outline"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
                         >
                             <Link href="/admin/pengguna">
                                 <Users className="h-4 w-4 text-blue-700" />
@@ -174,7 +183,7 @@ export default function AdminDashboard({ stats }: Props) {
                         <Button
                             asChild
                             variant="outline"
-                            className="h-auto flex-col items-start gap-1 p-3.5 text-left hover:border-blue-300"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
                         >
                             <Link href="/admin/layanan">
                                 <Layers className="h-4 w-4 text-blue-700" />
@@ -190,7 +199,7 @@ export default function AdminDashboard({ stats }: Props) {
                         <Button
                             asChild
                             variant="outline"
-                            className="h-auto flex-col items-start gap-1 p-3.5 text-left hover:border-blue-300"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
                         >
                             <Link href="/admin/laporan">
                                 <BarChart3 className="h-4 w-4 text-blue-700" />
@@ -206,23 +215,7 @@ export default function AdminDashboard({ stats }: Props) {
                         <Button
                             asChild
                             variant="outline"
-                            className="h-auto flex-col items-start gap-1 p-3.5 text-left hover:border-blue-300"
-                        >
-                            <Link href="/admin/audit-log">
-                                <ScrollText className="h-4 w-4 text-blue-700" />
-                                <span className="text-xs font-semibold text-gray-900">
-                                    Audit Log
-                                </span>
-                                <span className="text-[11px] text-gray-500">
-                                    Rekam jejak aktivitas
-                                </span>
-                            </Link>
-                        </Button>
-
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="h-auto flex-col items-start gap-1 p-3.5 text-left hover:border-blue-300"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
                         >
                             <Link href="/admin/pengaturan">
                                 <Settings className="h-4 w-4 text-blue-700" />

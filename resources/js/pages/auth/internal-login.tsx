@@ -2,14 +2,13 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { FormEventHandler } from 'react';
 import { PublicFooter, PublicTopBar } from '@/components/layout';
-import { InputError } from '@/components/feedback';
+import { FlashAlert, InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function InternalLogin() {
-    const { flash, errors } = usePage().props as unknown as {
-        flash?: { message?: string; type?: 'error' | 'success' };
+    const { errors } = usePage().props as unknown as {
         errors: Record<string, string>;
     };
 
@@ -60,17 +59,9 @@ export default function InternalLogin() {
                         otomatis sesuai otorisasi tugas Anda.
                     </p>
 
-                    {flash?.message && (
-                        <div
-                            className={`mt-5 rounded-lg border p-3 text-xs font-medium ${
-                                flash.type === 'error'
-                                    ? 'border-red-200 bg-red-50 text-red-700'
-                                    : 'border-blue-200 bg-blue-50 text-blue-700'
-                            }`}
-                        >
-                            {flash.message}
-                        </div>
-                    )}
+                    <div className="mt-5">
+                        <FlashAlert />
+                    </div>
 
                     <form onSubmit={submit} className="mt-6 space-y-4">
                         <div>
@@ -126,7 +117,7 @@ export default function InternalLogin() {
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="mt-6 h-12 w-full rounded-xl bg-blue-700 text-sm font-semibold text-white shadow-[3px_3px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-800 hover:shadow-none"
+                            className="mt-6 h-12 w-full rounded-xl text-sm font-semibold shadow-[3px_3px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none"
                         >
                             {processing
                                 ? 'Memproses...'

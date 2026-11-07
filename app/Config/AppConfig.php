@@ -63,4 +63,9 @@ class AppConfig
     {
         return (string) config('services.google.redirect');
     }
+
+    public static function getRegistrationNumberPrefix(): string
+    {
+        return (string) config('sipesat.registration_number_prefix', 'SPS');
+    }
 }

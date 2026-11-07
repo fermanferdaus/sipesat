@@ -18,17 +18,34 @@ class ReportController extends Controller
 
     public function index(Request $request): Response
     {
-        $from = $request->query('from') ? Carbon::parse($request->query('from')) : null;
-        $to = $request->query('to') ? Carbon::parse($request->query('to')) : null;
-        $serviceId = $request->query('service_id') ? (int) $request->query('service_id') : null;
+        $fromInput = $request->query('from') ?? $request->query('dateFrom');
+        $toInput = $request->query('to') ?? $request->query('dateTo');
+        $serviceInput = $request->query('service_id') ?? $request->query('service');
+        $status = $request->query('status');
+
+        $from = $fromInput ? Carbon::parse($fromInput) : null;
+        $to = $toInput ? Carbon::parse($toInput) : null;
+        $serviceId = $serviceInput && $serviceInput !== 'all' ? (int) $serviceInput : null;
+
+        $stats = $this->reportService->getStatistics($from, $to, $serviceId, $status);
+        $applications = $this->reportService->getReportApplications($from, $to, $serviceId, $status);
 
         return Inertia::render('admin/reports/index', [
-            'stats' => $this->reportService->getStatistics($from, $to, $serviceId),
-            'services' => Service::select('id', 'name')->get(),
+            'report' => [
+                'total' => $stats['total'],
+                'byStatus' => $stats['by_status'],
+                'byService' => collect($stats['by_service'])
+                    ->map(fn ($count, $service) => ['service' => $service, 'count' => $count])
+                    ->values()
+                    ->toArray(),
+            ],
+            'applications' => $applications,
+            'services' => Service::select('id', 'code', 'name')->get(),
             'filters' => [
-                'from' => $request->query('from'),
-                'to' => $request->query('to'),
-                'service_id' => $request->query('service_id'),
+                'dateFrom' => $fromInput,
+                'dateTo' => $toInput,
+                'status' => $status,
+                'service' => $serviceInput,
             ],
         ]);
     }

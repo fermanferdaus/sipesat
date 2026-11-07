@@ -58,7 +58,6 @@ export default function NotificationsIndex({ notifications }: Props) {
             <Head title="Notifikasi Pelayanan — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Hero Blue Banner */}
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div
                         aria-hidden
@@ -98,8 +97,6 @@ export default function NotificationsIndex({ notifications }: Props) {
                         )}
                     </div>
                 </div>
-
-                {/* Notifications List */}
                 {notifList.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-blue-50 text-blue-700">
@@ -153,11 +150,7 @@ export default function NotificationsIndex({ notifications }: Props) {
 
                                     <div className="flex shrink-0 items-center gap-2">
                                         {notif.application_id && (
-                                            <Button
-                                                asChild
-                                                size="sm"
-                                                className="rounded-full bg-blue-600 px-4 text-xs font-semibold text-white shadow-[2px_3px_0_0_#1e3a8a] transition-all hover:bg-blue-700 hover:shadow-none"
-                                            >
+                                            <Button asChild size="sm">
                                                 <Link
                                                     href={berkasHref(
                                                         notif.application_id,
@@ -176,7 +169,6 @@ export default function NotificationsIndex({ notifications }: Props) {
                                                 }
                                                 size="sm"
                                                 variant="outline"
-                                                className="rounded-full border-slate-300 bg-white px-3 text-xs font-semibold text-blue-700 hover:bg-slate-50"
                                             >
                                                 <Check className="h-3.5 w-3.5" />
                                                 <span>Tandai Dibaca</span>

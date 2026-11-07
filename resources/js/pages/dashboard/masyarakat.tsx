@@ -37,7 +37,6 @@ export default function MasyarakatDashboard({
             <Head title="Dashboard Pemohon — SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                {/* Hero Blue Banner */}
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div
                         aria-hidden
@@ -87,8 +86,6 @@ export default function MasyarakatDashboard({
                         </div>
                     </div>
                 </div>
-
-                {/* Flash Alert */}
                 {flash?.message && (
                     <div
                         className={`rounded-2xl border p-4 text-xs font-semibold ${
@@ -100,8 +97,6 @@ export default function MasyarakatDashboard({
                         {flash.message}
                     </div>
                 )}
-
-                {/* Profile Incomplete Banner */}
                 {!auth?.user?.has_complete_profile && (
                     <div className="rounded-2xl border-2 border-amber-600 bg-amber-50/80 p-6 shadow-[8px_8px_0_0_rgba(217,119,6,0.12)]">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -137,8 +132,6 @@ export default function MasyarakatDashboard({
                         </div>
                     </div>
                 )}
-
-                {/* Metrics Grid */}
                 <div className="grid gap-4 sm:grid-cols-3">
                     <div className="rounded-2xl border-2 border-blue-600 bg-blue-50/70 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <p className="font-mono text-xs font-bold tracking-wider text-blue-900 uppercase">
@@ -174,8 +167,6 @@ export default function MasyarakatDashboard({
                         </p>
                     </div>
                 </div>
-
-                {/* Recent Applications Card */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div>
@@ -209,11 +200,7 @@ export default function MasyarakatDashboard({
                                 Mulai ajukan permohonan surat kepolisian secara
                                 online sekarang.
                             </p>
-                            <Button
-                                asChild
-                                className="mt-5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
-                                size="sm"
-                            >
+                            <Button asChild className="mt-5" size="sm">
                                 <Link href="/pengajuan/buat">
                                     Buat Pengajuan Pertama
                                 </Link>

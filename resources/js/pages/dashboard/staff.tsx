@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
+    BarChart3,
     CheckCircle2,
     Clock,
     FileCheck,
@@ -65,7 +66,6 @@ export default function StaffDashboard({ statusCounts }: Props) {
             <Head title="Dashboard Petugas - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
@@ -76,19 +76,21 @@ export default function StaffDashboard({ statusCounts }: Props) {
                             penyerahan fisik surat ke pemohon.
                         </p>
                     </div>
-                    <Button
-                        asChild
-                        size="sm"
-                        className="bg-blue-700 text-white hover:bg-blue-800"
-                    >
-                        <Link href="/petugas/pengajuan" className="gap-1.5">
-                            <ListFilter className="h-4 w-4" />
-                            <span>Buka Semua Antrean</span>
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/petugas/laporan" className="gap-1.5">
+                                <BarChart3 className="h-4 w-4" />
+                                <span>Laporan Pelayanan</span>
+                            </Link>
+                        </Button>
+                        <Button asChild size="sm">
+                            <Link href="/petugas/pengajuan" className="gap-1.5">
+                                <ListFilter className="h-4 w-4" />
+                                <span>Buka Semua Antrean</span>
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
-
-                {/* Queue Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {highlights.map((h) => {
                         const Icon = h.icon;
@@ -119,8 +121,6 @@ export default function StaffDashboard({ statusCounts }: Props) {
                         );
                     })}
                 </div>
-
-                {/* Total Workload Banner */}
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>

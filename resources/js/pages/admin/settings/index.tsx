@@ -1,18 +1,16 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import AppLayout from '@/layouts/app-layout';
+import { FlashAlert, InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { InputError } from '@/components/feedback/input-error';
+import AppLayout from '@/layouts/app-layout';
 
 type Props = {
     settings: Record<string, string>;
 };
 
 export default function AdminSettingsIndex({ settings }: Props) {
-    const { flash } = usePage().props;
-
     const { data, setData, put, processing, errors } = useForm({
         site_name: settings.site_name ?? 'SIPESAT',
         contact_address: settings.contact_address ?? '',
@@ -39,7 +37,6 @@ export default function AdminSettingsIndex({ settings }: Props) {
             <Head title="Pengaturan Sistem - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                {/* Header */}
                 <div className="flex flex-col gap-1">
                     <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
                         Pengaturan Sistem & Informasi Loket
@@ -50,17 +47,7 @@ export default function AdminSettingsIndex({ settings }: Props) {
                     </p>
                 </div>
 
-                {flash?.message && (
-                    <div
-                        className={`rounded-lg border p-3.5 text-xs font-medium ${
-                            flash.type === 'error'
-                                ? 'border-red-200 bg-red-50 text-red-700'
-                                : 'border-green-200 bg-green-50 text-green-700'
-                        }`}
-                    >
-                        {flash.message}
-                    </div>
-                )}
+                <FlashAlert />
 
                 <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
                     <form onSubmit={submit} className="space-y-6">
@@ -257,11 +244,7 @@ export default function AdminSettingsIndex({ settings }: Props) {
                         </div>
 
                         <div className="flex items-center gap-3 pt-2">
-                            <Button
-                                type="submit"
-                                disabled={processing}
-                                className="bg-blue-700 text-white hover:bg-blue-800"
-                            >
+                            <Button type="submit" disabled={processing}>
                                 {processing
                                     ? 'Menyimpan...'
                                     : 'Simpan Pengaturan'}

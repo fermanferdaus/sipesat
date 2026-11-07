@@ -129,6 +129,7 @@ export type StatusHistory = {
     from_status?: string;
     to_status: string;
     actor_user_id?: number;
+    actor?: { id: number; name: string };
     public_note?: string;
     internal_note?: string;
     created_at: string;
@@ -159,7 +160,7 @@ export type Notification = {
 export type PickupRecord = {
     id: number;
     application_id: number;
-    handed_over_by: number;
+    handed_over_by: number | { id: number; name: string };
     picked_up_at: string;
     verification_note?: string;
     created_at: string;

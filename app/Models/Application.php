@@ -100,7 +100,7 @@ class Application extends Model
 
     public function statusHistories(): HasMany
     {
-        return $this->hasMany(ApplicationStatusHistory::class)->orderBy('created_at');
+        return $this->hasMany(ApplicationStatusHistory::class)->orderByDesc('created_at');
     }
 
     public function pickupRecord(): HasOne
