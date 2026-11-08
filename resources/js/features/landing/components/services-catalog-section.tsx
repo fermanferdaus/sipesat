@@ -103,7 +103,7 @@ export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
                 </div>
 
                 {filteredServices.length === 0 ? (
-                    <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
+                    <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         Tidak ada layanan yang cocok dengan pencarian Anda.
                     </div>
                 ) : (
@@ -121,7 +121,7 @@ export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
                             return (
                                 <div
                                     key={service.id}
-                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40 hover:shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]"
+                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">

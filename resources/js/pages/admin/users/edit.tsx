@@ -2,6 +2,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { FormEventHandler } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,15 +54,24 @@ export default function AdminEditUser({ user }: Props) {
             <Head title={`Edit Pengguna ${user.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex items-center gap-2">
-                    <Link
-                        href="/admin/pengguna"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Daftar Pengguna</span>
-                    </Link>
-                </div>
+                <PageHeader
+                    eyebrow="Hak Akses & Otorisasi"
+                    title={`Ubah Pengguna: ${user.name}`}
+                    description="Atur tingkat kewenangan akses pengguna, status akun aktif/nonaktif, serta kata sandi akun internal."
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                        >
+                            <Link href="/admin/pengguna" className="gap-1.5">
+                                <ArrowLeft className="h-3.5 w-3.5" />
+                                <span>Kembali ke Daftar Pengguna</span>
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {flash?.message && (
                     <div
@@ -75,7 +85,7 @@ export default function AdminEditUser({ user }: Props) {
                     </div>
                 )}
 
-                <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+                <div className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div className="border-b border-gray-100 pb-4">
                         <h1 className="text-lg font-bold text-gray-900">
                             Ubah Peran Pengguna

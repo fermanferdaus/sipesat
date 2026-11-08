@@ -20,45 +20,45 @@ export function ReportSummarySections({ report, applications }: Props) {
     return (
         <>
             <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                    <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+                <div className="rounded-2xl border-2 border-blue-600 bg-blue-50/70 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                    <span className="font-mono text-xs font-bold tracking-wider text-blue-900 uppercase">
                         Total Berkas Masuk
                     </span>
-                    <p className="mt-2 text-3xl font-extrabold text-gray-900">
+                    <p className="mt-2 text-3xl font-extrabold text-blue-700">
                         {report.total}
                     </p>
-                    <p className="mt-1 text-[11px] text-gray-400">
+                    <p className="mt-1 text-xs text-blue-950/70">
                         Periode yang difilter
                     </p>
                 </div>
-                <div className="rounded-xl border border-green-100 bg-green-50/40 p-5 shadow-xs">
-                    <span className="text-xs font-semibold tracking-wide text-green-700 uppercase">
+                <div className="rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 p-6 shadow-[8px_8px_0_0_rgba(5,150,105,0.15)]">
+                    <span className="font-mono text-xs font-bold tracking-wider text-emerald-800 uppercase">
                         Terverifikasi & Selesai
                     </span>
-                    <p className="mt-2 text-3xl font-extrabold text-green-700">
+                    <p className="mt-2 text-3xl font-extrabold text-emerald-900">
                         {(report.byStatus.verified ?? 0) +
                             (report.byStatus.ready_for_pickup ?? 0) +
                             (report.byStatus.picked_up ?? 0)}
                     </p>
-                    <p className="mt-1 text-[11px] text-green-600/80">
+                    <p className="mt-1 text-xs text-emerald-700">
                         Lolos syarat administrasi
                     </p>
                 </div>
-                <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-5 shadow-xs">
-                    <span className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
+                <div className="rounded-2xl border-2 border-blue-700 bg-blue-700 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                    <span className="font-mono text-xs font-bold tracking-wider text-blue-200 uppercase">
                         Fisik Diserahkan
                     </span>
-                    <p className="mt-2 text-3xl font-extrabold text-blue-700">
+                    <p className="mt-2 text-3xl font-extrabold text-white">
                         {report.byStatus.picked_up ?? 0}
                     </p>
-                    <p className="mt-1 text-[11px] text-blue-600/80">
+                    <p className="mt-1 text-xs text-blue-100">
                         Tuntas diambil di loket polres
                     </p>
                 </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="border-b border-gray-100 pb-3">
                         <h2 className="text-sm font-semibold text-gray-900">
                             Distribusi Berdasarkan Status
@@ -88,7 +88,7 @@ export function ReportSummarySections({ report, applications }: Props) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="border-b border-gray-100 pb-3">
                         <h2 className="text-sm font-semibold text-gray-900">
                             Distribusi Berdasarkan Layanan
@@ -118,7 +118,7 @@ export function ReportSummarySections({ report, applications }: Props) {
                 </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                 <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
                         <h2 className="text-sm font-semibold text-gray-900">

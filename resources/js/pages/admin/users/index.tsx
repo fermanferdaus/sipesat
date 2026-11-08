@@ -9,7 +9,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Pagination } from '@/components/common';
+import { PageHeader, Pagination } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -85,34 +85,35 @@ export default function AdminUsersIndex({ users, filters }: Props) {
             <Head title="Kelola Pengguna - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                            Manajemen Pengguna & Peran
-                        </h1>
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                            Kelola hak akses sistem (Admin, Petugas, Masyarakat)
-                            serta kelengkapan profil NIK pemohon.
-                        </p>
-                    </div>
-                    <Button
-                        type="button"
-                        onClick={() => setShowCreateForm((prev) => !prev)}
-                        variant={showCreateForm ? 'outline' : 'default'}
-                    >
-                        {showCreateForm ? (
-                            <>
-                                <X className="h-4 w-4" />
-                                <span>Tutup Form</span>
-                            </>
-                        ) : (
-                            <>
-                                <PlusCircle className="h-4 w-4" />
-                                <span>Tambah Petugas / Admin</span>
-                            </>
-                        )}
-                    </Button>
-                </div>
+                <PageHeader
+                    eyebrow="Hak Akses & Otorisasi"
+                    title="Manajemen Pengguna & Peran"
+                    description="Kelola hak akses sistem (Admin, Petugas, Masyarakat) serta kelengkapan profil NIK pemohon."
+                    actions={
+                        <Button
+                            type="button"
+                            onClick={() => setShowCreateForm((prev) => !prev)}
+                            size="sm"
+                            className={
+                                showCreateForm
+                                    ? 'rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700'
+                                    : 'rounded-full bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none'
+                            }
+                        >
+                            {showCreateForm ? (
+                                <>
+                                    <X className="h-4 w-4" />
+                                    <span>Tutup Form</span>
+                                </>
+                            ) : (
+                                <>
+                                    <PlusCircle className="h-4 w-4 text-blue-700" />
+                                    <span>Tambah Petugas / Admin</span>
+                                </>
+                            )}
+                        </Button>
+                    }
+                />
 
                 <FlashAlert />
 
@@ -123,7 +124,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                     />
                 )}
 
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="relative sm:col-span-2">
                             <Search className="absolute top-3 left-3 h-4 w-4 text-gray-400" />
@@ -168,7 +169,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                 </div>
 
                 {userList.length === 0 ? (
-                    <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
+                    <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <Users className="h-6 w-6" />
                         </div>
@@ -192,7 +193,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                             return (
                                 <div
                                     key={user.id}
-                                    className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 sm:flex-row sm:items-center"
+                                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition hover:-translate-y-0.5 hover:border-blue-400 sm:flex-row sm:items-center"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">

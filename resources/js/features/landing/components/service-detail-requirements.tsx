@@ -45,7 +45,7 @@ export function ServiceDetailRequirements({ service }: Props) {
                             {onlineUploads.map((req, index) => (
                                 <div
                                     key={req.id}
-                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40 hover:shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]"
+                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">
@@ -129,7 +129,7 @@ export function ServiceDetailRequirements({ service }: Props) {
                             {physicalDocs.map((req, index) => (
                                 <div
                                     key={req.id}
-                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40 hover:bg-white hover:shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]"
+                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">
@@ -187,7 +187,7 @@ export function ServiceDetailRequirements({ service }: Props) {
                             {formFields.map((field, index) => (
                                 <div
                                     key={field.id}
-                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
+                                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">
@@ -241,7 +241,7 @@ export function ServiceDetailRequirements({ service }: Props) {
             {service.pickup_instructions && (
                 <section className="w-full bg-white px-6 py-16 lg:px-16 xl:px-24">
                     <div className="mx-auto w-full max-w-7xl">
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-7 sm:p-9">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-9">
                             <div className="flex items-center gap-3">
                                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                                     <MapPin className="h-5 w-5" />

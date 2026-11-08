@@ -19,7 +19,11 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
-export function BarcodeScannerDialog() {
+export function BarcodeScannerDialog({
+    triggerClassName,
+}: {
+    triggerClassName?: string;
+} = {}) {
     const [open, setOpen] = useState(false);
     const [code, setCode] = useState('');
     const [isCameraActive, setIsCameraActive] = useState(false);
@@ -127,7 +131,10 @@ export function BarcodeScannerDialog() {
                 <Button
                     variant="outline"
                     size="sm"
-                    className="gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50"
+                    className={
+                        triggerClassName ??
+                        'gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50'
+                    }
                 >
                     <ScanLine className="h-4 w-4" />
                     <span>Pindai Barcode / QR</span>

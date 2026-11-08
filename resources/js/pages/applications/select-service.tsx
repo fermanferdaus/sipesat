@@ -128,7 +128,7 @@ export default function SelectService({ services }: Props) {
                 </div>
 
                 {filteredServices.length === 0 ? (
-                    <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <FileText className="mx-auto h-10 w-10 text-slate-300" />
                         <h3 className="mt-3 text-sm font-bold text-slate-900">
                             Layanan tidak ditemukan

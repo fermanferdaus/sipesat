@@ -19,6 +19,7 @@ Aplikasi melayani permohonan surat kepolisian dengan konfigurasi persyaratan ber
 ## Fitur & Alur Pengguna
 
 ### 1. Masyarakat (Pemohon)
+
 - **Katalog Layanan & Informasi**: Pengecekan persyaratan dokumen, estimasi biaya PNBP, dan alur pelayanan.
 - **Autentikasi & Profil**: Registrasi/login menggunakan akun Google OAuth, verifikasi NIK 16 digit, dan unggah pasfoto identitas.
 - **Pengajuan Permohonan**: Pengisian formulir dinamis per layanan dan pengunggahan berkas persyaratan online.
@@ -27,12 +28,14 @@ Aplikasi melayani permohonan surat kepolisian dengan konfigurasi persyaratan ber
 - **Tanda Bukti Pengambilan (PDF)**: Penerbitan dokumen bukti pengambilan resmi berformat kop kepolisian yang dilengkapi kode QR / barcode registrasi untuk permohonan berstatus siap diambil.
 
 ### 2. Petugas Pelayanan Loket
+
 - **Antrean Verifikasi**: Penyaringan berkas masuk, verifikasi kelengkapan dokumen pindaian, dan pemberian catatan perbaikan jika data belum sesuai.
 - **Pemindai Barcode / QR Code**: Pencarian berkas instan di loket menggunakan barcode scanner fisik (USB/Bluetooth) atau pemindai kamera perangkat.
 - **Pencocokan Dokumen Fisik**: Validasi berkas asli saat pemohon hadir di loket.
 - **Pencatatan Pengambilan**: Konfirmasi serah terima dokumen fisik dan pencatatan riwayat pengambilan berkas.
 
 ### 3. Administrator
+
 - **Manajemen Layanan**: Pengelolaan daftar layanan kepolisian, deskripsi, dasar hukum, unit kerja pelaksana, dan durasi pelayanan.
 - **Manajemen Persyaratan & Formulir**: Konfigurasi dinamis untuk kolom formulir tambahan dan jenis berkas yang wajib diunggah.
 - **Manajemen Pengguna Internal**: Pengelolaan data akun petugas loket dan hak akses sistem.
@@ -69,24 +72,29 @@ Pastikan environment lokal telah terpasang perangkat lunak berikut:
 ## Panduan Instalasi Lokal
 
 ### 1. Kloning Repositori
+
 ```bash
 git clone https://github.com/fermanferdaus/sipesat.git
 cd sipesat
 ```
 
 ### 2. Instal Dependensi
+
 ```bash
 composer install
 npm install
 ```
 
 ### 3. Konfigurasi Environment
+
 Salin berkas konfigurasi template:
+
 ```bash
 cp .env.example .env
 ```
 
 Buka berkas `.env` dan sesuaikan pengaturan dasar berikut:
+
 ```env
 APP_NAME=SIPESAT
 APP_ENV=local
@@ -110,6 +118,7 @@ GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
 > `127.0.0.1 internal.localhost`
 
 ### 4. Inisialisasi Database & Storage
+
 ```bash
 # Generate application key
 php artisan key:generate
@@ -122,14 +131,17 @@ php artisan storage:link
 ```
 
 ### 5. Jalankan Server Pengembangan
+
 Jalankan backend Laravel dan Vite server frontend secara terpisah:
 
 Terminal 1 (Backend):
+
 ```bash
 php artisan serve
 ```
 
 Terminal 2 (Frontend):
+
 ```bash
 npm run dev
 ```
@@ -173,6 +185,7 @@ npm run build
 ```
 
 Pastikan konfigurasi caching Laravel diaktifkan pada lingkungan produksi:
+
 ```bash
 php artisan config:cache
 php artisan route:cache

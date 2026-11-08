@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, FileText, Filter, RotateCcw, Search } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Pagination } from '@/components/common';
+import { PageHeader, Pagination } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,19 +83,15 @@ export default function StaffApplicationsIndex({
             <Head title="Antrean Pengajuan - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                            Antrean Verifikasi Surat
-                        </h1>
-                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                            Daftar seluruh berkas permohonan masyarakat yang
-                            perlu diverifikasi dan diproses oleh loket.
-                        </p>
-                    </div>
-                    <BarcodeScannerDialog />
-                </div>
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <PageHeader
+                    eyebrow="Sentra Pelayanan Loket"
+                    title="Antrean Verifikasi Surat"
+                    description="Daftar seluruh berkas permohonan masyarakat yang perlu diverifikasi dan diproses oleh loket."
+                    actions={
+                        <BarcodeScannerDialog triggerClassName="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none border-0" />
+                    }
+                />
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div className="relative">
                             <Search className="absolute top-3 left-3 h-4 w-4 text-gray-400" />
@@ -165,7 +161,7 @@ export default function StaffApplicationsIndex({
                     </div>
                 </div>
                 {appList.length === 0 ? (
-                    <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
+                    <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                             <FileText className="h-6 w-6" />
                         </div>
@@ -183,7 +179,7 @@ export default function StaffApplicationsIndex({
                             <Link
                                 key={app.id}
                                 href={`/petugas/pengajuan/${app.id}`}
-                                className="block rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+                                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition hover:-translate-y-0.5 hover:border-blue-400"
                             >
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0 flex-1">

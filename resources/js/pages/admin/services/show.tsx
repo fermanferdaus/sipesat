@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ListChecks, Settings2 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
+import { PageHeader } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Service } from '@/types/models';
@@ -14,12 +15,6 @@ export default function AdminShowService({ service }: Props) {
         draft: 'Draft',
         active: 'Aktif',
         inactive: 'Nonaktif',
-    };
-
-    const statusColors: Record<string, string> = {
-        draft: 'border-gray-200 bg-gray-50 text-gray-700',
-        active: 'border-green-200 bg-green-50 text-green-700',
-        inactive: 'border-red-200 bg-red-50 text-red-700',
     };
 
     const fieldTypeLabels: Record<string, string> = {
@@ -42,74 +37,66 @@ export default function AdminShowService({ service }: Props) {
             <Head title={`Detail Layanan ${service.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex items-center gap-2">
-                    <Link
-                        href="/admin/layanan"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Daftar Layanan</span>
-                    </Link>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6">
-                    <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
-                        <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-xl font-bold tracking-tight text-gray-900">
-                                    {service.name}
-                                </h1>
-                                <Badge
-                                    variant="outline"
-                                    className="border-blue-200 bg-blue-50 font-mono text-xs text-blue-700"
-                                >
-                                    {service.code.toUpperCase()}
-                                </Badge>
-                                <Badge
-                                    variant="outline"
-                                    className={
-                                        statusColors[
-                                            service.publication_status
-                                        ] ?? 'bg-gray-100 text-gray-700'
-                                    }
-                                >
-                                    {statusLabels[service.publication_status] ??
-                                        service.publication_status}
-                                </Badge>
-                                {service.unit && (
-                                    <Badge
-                                        variant="outline"
-                                        className="border-slate-200 bg-slate-50 text-xs text-slate-700"
-                                    >
-                                        {service.unit}
-                                    </Badge>
-                                )}
-                            </div>
-                            <p className="mt-1.5 text-xs text-gray-600 sm:text-sm">
-                                {service.description}
-                            </p>
+                <PageHeader
+                    eyebrow={`Master Data Layanan • ${service.unit || 'Umum'}`}
+                    title={service.name}
+                    badge={
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-white/30 bg-white/20 px-3 py-0.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+                                {service.code.toUpperCase()}
+                            </span>
+                            <span className="rounded-full bg-white px-3 py-0.5 font-mono text-xs font-bold tracking-wider text-blue-700 uppercase shadow-[2px_2px_0_0_#1e3a8a]">
+                                {statusLabels[service.publication_status] ??
+                                    service.publication_status}
+                            </span>
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                            <Button asChild size="sm">
+                    }
+                    description={service.description}
+                    actions={
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                            >
+                                <Link href="/admin/layanan" className="gap-1.5">
+                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                    <span>Kembali</span>
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                size="sm"
+                                className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                            >
                                 <Link
                                     href={`/admin/layanan/${service.id}/edit`}
+                                    className="gap-1.5"
                                 >
                                     <Settings2 className="h-3.5 w-3.5" />
                                     <span>Edit Layanan</span>
                                 </Link>
                             </Button>
-                            <Button asChild variant="outline" size="sm">
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                            >
                                 <Link
                                     href={`/admin/layanan/${service.id}/persyaratan`}
+                                    className="gap-1.5"
                                 >
                                     <ListChecks className="h-3.5 w-3.5" />
-                                    <span>Kelola Persyaratan</span>
+                                    <span>Persyaratan & Form</span>
                                 </Link>
                             </Button>
                         </div>
-                    </div>
+                    }
+                />
 
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
                     {service.source_reference && (
                         <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-900">
                             <span className="font-semibold text-blue-700">
@@ -149,7 +136,7 @@ export default function AdminShowService({ service }: Props) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                         <div>
                             <h2 className="text-sm font-semibold text-gray-900">
@@ -230,7 +217,7 @@ export default function AdminShowService({ service }: Props) {
                     )}
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                         <div>
                             <h2 className="text-sm font-semibold text-gray-900">

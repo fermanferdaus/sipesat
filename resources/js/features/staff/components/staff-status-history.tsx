@@ -13,7 +13,7 @@ type Props = {
 
 export function StaffStatusHistory({ histories = [] }: Props) {
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
             <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
                 <History className="h-4 w-4 text-blue-700" />
                 <div>

@@ -1,9 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, FileDown } from 'lucide-react';
 import { useState } from 'react';
-import { DocumentPreviewList } from '@/components/common';
+import { DocumentPreviewList, PageHeader } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { generateApplicationReceiptPdf } from '@/features/applications';
 import {
@@ -15,7 +14,6 @@ import {
 } from '@/features/staff';
 import AppLayout from '@/layouts/app-layout';
 import {
-    STATUS_COLORS,
     STATUS_LABELS,
     type Application,
     type ApplicationStatus,
@@ -77,71 +75,56 @@ export default function StaffShowApplication({
             />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link
-                        href="/petugas/pengajuan"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Antrean Pengajuan</span>
-                    </Link>
-
-                    {canDownloadReceipt && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isPrintingReceipt}
-                            onClick={handleDownloadReceipt}
-                        >
-                            <FileDown className="h-3.5 w-3.5" />
-                            <span>
-                                {isPrintingReceipt
-                                    ? 'Menyiapkan PDF...'
-                                    : 'Cetak Bukti Pengambilan (PDF)'}
-                            </span>
-                        </Button>
-                    )}
-                </div>
+                <PageHeader
+                    eyebrow="Sentra Pelayanan Loket • Pemeriksaan Berkas"
+                    title={application.registration_number}
+                    badge={
+                        <span className="rounded-full bg-white px-3.5 py-1 font-mono text-xs font-bold tracking-wider text-blue-700 uppercase shadow-[2px_2px_0_0_#1e3a8a]">
+                            {STATUS_LABELS[
+                                application.status as ApplicationStatus
+                            ] ?? application.status}
+                        </span>
+                    }
+                    description={`${application.service?.name || '-'} • Pemohon: ${application.user?.name || 'Masyarakat'} (${application.user?.email || '-'})`}
+                    actions={
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                            >
+                                <Link
+                                    href="/petugas/pengajuan"
+                                    className="gap-1.5"
+                                >
+                                    <ArrowLeft className="h-3.5 w-3.5" />
+                                    <span>Kembali ke Antrean</span>
+                                </Link>
+                            </Button>
+                            {canDownloadReceipt && (
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={isPrintingReceipt}
+                                    onClick={handleDownloadReceipt}
+                                    className="rounded-full border-0 bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                                >
+                                    <FileDown className="h-3.5 w-3.5" />
+                                    <span>
+                                        {isPrintingReceipt
+                                            ? 'Menyiapkan PDF...'
+                                            : 'Cetak Bukti Pengambilan (PDF)'}
+                                    </span>
+                                </Button>
+                            )}
+                        </div>
+                    }
+                />
 
                 <FlashAlert />
 
-                <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs sm:p-6">
-                    <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center">
-                        <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="font-mono text-lg font-bold text-gray-900 sm:text-xl">
-                                    {application.registration_number}
-                                </h1>
-                                <Badge
-                                    className={
-                                        STATUS_COLORS[
-                                            application.status as ApplicationStatus
-                                        ]
-                                    }
-                                >
-                                    {STATUS_LABELS[
-                                        application.status as ApplicationStatus
-                                    ] ?? application.status}
-                                </Badge>
-                            </div>
-                            <p className="mt-1 text-sm font-medium text-gray-700">
-                                {application.service?.name}
-                            </p>
-                        </div>
-                        <div className="text-xs text-gray-500 sm:text-right">
-                            <span className="block text-[11px] text-gray-400">
-                                Pemohon
-                            </span>
-                            <span className="font-semibold text-gray-800">
-                                {application.user?.name || 'Masyarakat'}
-                            </span>
-                            <span className="mt-0.5 block text-[11px] text-gray-400">
-                                {application.user?.email}
-                            </span>
-                        </div>
-                    </div>
-
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="mt-4 grid gap-4 text-xs text-gray-600 sm:grid-cols-2">
                         <div>
                             <span className="block text-[11px] text-gray-400">

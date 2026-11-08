@@ -8,6 +8,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { PageHeader } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -81,33 +82,42 @@ export default function AdminRequirementsIndex({
             <Head title={`Persyaratan Berkas ${service.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-8 p-4 md:p-6 lg:p-8">
-                <div className="flex items-center gap-2">
-                    <Link
-                        href={`/admin/layanan/${service.id}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Detail Layanan</span>
-                    </Link>
-                </div>
+                <PageHeader
+                    eyebrow={`Konfigurasi Dokumen & Formulir • ${service.unit || 'Umum'}`}
+                    title={`Persyaratan & Formulir: ${service.name}`}
+                    badge={
+                        <span className="rounded-full border border-white/30 bg-white/20 px-3 py-0.5 font-mono text-xs font-bold tracking-wider text-white uppercase">
+                            {service.code.toUpperCase()}
+                        </span>
+                    }
+                    description="Atur dokumen digital yang wajib diunggah pemohon serta kolom isian formulir dinamis per jenis layanan kepolisian."
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                        >
+                            <Link
+                                href={`/admin/layanan/${service.id}`}
+                                className="gap-1.5"
+                            >
+                                <ArrowLeft className="h-3.5 w-3.5" />
+                                <span>Kembali ke Detail Layanan</span>
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 <FlashAlert />
 
                 <div className="space-y-4">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <div className="flex items-center gap-2">
-                                <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                                    Kelola Persyaratan: {service.name}
-                                </h1>
-                                <Badge
-                                    variant="outline"
-                                    className="border-blue-200 bg-blue-50 font-mono text-xs text-blue-700"
-                                >
-                                    {service.code.toUpperCase()}
-                                </Badge>
-                            </div>
-                            <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+                            <h2 className="text-lg font-bold tracking-tight text-gray-900">
+                                Berkas Persyaratan Pemohon
+                            </h2>
+                            <p className="mt-0.5 text-xs text-gray-500">
                                 Atur dokumen digital yang wajib diunggah pemohon
                                 dan berkas fisik yang harus diserahkan saat
                                 pengambilan.
@@ -141,7 +151,7 @@ export default function AdminRequirementsIndex({
                     )}
 
                     {requirementList.length === 0 ? (
-                        <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-xs">
+                        <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                                 <FileUp className="h-6 w-6" />
                             </div>
@@ -158,7 +168,7 @@ export default function AdminRequirementsIndex({
                             {requirementList.map((req) => (
                                 <div
                                     key={req.id}
-                                    className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 sm:flex-row sm:items-center"
+                                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition hover:-translate-y-0.5 hover:border-blue-400 sm:flex-row sm:items-center"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
@@ -299,7 +309,7 @@ export default function AdminRequirementsIndex({
                     )}
 
                     {formFieldList.length === 0 ? (
-                        <div className="rounded-xl border border-gray-200 bg-white py-12 text-center shadow-xs">
+                        <div className="rounded-2xl border border-slate-200 bg-white py-12 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-700">
                                 <ListChecks className="h-5 w-5" />
                             </div>
@@ -316,7 +326,7 @@ export default function AdminRequirementsIndex({
                             {formFieldList.map((field) => (
                                 <div
                                     key={field.id}
-                                    className="flex flex-col justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-blue-200 sm:flex-row sm:items-center"
+                                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition hover:-translate-y-0.5 hover:border-blue-400 sm:flex-row sm:items-center"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">

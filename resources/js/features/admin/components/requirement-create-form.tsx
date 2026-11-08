@@ -56,7 +56,7 @@ export function RequirementCreateForm({
     };
 
     return (
-        <div className="rounded-xl border border-blue-200 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
             <div className="border-b border-gray-100 pb-3">
                 <h2 className="text-sm font-semibold text-gray-900">
                     {isEditing

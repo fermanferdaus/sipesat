@@ -29,7 +29,7 @@ export default function DocumentPreviewList({
 
     return (
         <>
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-6">
                 <div className="border-b border-slate-100 pb-3">
                     <h2 className="text-sm font-bold text-slate-900 sm:text-base">
                         {title}

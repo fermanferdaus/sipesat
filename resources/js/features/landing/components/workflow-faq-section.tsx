@@ -91,7 +91,7 @@ export function WorkflowFaqSection({
                                 <span className="relative z-10 inline-block rounded-xl bg-white p-3 font-mono text-xs font-bold text-blue-700 shadow-[4px_4px_0_0_#1e3a8a]">
                                     {item.step}
                                 </span>
-                                <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#1d4ed8]">
+                                <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1">
                                     <h3 className="text-base font-bold">
                                         {item.title}
                                     </h3>
@@ -190,7 +190,7 @@ export function WorkflowFaqSection({
                     </div>
 
                     <div className="mt-10 grid gap-5 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-7">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-3">
                                 <MapPin className="h-5 w-5 text-blue-600" />
                                 <h3 className="text-base font-bold text-slate-900">
@@ -210,7 +210,7 @@ export function WorkflowFaqSection({
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-blue-600 p-7 text-white">
+                        <div className="rounded-2xl bg-blue-600 p-7 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                             <div className="flex items-center gap-3">
                                 <Phone className="h-5 w-5" />
                                 <h3 className="text-base font-bold">

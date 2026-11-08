@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
+import { PageHeader } from '@/components/common';
 import { FlashAlert, InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,19 +41,15 @@ export default function AdminSettingsIndex({ settings }: Props) {
             <Head title="Pengaturan Sistem - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                        Pengaturan Sistem & Informasi Loket
-                    </h1>
-                    <p className="text-xs text-gray-500 sm:text-sm">
-                        Konfigurasi nama instansi, kontak layanan loket, dan
-                        batasan ukuran berkas unggahan pemohon.
-                    </p>
-                </div>
+                <PageHeader
+                    eyebrow="Konfigurasi Instansi"
+                    title="Pengaturan Sistem & Loket"
+                    description="Konfigurasi nama instansi, kontak layanan loket, dan batasan ukuran berkas unggahan pemohon."
+                />
 
                 <FlashAlert />
 
-                <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+                <div className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <form onSubmit={submit} className="space-y-6">
                         <div>
                             <Label
