@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,13 +36,28 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role->code,
+                    'has_complete_profile' => $user->hasCompleteProfile(),
+                    'profile_photo' => (bool) $user->profile_photo_path,
+                    'avatar' => $user->profile_photo_path
+                        ? '/storage/'.$user->profile_photo_path
+                        : 'https://ui-avatars.com/api/?name='.urlencode($user->name ?: 'User').'&background=1d4ed8&color=ffffff&bold=true',
+                ] : null,
             ],
+            'flash' => $request->session()->get('flash'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'unreadNotifications' => $user
+                ? Notification::where('user_id', $user->id)->whereNull('read_at')->count()
+                : 0,
         ];
     }
 }
