@@ -142,10 +142,10 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                             }
                         >
                             <SelectTrigger className="text-xs sm:text-sm">
-                                <SelectValue placeholder="Semua Role" />
+                                <SelectValue placeholder="Semua Peran" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">Semua Role</SelectItem>
+                                <SelectItem value="all">Semua Peran</SelectItem>
                                 <SelectItem value="masyarakat">
                                     Masyarakat
                                 </SelectItem>
@@ -176,7 +176,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                             Tidak ada pengguna ditemukan
                         </h3>
                         <p className="mt-1 text-xs text-gray-500">
-                            Sesuaikan kata kunci pencarian atau role filter.
+                            Sesuaikan kata kunci pencarian atau filter peran.
                         </p>
                     </div>
                 ) : (

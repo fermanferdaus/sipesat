@@ -87,7 +87,7 @@ export type ServiceFormField = {
     label: string;
     field_type: string;
     validation_rules?: Record<string, unknown>;
-    options?: Record<string, unknown>;
+    options?: string[] | Record<string, unknown>;
     placeholder?: string;
     help_text?: string;
     is_required: boolean;
@@ -138,11 +138,22 @@ export type StatusHistory = {
 export type AuditLog = {
     id: number;
     actor_user_id?: number;
+    actor?: { id: number; name: string; email?: string };
     action: string;
     entity_type: string;
     entity_id?: number;
     metadata?: Record<string, unknown>;
     ip_address?: string;
+    created_at: string;
+};
+
+export type PickupRecord = {
+    id: number;
+    application_id: number;
+    handed_over_by: number | { id: number; name: string };
+    handed_over_by_user?: { id: number; name: string };
+    picked_up_at: string;
+    verification_note?: string;
     created_at: string;
 };
 
@@ -154,15 +165,6 @@ export type Notification = {
     title: string;
     message: string;
     read_at?: string;
-    created_at: string;
-};
-
-export type PickupRecord = {
-    id: number;
-    application_id: number;
-    handed_over_by: number | { id: number; name: string };
-    picked_up_at: string;
-    verification_note?: string;
     created_at: string;
 };
 

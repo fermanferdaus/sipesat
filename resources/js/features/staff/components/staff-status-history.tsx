@@ -21,7 +21,7 @@ export function StaffStatusHistory({ histories = [] }: Props) {
                         Riwayat Rekam Status
                     </h2>
                     <p className="text-xs text-gray-500">
-                        Kronologi transisi dan catatan audit status berkas
+                        Kronologi perubahan dan catatan pemeriksaan berkas
                     </p>
                 </div>
             </div>

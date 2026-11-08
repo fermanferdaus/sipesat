@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\AuditLog;
 use App\Models\Service;
+use App\Models\ServiceFormField;
 use App\Models\ServiceRequirement;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -87,5 +88,24 @@ class ServiceManagementService
     public function deleteRequirement(ServiceRequirement $requirement): void
     {
         $requirement->delete();
+    }
+
+    public function createFormField(Service $service, array $data): ServiceFormField
+    {
+        return ServiceFormField::create(array_merge($data, [
+            'service_id' => $service->id,
+        ]));
+    }
+
+    public function updateFormField(ServiceFormField $formField, array $data): ServiceFormField
+    {
+        $formField->update($data);
+
+        return $formField->fresh();
+    }
+
+    public function deleteFormField(ServiceFormField $formField): void
+    {
+        $formField->delete();
     }
 }

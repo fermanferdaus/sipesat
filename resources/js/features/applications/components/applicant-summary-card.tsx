@@ -5,6 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import type { ServiceFormField, UserProfile } from '@/types/models';
 
 type Props = {
@@ -132,6 +139,38 @@ export function ApplicantSummaryCard({
                                         className="mt-1.5 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none"
                                         rows={3}
                                     />
+                                ) : field.field_type === 'select' &&
+                                  Array.isArray(field.options) &&
+                                  field.options.length > 0 ? (
+                                    <Select
+                                        value={formData[field.field_key] ?? ''}
+                                        onValueChange={(val) =>
+                                            onFieldChange(field.field_key, val)
+                                        }
+                                        required={field.is_required}
+                                    >
+                                        <SelectTrigger
+                                            id={field.field_key}
+                                            className="mt-1.5 h-11 w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600 data-[size=default]:h-11"
+                                        >
+                                            <SelectValue
+                                                placeholder={
+                                                    field.placeholder ||
+                                                    `Pilih ${field.label}`
+                                                }
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {field.options.map((opt) => (
+                                                <SelectItem
+                                                    key={String(opt)}
+                                                    value={String(opt)}
+                                                >
+                                                    {String(opt)}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 ) : field.field_type === 'checkbox' ? (
                                     <div className="mt-2.5 flex items-center gap-2.5">
                                         <Checkbox

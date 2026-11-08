@@ -46,14 +46,20 @@ class UserManagementService
             }
         }
 
-        $user->update(array_filter([
+        $updateFields = [
             'name' => $data['name'] ?? null,
             'role_id' => $data['role_id'] ?? null,
             'account_status' => $data['account_status'] ?? null,
-        ], fn ($v) => $v !== null));
+        ];
+
+        if (! empty($data['password'])) {
+            $updateFields['password'] = Hash::make($data['password']);
+        }
+
+        $user->update(array_filter($updateFields, fn ($v) => $v !== null));
 
         AuditLog::log('user_updated', 'user', $user->id, $admin->id, [
-            'changes' => array_keys(array_filter($data, fn ($v) => $v !== null)),
+            'changes' => array_keys(array_filter($updateFields, fn ($v) => $v !== null)),
         ]);
 
         return $user->fresh('role');

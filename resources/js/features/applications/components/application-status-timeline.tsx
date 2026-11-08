@@ -26,19 +26,33 @@ export function ApplicationStatusTimeline({ application }: Props) {
                         </div>
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                             {Object.entries(application.form_data).map(
-                                ([key, value]) => (
-                                    <div
-                                        key={key}
-                                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
-                                    >
-                                        <span className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                                            {key.replace(/_/g, ' ')}
-                                        </span>
-                                        <p className="mt-1 text-sm font-semibold text-slate-900">
-                                            {String(value || '-')}
-                                        </p>
-                                    </div>
-                                ),
+                                ([key, value]) => {
+                                    const fieldLabel =
+                                        application.service?.form_fields?.find(
+                                            (f) => f.field_key === key,
+                                        )?.label ?? key.replace(/_/g, ' ');
+
+                                    const displayVal =
+                                        typeof value === 'string' ||
+                                        typeof value === 'number' ||
+                                        typeof value === 'boolean'
+                                            ? String(value)
+                                            : '-';
+
+                                    return (
+                                        <div
+                                            key={key}
+                                            className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                                        >
+                                            <span className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                                                {fieldLabel}
+                                            </span>
+                                            <p className="mt-1 text-sm font-semibold text-slate-900">
+                                                {displayVal || '-'}
+                                            </p>
+                                        </div>
+                                    );
+                                },
                             )}
                         </div>
                     </div>

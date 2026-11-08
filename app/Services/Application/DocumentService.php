@@ -24,6 +24,17 @@ class DocumentService
 
         $this->validateFile($file);
 
+        if ($requirementId !== null) {
+            $existingDocs = ApplicationDocument::where('application_id', $application->id)
+                ->where('requirement_id', $requirementId)
+                ->get();
+
+            foreach ($existingDocs as $existingDoc) {
+                Storage::disk('private')->delete($existingDoc->storage_path);
+                $existingDoc->delete();
+            }
+        }
+
         $path = "applications/{$application->id}/documents/".Str::random(40).'.enc';
 
         Storage::disk('private')->put($path, Crypt::encryptString($file->getContent()));

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
@@ -48,6 +49,15 @@ class ProfileService
 
         $user->update(['profile_photo_path' => null]);
         Storage::disk('public')->delete($oldPath);
+    }
+
+    public function updatePassword(User $user, string $newPassword): void
+    {
+        $user->update([
+            'password' => Hash::make($newPassword),
+        ]);
+
+        AuditLog::log('password_changed', 'user', $user->id, $user->id);
     }
 
     public function updateProfile(User $user, array $data): UserProfile

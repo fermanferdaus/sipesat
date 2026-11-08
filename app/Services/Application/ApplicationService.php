@@ -15,6 +15,7 @@ use App\Models\Service;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ApplicationService
@@ -234,7 +235,7 @@ class ApplicationService
                 $application,
                 Application::STATUS_PICKED_UP,
                 $actor,
-                null,
+                $verificationNote,
                 $internalNote,
             );
 
@@ -246,6 +247,35 @@ class ApplicationService
             ]);
 
             return $updated;
+        });
+    }
+
+    public function cancel(Application $application, User $user, ?string $reason = null): void
+    {
+        $this->ensureOwnership($application, $user);
+
+        if (! in_array($application->status, [
+            Application::STATUS_DRAFT,
+            Application::STATUS_PENDING,
+            Application::STATUS_NEEDS_CORRECTION,
+        ], true)) {
+            throw new BadRequestException('Pengajuan yang sudah diverifikasi atau diproses tidak dapat dibatalkan.');
+        }
+
+        DB::transaction(function () use ($application, $user, $reason): void {
+            foreach ($application->documents as $doc) {
+                Storage::disk('private')->delete($doc->storage_path);
+                $doc->delete();
+            }
+
+            AuditLog::log('application_cancelled', 'application', $application->id, $user->id, [
+                'registration_number' => $application->registration_number,
+                'reason' => $reason,
+            ]);
+
+            Notification::where('application_id', $application->id)->delete();
+            $application->statusHistories()->delete();
+            $application->delete();
         });
     }
 

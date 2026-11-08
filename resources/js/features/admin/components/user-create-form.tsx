@@ -45,9 +45,9 @@ export function UserCreateForm({ onCancel, onSuccess }: Props) {
                     Tambah Akun Personel Internal (Petugas / Admin)
                 </h2>
                 <p className="text-xs text-gray-500">
-                    Akun masyarakat otomatis terdaftar melalui Google OAuth.
-                    Gunakan formulir ini khusus untuk membuat akun petugas loket
-                    atau administrator.
+                    Akun masyarakat otomatis terdaftar saat warga masuk
+                    menggunakan akun Google. Gunakan formulir ini khusus untuk
+                    membuat akun petugas loket atau administrator.
                 </p>
             </div>
 
@@ -81,7 +81,7 @@ export function UserCreateForm({ onCancel, onSuccess }: Props) {
 
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-gray-700">
-                        Password Awal (Min. 8 Karakter) *
+                        Kata Sandi Awal (Min. 8 Karakter) *
                     </Label>
                     <Input
                         type="password"
@@ -96,7 +96,7 @@ export function UserCreateForm({ onCancel, onSuccess }: Props) {
 
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-gray-700">
-                        Peran (Role) *
+                        Peran Akun *
                     </Label>
                     <Select
                         value={data.role}

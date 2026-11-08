@@ -78,6 +78,11 @@ class User extends Authenticatable
         return $this->role->code === 'petugas';
     }
 
+    public function isStaff(): bool
+    {
+        return $this->isPetugas();
+    }
+
     public function isMasyarakat(): bool
     {
         return $this->role->code === 'masyarakat';
@@ -85,7 +90,7 @@ class User extends Authenticatable
 
     public function isActive(): bool
     {
-        return $this->account_status === 'active';
+        return ($this->account_status ?? 'active') === 'active';
     }
 
     public function hasCompleteProfile(): bool

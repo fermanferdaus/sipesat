@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Exceptions\ForbiddenException;
+use App\Exceptions\UnauthorizedException;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
@@ -15,6 +17,21 @@ class RoleMiddleware
 
         if (! $user) {
             abort(401);
+        }
+
+        if (! $user->isActive()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->expectsJson() || $request->is('api/*')) {
+                throw new UnauthorizedException('Akun Anda telah dinonaktifkan.');
+            }
+
+            return redirect()->route('login')->with('flash', [
+                'type' => 'error',
+                'message' => 'Akun Anda telah dinonaktifkan atau ditangguhkan.',
+            ]);
         }
 
         if (! in_array($user->role->code, $roles, true)) {

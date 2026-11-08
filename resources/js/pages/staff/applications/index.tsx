@@ -14,6 +14,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { unwrapData } from '@/lib/utils';
+import { BarcodeScannerDialog } from '@/features/staff';
 import {
     STATUS_LABELS,
     STATUS_COLORS,
@@ -82,14 +83,17 @@ export default function StaffApplicationsIndex({
             <Head title="Antrean Pengajuan - SIPESAT" />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
-                        Antrean Verifikasi Surat
-                    </h1>
-                    <p className="text-xs text-gray-500 sm:text-sm">
-                        Daftar seluruh berkas permohonan masyarakat yang perlu
-                        diverifikasi dan diproses oleh loket.
-                    </p>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+                            Antrean Verifikasi Surat
+                        </h1>
+                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+                            Daftar seluruh berkas permohonan masyarakat yang
+                            perlu diverifikasi dan diproses oleh loket.
+                        </p>
+                    </div>
+                    <BarcodeScannerDialog />
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
                     <div className="grid gap-4 sm:grid-cols-3">

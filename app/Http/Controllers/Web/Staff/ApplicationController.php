@@ -39,12 +39,45 @@ class ApplicationController extends Controller
         ]);
     }
 
+    public function scan(Request $request, ?string $registrationNumber = null): RedirectResponse
+    {
+        $code = trim((string) ($registrationNumber ?? $request->query('code', '')));
+
+        if ($code === '') {
+            return redirect()->route('staff.applications.index')->with('flash', [
+                'type' => 'error',
+                'message' => 'Nomor registrasi berkas tidak boleh kosong.',
+            ]);
+        }
+
+        $application = Application::where('registration_number', $code)->first();
+
+        if (! $application) {
+            return redirect()->route('staff.applications.index')->with('flash', [
+                'type' => 'error',
+                'message' => "Berkas dengan nomor registrasi '{$code}' tidak ditemukan.",
+            ]);
+        }
+
+        $user = $request->user();
+
+        if ($user && ($user->isAdmin() || $user->isPetugas())) {
+            return redirect()->route('staff.applications.show', $application)->with('flash', [
+                'type' => 'success',
+                'message' => "Berkas {$application->registration_number} berhasil dipindai.",
+            ]);
+        }
+
+        return redirect()->route('applications.show', $application);
+    }
+
     public function show(Application $application): Response
     {
         $application->load([
             'user:id,name,email',
             'user.profile',
-            'service',
+            'service.formFields',
+            'service.requirements',
             'documents.requirement:id,label',
             'statusHistories' => fn ($q) => $q->with('actor:id,name'),
             'pickupRecord.handedOverBy:id,name',
@@ -137,7 +170,7 @@ class ApplicationController extends Controller
             $application,
             $request->user(),
             $request->validated('internal_note'),
-            $request->validated('verification_note'),
+            $request->validated('verification_note') ?? $request->validated('public_note'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Penyerahan surat berhasil dicatat.']);

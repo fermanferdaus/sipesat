@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Application\CreateApplicationRequest;
+use App\Http\Requests\Application\ResubmitApplicationRequest;
 use App\Http\Requests\Application\UploadDocumentRequest;
 use App\Models\Application;
 use App\Models\Service;
@@ -123,7 +124,7 @@ class ApplicationController extends Controller
         ]);
     }
 
-    public function resubmit(Request $request, Application $application): RedirectResponse
+    public function resubmit(ResubmitApplicationRequest $request, Application $application): RedirectResponse
     {
         if ($request->hasFile('documents')) {
             foreach ($request->file('documents') as $key => $file) {
@@ -134,12 +135,23 @@ class ApplicationController extends Controller
         $this->applicationService->resubmit(
             $application,
             $request->user(),
-            $request->input('form_data'),
+            $request->validated('form_data'),
         );
 
         return redirect()->route('applications.show', $application)->with('flash', [
             'type' => 'success',
             'message' => 'Pengajuan berhasil dikirim ulang.',
+        ]);
+    }
+
+    public function cancel(Request $request, Application $application): RedirectResponse
+    {
+        $regNo = $application->registration_number;
+        $this->applicationService->cancel($application, $request->user(), $request->input('reason'));
+
+        return redirect()->route('applications.index')->with('flash', [
+            'type' => 'success',
+            'message' => "Pengajuan {$regNo} telah dibatalkan.",
         ]);
     }
 }

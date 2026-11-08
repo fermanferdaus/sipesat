@@ -31,6 +31,7 @@ class UpdateUserRequest extends BaseRequest
             'name' => 'nullable|string|max:255',
             'role_id' => 'nullable|exists:roles,id',
             'account_status' => 'nullable|in:active,inactive,suspended',
+            'password' => 'nullable|string|min:8',
         ];
     }
 }

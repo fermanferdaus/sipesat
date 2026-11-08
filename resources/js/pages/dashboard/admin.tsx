@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
+import { BarcodeScannerDialog } from '@/features/staff';
 
 type Props = {
     stats: {
@@ -47,6 +48,7 @@ export default function AdminDashboard({ stats }: Props) {
                             metrik pelayanan terpadu.
                         </p>
                     </div>
+                    <BarcodeScannerDialog />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
@@ -175,7 +177,7 @@ export default function AdminDashboard({ stats }: Props) {
                                     Kelola Pengguna
                                 </span>
                                 <span className="text-[11px] text-gray-500">
-                                    RBAC & status aktif
+                                    Hak akses & status akun
                                 </span>
                             </Link>
                         </Button>

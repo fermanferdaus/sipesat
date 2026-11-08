@@ -4,6 +4,13 @@ import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import type { Application } from '@/types/models';
 
 type Props = {
@@ -17,7 +24,12 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
     const initialFormData: Record<string, string> = {};
     if (application.form_data) {
         Object.entries(application.form_data).forEach(([k, v]) => {
-            initialFormData[k] = v !== null && v !== undefined ? String(v) : '';
+            initialFormData[k] =
+                typeof v === 'string' ||
+                typeof v === 'number' ||
+                typeof v === 'boolean'
+                    ? String(v)
+                    : '';
         });
     }
 
@@ -84,16 +96,63 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                             >
                                 {field.label}
                             </Label>
-                            <Input
-                                id={field.field_key}
-                                type={field.field_type}
-                                value={data[field.field_key] ?? ''}
-                                onChange={(e) =>
-                                    setData(field.field_key, e.target.value)
-                                }
-                                placeholder="Perbarui jika diminta catatan petugas..."
-                                className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
-                            />
+                            {field.field_type === 'textarea' ? (
+                                <textarea
+                                    id={field.field_key}
+                                    value={data[field.field_key] ?? ''}
+                                    onChange={(e) =>
+                                        setData(field.field_key, e.target.value)
+                                    }
+                                    placeholder={
+                                        field.placeholder ||
+                                        'Perbarui jika diminta catatan petugas...'
+                                    }
+                                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none"
+                                    rows={3}
+                                />
+                            ) : field.field_type === 'select' &&
+                              Array.isArray(field.options) &&
+                              field.options.length > 0 ? (
+                                <Select
+                                    value={data[field.field_key] ?? ''}
+                                    onValueChange={(val) =>
+                                        setData(field.field_key, val)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        id={field.field_key}
+                                        className="mt-1.5 h-11 w-full rounded-xl border-slate-300 bg-white text-sm text-slate-900 focus-visible:border-blue-700 focus-visible:ring-blue-600 data-[size=default]:h-11"
+                                    >
+                                        <SelectValue
+                                            placeholder={`Pilih ${field.label}`}
+                                        />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {field.options.map((opt) => (
+                                            <SelectItem
+                                                key={String(opt)}
+                                                value={String(opt)}
+                                            >
+                                                {String(opt)}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            ) : (
+                                <Input
+                                    id={field.field_key}
+                                    type={field.field_type}
+                                    value={data[field.field_key] ?? ''}
+                                    onChange={(e) =>
+                                        setData(field.field_key, e.target.value)
+                                    }
+                                    placeholder={
+                                        field.placeholder ||
+                                        'Perbarui jika diminta catatan petugas...'
+                                    }
+                                    className="mt-1.5 h-11 rounded-xl border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
+                                />
+                            )}
                             <InputError
                                 message={errors[`form_data.${field.field_key}`]}
                                 className="mt-1.5"

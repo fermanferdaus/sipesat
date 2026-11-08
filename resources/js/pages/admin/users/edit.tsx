@@ -31,6 +31,7 @@ export default function AdminEditUser({ user }: Props) {
         name: user.name ?? '',
         role: initialRole,
         account_status: user.account_status ?? 'active',
+        password: '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -123,7 +124,7 @@ export default function AdminEditUser({ user }: Props) {
                                     htmlFor="role"
                                     className="text-xs font-semibold text-gray-700"
                                 >
-                                    Peran Akun (Role RBAC){' '}
+                                    Peran Akun{' '}
                                     <span className="text-red-600">*</span>
                                 </Label>
                                 <Select
@@ -178,13 +179,13 @@ export default function AdminEditUser({ user }: Props) {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="active">
-                                            Aktif (Active)
+                                            Aktif
                                         </SelectItem>
                                         <SelectItem value="inactive">
-                                            Nonaktif (Inactive)
+                                            Nonaktif
                                         </SelectItem>
                                         <SelectItem value="suspended">
-                                            Ditangguhkan (Suspended)
+                                            Ditangguhkan
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -194,6 +195,35 @@ export default function AdminEditUser({ user }: Props) {
                                 />
                             </div>
                         </div>
+
+                        {initialRole !== 'masyarakat' && (
+                            <div>
+                                <Label
+                                    htmlFor="password"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Reset Kata Sandi Baru (Opsional)
+                                </Label>
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                    placeholder="Kosongkan jika tidak ingin mengubah kata sandi..."
+                                    className="mt-1.5 text-xs sm:text-sm"
+                                />
+                                <p className="mt-1 text-[11px] text-gray-400">
+                                    Minimal 8 karakter. Hanya untuk akun
+                                    internal (Petugas / Admin).
+                                </p>
+                                <InputError
+                                    message={errors.password}
+                                    className="mt-1"
+                                />
+                            </div>
+                        )}
 
                         <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 text-xs text-amber-900">
                             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />

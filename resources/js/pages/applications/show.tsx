@@ -1,10 +1,11 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     ArrowLeft,
     FileDown,
     MapPin,
     RotateCcw,
+    Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { DocumentPreviewList } from '@/components/common';
@@ -38,7 +39,38 @@ const gridPattern =
 export default function ShowApplication({ application, profile }: Props) {
     const { auth } = usePage().props;
     const [isResubmitting, setIsResubmitting] = useState(false);
+    const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
     const canResubmit = application.status === 'needs_correction';
+    const canCancel =
+        application.status === 'draft' ||
+        application.status === 'pending_verification' ||
+        application.status === 'needs_correction';
+    const canDownloadReceipt =
+        application.status === 'ready_for_pickup' ||
+        application.status === 'picked_up';
+
+    const handleDownloadReceipt = async () => {
+        setIsPrintingReceipt(true);
+        try {
+            await generateApplicationReceiptPdf(
+                application,
+                auth?.user?.name || 'Masyarakat',
+                profile,
+            );
+        } finally {
+            setIsPrintingReceipt(false);
+        }
+    };
+
+    const handleCancel = () => {
+        if (
+            confirm(
+                `Apakah Anda yakin ingin membatalkan pengajuan ${application.registration_number}? Seluruh berkas unggahan pada pengajuan ini akan dihapus.`,
+            )
+        ) {
+            router.post(`/pengajuan/${application.id}/batalkan`);
+        }
+    };
 
     return (
         <AppLayout
@@ -65,25 +97,36 @@ export default function ShowApplication({ application, profile }: Props) {
                         <span>Kembali ke Daftar Pengajuan</span>
                     </Link>
 
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                            generateApplicationReceiptPdf(
-                                application,
-                                auth?.user?.name || 'Masyarakat',
-                                profile,
-                            )
-                        }
-                    >
-                        <FileDown className="h-3.5 w-3.5" />
-                        <span>
-                            {application.status === 'ready_for_pickup'
-                                ? 'Cetak Bukti Pengambilan (PDF)'
-                                : 'Unduh Bukti Registrasi (PDF)'}
-                        </span>
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {canCancel && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={handleCancel}
+                                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Batalkan Permohonan</span>
+                            </Button>
+                        )}
+                        {canDownloadReceipt && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isPrintingReceipt}
+                                onClick={handleDownloadReceipt}
+                            >
+                                <FileDown className="h-3.5 w-3.5" />
+                                <span>
+                                    {isPrintingReceipt
+                                        ? 'Menyiapkan PDF...'
+                                        : 'Cetak Bukti Pengambilan (PDF)'}
+                                </span>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <FlashAlert />

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
+import { BarcodeScannerDialog } from '@/features/staff';
 
 type Props = {
     statusCounts: Record<string, number>;
@@ -77,6 +78,7 @@ export default function StaffDashboard({ statusCounts }: Props) {
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                        <BarcodeScannerDialog />
                         <Button asChild variant="outline" size="sm">
                             <Link href="/petugas/laporan" className="gap-1.5">
                                 <BarChart3 className="h-4 w-4" />

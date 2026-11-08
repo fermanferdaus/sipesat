@@ -22,6 +22,15 @@ export default function AdminShowService({ service }: Props) {
         inactive: 'border-red-200 bg-red-50 text-red-700',
     };
 
+    const fieldTypeLabels: Record<string, string> = {
+        text: 'Teks Singkat',
+        textarea: 'Teks Panjang',
+        select: 'Pilihan Daftar',
+        number: 'Angka',
+        date: 'Tanggal',
+        checkbox: 'Kotak Centang',
+    };
+
     return (
         <AppLayout
             breadcrumbs={[
@@ -222,14 +231,28 @@ export default function AdminShowService({ service }: Props) {
                 </div>
 
                 <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs">
-                    <div className="border-b border-gray-100 pb-3">
-                        <h2 className="text-sm font-semibold text-gray-900">
-                            Kolom Isian Formulir Dinamis
-                        </h2>
-                        <p className="text-xs text-gray-500">
-                            Pertanyaan atau formulir spesifik yang wajib diisi
-                            pemohon
-                        </p>
+                    <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <div>
+                            <h2 className="text-sm font-semibold text-gray-900">
+                                Kolom Isian Formulir Dinamis
+                            </h2>
+                            <p className="text-xs text-gray-500">
+                                Pertanyaan atau formulir spesifik yang wajib
+                                diisi pemohon
+                            </p>
+                        </div>
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="ghost"
+                            className="text-xs text-blue-700"
+                        >
+                            <Link
+                                href={`/admin/layanan/${service.id}/persyaratan`}
+                            >
+                                Kelola Kolom Formulir
+                            </Link>
+                        </Button>
                     </div>
 
                     {!service.form_fields ||
@@ -258,9 +281,11 @@ export default function AdminShowService({ service }: Props) {
                                                 </Badge>
                                             )}
                                         </div>
-                                        <p className="mt-0.5 font-mono text-[11px] text-gray-400">
-                                            key: {field.field_key} • tipe:{' '}
-                                            {field.field_type}
+                                        <p className="mt-0.5 text-[11px] text-gray-500">
+                                            Jenis jawaban:{' '}
+                                            {fieldTypeLabels[
+                                                field.field_type
+                                            ] ?? field.field_type}
                                         </p>
                                     </div>
                                 </div>

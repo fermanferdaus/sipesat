@@ -13,6 +13,7 @@ type Props = {
 export default function AdminSettingsIndex({ settings }: Props) {
     const { data, setData, put, processing, errors } = useForm({
         site_name: settings.site_name ?? 'SIPESAT',
+        site_description: settings.site_description ?? '',
         contact_address: settings.contact_address ?? '',
         contact_phone: settings.contact_phone ?? '',
         contact_email: settings.contact_email ?? '',
@@ -20,6 +21,8 @@ export default function AdminSettingsIndex({ settings }: Props) {
         max_upload_size_mb: settings.max_upload_size_mb ?? '5',
         allowed_file_types:
             settings.allowed_file_types ?? '.pdf,.jpg,.jpeg,.png',
+        privacy_policy: settings.privacy_policy ?? '',
+        footer_note: settings.footer_note ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -71,6 +74,29 @@ export default function AdminSettingsIndex({ settings }: Props) {
                             />
                             <InputError
                                 message={errors.site_name}
+                                className="mt-1"
+                            />
+                        </div>
+
+                        <div>
+                            <Label
+                                htmlFor="site_description"
+                                className="text-xs font-semibold text-gray-700"
+                            >
+                                Deskripsi Singkat Aplikasi / Instansi
+                            </Label>
+                            <textarea
+                                id="site_description"
+                                value={data.site_description}
+                                onChange={(e) =>
+                                    setData('site_description', e.target.value)
+                                }
+                                placeholder="Sistem Informasi Pelayanan Surat Terpadu..."
+                                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none sm:text-sm"
+                                rows={2}
+                            />
+                            <InputError
+                                message={errors.site_description}
                                 className="mt-1"
                             />
                         </div>
@@ -150,7 +176,7 @@ export default function AdminSettingsIndex({ settings }: Props) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="pelayanan@polres-tubaba.test"
+                                        placeholder="pelayanan@polri.go.id"
                                         className="mt-1 bg-white text-xs sm:text-sm"
                                     />
                                     <InputError
@@ -220,7 +246,8 @@ export default function AdminSettingsIndex({ settings }: Props) {
                                         htmlFor="allowed_file_types"
                                         className="text-xs font-semibold text-gray-700"
                                     >
-                                        Ekstensi Diizinkan (Koma)
+                                        Format File Diizinkan (Pisahkan dengan
+                                        koma)
                                     </Label>
                                     <Input
                                         id="allowed_file_types"
@@ -233,13 +260,67 @@ export default function AdminSettingsIndex({ settings }: Props) {
                                             )
                                         }
                                         placeholder=".pdf,.jpg,.jpeg,.png"
-                                        className="mt-1 bg-white font-mono text-xs sm:text-sm"
+                                        className="mt-1 bg-white text-xs sm:text-sm"
                                     />
                                     <InputError
                                         message={errors.allowed_file_types}
                                         className="mt-1"
                                     />
                                 </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4 rounded-lg border border-gray-100 bg-gray-50/50 p-4">
+                            <h2 className="text-xs font-bold tracking-wide text-gray-900 uppercase">
+                                Kebijakan Privasi & Catatan Kaki
+                            </h2>
+
+                            <div>
+                                <Label
+                                    htmlFor="privacy_policy"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Pernyataan Perlindungan Data Pribadi
+                                </Label>
+                                <textarea
+                                    id="privacy_policy"
+                                    value={data.privacy_policy}
+                                    onChange={(e) =>
+                                        setData(
+                                            'privacy_policy',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Seluruh data pribadi dan berkas dokumen dilindungi..."
+                                    className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none sm:text-sm"
+                                    rows={3}
+                                />
+                                <InputError
+                                    message={errors.privacy_policy}
+                                    className="mt-1"
+                                />
+                            </div>
+
+                            <div>
+                                <Label
+                                    htmlFor="footer_note"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Catatan Kaki Halaman
+                                </Label>
+                                <Input
+                                    id="footer_note"
+                                    type="text"
+                                    value={data.footer_note}
+                                    onChange={(e) =>
+                                        setData('footer_note', e.target.value)
+                                    }
+                                    className="mt-1 bg-white text-xs sm:text-sm"
+                                />
+                                <InputError
+                                    message={errors.footer_note}
+                                    className="mt-1"
+                                />
                             </div>
                         </div>
 

@@ -48,6 +48,25 @@ export default function AdminReportsIndex({
     const [dateTo, setDateTo] = useState(filters.dateTo ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [service, setService] = useState(filters.service ?? '');
+    const [isPrinting, setIsPrinting] = useState(false);
+
+    const handlePrint = async () => {
+        setIsPrinting(true);
+        try {
+            await generateReportPdf({
+                applications,
+                dateFrom,
+                dateTo,
+                service,
+                status,
+                services,
+                roleTitle,
+                signerName: authUser?.name || roleTitle,
+            });
+        } finally {
+            setIsPrinting(false);
+        }
+    };
 
     const handleFilter = () => {
         router.get(
@@ -92,23 +111,15 @@ export default function AdminReportsIndex({
                     </div>
 
                     <Button
-                        onClick={() =>
-                            generateReportPdf({
-                                applications,
-                                dateFrom,
-                                dateTo,
-                                service,
-                                status,
-                                services,
-                                roleTitle,
-                                signerName: authUser?.name || roleTitle,
-                            })
-                        }
+                        onClick={handlePrint}
+                        disabled={isPrinting}
                         size="sm"
                         className="gap-1.5"
                     >
                         <FileText className="h-4 w-4" />
-                        <span>Cetak PDF</span>
+                        <span>
+                            {isPrinting ? 'Menyiapkan PDF...' : 'Cetak PDF'}
+                        </span>
                     </Button>
                 </div>
 

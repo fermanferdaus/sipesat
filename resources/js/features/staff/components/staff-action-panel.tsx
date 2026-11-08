@@ -60,6 +60,7 @@ export function StaffActionPanel({ applicationId, canTransitions }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         public_note: '',
         internal_note: '',
+        verification_note: '',
     });
 
     const handleAction = (actionType: string) => {
@@ -162,38 +163,67 @@ export function StaffActionPanel({ applicationId, canTransitions }: Props) {
                     </div>
 
                     <div className="mt-4 space-y-4">
-                        <div>
-                            <Label
-                                htmlFor="public_note"
-                                className="text-xs font-semibold text-gray-700"
-                            >
-                                Catatan untuk Pemohon
-                                {(action === 'perbaikan' ||
-                                    action === 'tolak') && (
-                                    <span className="text-red-600">
-                                        {' '}
-                                        * (Wajib diisi)
-                                    </span>
-                                )}
-                            </Label>
-                            <textarea
-                                id="public_note"
-                                value={data.public_note}
-                                onChange={(e) =>
-                                    setData('public_note', e.target.value)
-                                }
-                                required={
-                                    action === 'perbaikan' || action === 'tolak'
-                                }
-                                placeholder="Tulis alasan atau instruksi spesifik kepada pemohon..."
-                                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none sm:text-sm"
-                                rows={3}
-                            />
-                            <InputError
-                                message={errors.public_note}
-                                className="mt-1"
-                            />
-                        </div>
+                        {action === 'serahkan' ? (
+                            <div>
+                                <Label
+                                    htmlFor="verification_note"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Catatan Verifikasi Serah Terima Fisik
+                                </Label>
+                                <textarea
+                                    id="verification_note"
+                                    value={data.verification_note}
+                                    onChange={(e) =>
+                                        setData(
+                                            'verification_note',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Contoh: Telah dicocokkan dengan e-KTP asli dan diserahkan langsung kepada pemohon..."
+                                    className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none sm:text-sm"
+                                    rows={3}
+                                />
+                                <InputError
+                                    message={errors.verification_note}
+                                    className="mt-1"
+                                />
+                            </div>
+                        ) : (
+                            <div>
+                                <Label
+                                    htmlFor="public_note"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Catatan untuk Pemohon
+                                    {(action === 'perbaikan' ||
+                                        action === 'tolak') && (
+                                        <span className="text-red-600">
+                                            {' '}
+                                            * (Wajib diisi)
+                                        </span>
+                                    )}
+                                </Label>
+                                <textarea
+                                    id="public_note"
+                                    value={data.public_note}
+                                    onChange={(e) =>
+                                        setData('public_note', e.target.value)
+                                    }
+                                    required={
+                                        action === 'perbaikan' ||
+                                        action === 'tolak'
+                                    }
+                                    placeholder="Tulis alasan atau instruksi spesifik kepada pemohon..."
+                                    className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-xs focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none sm:text-sm"
+                                    rows={3}
+                                />
+                                <InputError
+                                    message={errors.public_note}
+                                    className="mt-1"
+                                />
+                            </div>
+                        )}
 
                         <div>
                             <Label

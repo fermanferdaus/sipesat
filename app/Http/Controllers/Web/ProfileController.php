@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfilePhotoRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Services\Profile\ProfileService;
@@ -53,6 +54,16 @@ class ProfileController extends Controller
         return back()->with('flash', [
             'type' => 'success',
             'message' => 'Foto profil berhasil dihapus.',
+        ]);
+    }
+
+    public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
+    {
+        $this->profileService->updatePassword($request->user(), $request->validated('password'));
+
+        return back()->with('flash', [
+            'type' => 'success',
+            'message' => 'Kata sandi akun berhasil diperbarui.',
         ]);
     }
 }

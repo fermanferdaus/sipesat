@@ -168,3 +168,93 @@ test('admin can view application detail via staff route', function () {
             ->where('application.registration_number', 'SKCK-ADMIN-001')
         );
 });
+
+test('citizen can cancel pending application', function () {
+    $citizen = User::create([
+        'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
+        'name' => 'Warga Batal',
+        'email' => 'warga.batal@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $application = Application::create([
+        'registration_number' => 'SKCK-CANCEL-001',
+        'user_id' => $citizen->id,
+        'service_id' => Service::firstOrFail()->id,
+        'status' => Application::STATUS_PENDING,
+        'form_data' => [],
+    ]);
+
+    $this->actingAs($citizen)
+        ->post("/pengajuan/{$application->id}/batalkan")
+        ->assertRedirect('/pengajuan');
+
+    expect(Application::find($application->id))->toBeNull();
+});
+
+test('suspended user is logged out and blocked by role middleware', function () {
+    $citizen = User::create([
+        'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
+        'name' => 'Warga Suspended',
+        'email' => 'warga.suspended@sipesat.test',
+        'account_status' => 'suspended',
+    ]);
+
+    $this->actingAs($citizen)
+        ->get('/dashboard')
+        ->assertRedirect('/login');
+
+    $this->assertGuest();
+});
+
+test('admin can manage dynamic form fields', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $admin = User::create([
+        'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
+        'name' => 'Admin Form',
+        'email' => 'admin.form@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $service = Service::firstOrFail();
+
+    $this->actingAs($admin)
+        ->post("http://{$internalHost}/admin/layanan/{$service->id}/form-fields", [
+            'label' => 'Catatan Khusus Pemohon',
+            'field_type' => 'text',
+            'is_required' => true,
+            'sort_order' => 10,
+        ])
+        ->assertRedirect();
+
+    expect($service->formFields()->where('field_key', 'catatan_khusus_pemohon')->exists())->toBeTrue();
+});
+
+test('staff can scan barcode to directly open application details', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $staff = User::create([
+        'role_id' => Role::where('code', 'petugas')->firstOrFail()->id,
+        'name' => 'Petugas Scan',
+        'email' => 'petugas.scan@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $citizen = User::create([
+        'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
+        'name' => 'Warga Barcode',
+        'email' => 'warga.barcode@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $application = Application::create([
+        'registration_number' => 'SKCK-SCAN-999',
+        'user_id' => $citizen->id,
+        'service_id' => Service::firstOrFail()->id,
+        'status' => Application::STATUS_READY,
+        'form_data' => [],
+    ]);
+
+    $this->actingAs($staff)
+        ->get("http://{$internalHost}/petugas/pengajuan/scan/SKCK-SCAN-999")
+        ->assertRedirect("http://{$internalHost}/petugas/pengajuan/{$application->id}");
+});

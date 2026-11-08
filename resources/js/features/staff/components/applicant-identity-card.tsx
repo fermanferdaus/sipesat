@@ -1,3 +1,5 @@
+import type { ServiceFormField } from '@/types/models';
+
 export type ApplicantProfileData = {
     full_name: string;
     nik: string;
@@ -11,9 +13,14 @@ export type ApplicantProfileData = {
 type Props = {
     applicantProfile?: ApplicantProfileData | null;
     formData?: Record<string, unknown> | null;
+    formFields?: ServiceFormField[];
 };
 
-export function ApplicantIdentityCard({ applicantProfile, formData }: Props) {
+export function ApplicantIdentityCard({
+    applicantProfile,
+    formData,
+    formFields = [],
+}: Props) {
     return (
         <>
             {applicantProfile && (
@@ -102,19 +109,25 @@ export function ApplicantIdentityCard({ applicantProfile, formData }: Props) {
                         </p>
                     </div>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                        {Object.entries(formData).map(([key, value]) => (
-                            <div
-                                key={key}
-                                className="rounded-lg border border-gray-100 bg-gray-50/50 p-3.5"
-                            >
-                                <span className="text-[11px] font-semibold tracking-wide text-gray-500 uppercase">
-                                    {key.replace(/_/g, ' ')}
-                                </span>
-                                <p className="mt-1 text-xs font-medium text-gray-900">
-                                    {String(value)}
-                                </p>
-                            </div>
-                        ))}
+                        {Object.entries(formData).map(([key, value]) => {
+                            const fieldLabel =
+                                formFields.find((f) => f.field_key === key)
+                                    ?.label ?? key.replace(/_/g, ' ');
+
+                            return (
+                                <div
+                                    key={key}
+                                    className="rounded-lg border border-gray-100 bg-gray-50/50 p-3.5"
+                                >
+                                    <span className="text-[11px] font-semibold tracking-wide text-gray-500 uppercase">
+                                        {fieldLabel}
+                                    </span>
+                                    <p className="mt-1 text-xs font-medium text-gray-900">
+                                        {String(value)}
+                                    </p>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             )}

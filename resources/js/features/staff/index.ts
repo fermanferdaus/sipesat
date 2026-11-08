@@ -2,6 +2,7 @@ export {
     ApplicantIdentityCard,
     type ApplicantProfileData,
 } from './components/applicant-identity-card';
+export { BarcodeScannerDialog } from './components/barcode-scanner-dialog';
 export {
     StaffActionPanel,
     type StaffTransitionPermissions,

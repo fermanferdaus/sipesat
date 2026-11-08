@@ -30,14 +30,17 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
 
     Route::middleware(['role:masyarakat'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'masyarakat'])->name('dashboard');
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.public-scan');
         Route::get('/pengajuan/buat', [ApplicationController::class, 'selectService'])->name('applications.select-service');
         Route::get('/pengajuan/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
+        Route::post('/pengajuan/{application}/batalkan', [ApplicationController::class, 'cancel'])->name('applications.cancel')->whereNumber('application');
 
         Route::middleware('profile.complete')->group(function () {
             Route::get('/pengajuan/buat/{service:code}', [ApplicationController::class, 'create'])->name('applications.create');
@@ -57,6 +60,7 @@ Route::domain(config('app.internal_domain'))->group(function () {
     Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('staff.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
         Route::get('/pengajuan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.scan');
         Route::get('/pengajuan/{application}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'show'])->name('applications.show');
         Route::post('/pengajuan/{application}/verifikasi', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'verify'])->name('applications.verify');
         Route::post('/pengajuan/{application}/perbaikan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'requestCorrection'])->name('applications.request-correction');
@@ -75,6 +79,9 @@ Route::domain(config('app.internal_domain'))->group(function () {
         Route::post('/layanan/{service}/persyaratan', [RequirementController::class, 'store'])->name('requirements.store');
         Route::put('/persyaratan/{requirement}', [RequirementController::class, 'update'])->name('requirements.update');
         Route::delete('/persyaratan/{requirement}', [RequirementController::class, 'destroy'])->name('requirements.destroy');
+        Route::post('/layanan/{service}/form-fields', [RequirementController::class, 'storeFormField'])->name('form-fields.store');
+        Route::put('/form-fields/{formField}', [RequirementController::class, 'updateFormField'])->name('form-fields.update');
+        Route::delete('/form-fields/{formField}', [RequirementController::class, 'destroyFormField'])->name('form-fields.destroy');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');

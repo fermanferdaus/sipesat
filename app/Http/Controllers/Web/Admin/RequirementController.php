@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SaveFormFieldRequest;
 use App\Http\Requests\Admin\SaveRequirementRequest;
 use App\Models\Service;
+use App\Models\ServiceFormField;
 use App\Models\ServiceRequirement;
 use App\Services\Admin\ServiceManagementService;
 use Illuminate\Http\RedirectResponse;
@@ -19,11 +21,15 @@ class RequirementController extends Controller
 
     public function index(Service $service): Response
     {
-        $service->load('requirements');
+        $service->load([
+            'requirements' => fn ($q) => $q->orderBy('sort_order'),
+            'formFields' => fn ($q) => $q->orderBy('sort_order'),
+        ]);
 
         return Inertia::render('admin/requirements/index', [
             'service' => $service,
             'requirements' => $service->requirements,
+            'formFields' => $service->formFields,
         ]);
     }
 
@@ -46,5 +52,26 @@ class RequirementController extends Controller
         $this->serviceManagementService->deleteRequirement($requirement);
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil dihapus.']);
+    }
+
+    public function storeFormField(SaveFormFieldRequest $request, Service $service): RedirectResponse
+    {
+        $this->serviceManagementService->createFormField($service, $request->validated());
+
+        return back()->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil ditambahkan.']);
+    }
+
+    public function updateFormField(SaveFormFieldRequest $request, ServiceFormField $formField): RedirectResponse
+    {
+        $this->serviceManagementService->updateFormField($formField, $request->validated());
+
+        return back()->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil diperbarui.']);
+    }
+
+    public function destroyFormField(ServiceFormField $formField): RedirectResponse
+    {
+        $this->serviceManagementService->deleteFormField($formField);
+
+        return back()->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil dihapus.']);
     }
 }

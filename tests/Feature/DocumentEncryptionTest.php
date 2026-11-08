@@ -57,3 +57,16 @@ test('encrypted document downloads with original filename', function () {
 
     $response->assertHeader('content-type', 'image/png');
 });
+
+test('re-uploading document for same requirement replaces previous file', function () {
+    $requirement = $this->application->service->requirements()->firstOrFail();
+    $firstFile = UploadedFile::fake()->create('lama.pdf', 50, 'application/pdf');
+    $secondFile = UploadedFile::fake()->create('baru.pdf', 60, 'application/pdf');
+
+    $firstDoc = app(DocumentService::class)->upload($this->application, $firstFile, $requirement->id, $this->citizen);
+    $secondDoc = app(DocumentService::class)->upload($this->application, $secondFile, $requirement->id, $this->citizen);
+
+    expect($this->application->documents()->where('requirement_id', $requirement->id)->count())->toBe(1)
+        ->and(Storage::disk('private')->exists($firstDoc->storage_path))->toBeFalse()
+        ->and(Storage::disk('private')->exists($secondDoc->storage_path))->toBeTrue();
+});

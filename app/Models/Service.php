@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -20,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $verified_at
  * @property string|null $source_reference
  * @property int $sort_order
+ * @property-read Collection<int, ServiceRequirement> $requirements
+ * @property-read Collection<int, ServiceFormField> $formFields
  */
 class Service extends Model
 {
