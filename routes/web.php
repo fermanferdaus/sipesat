@@ -34,8 +34,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
 
+    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('role:masyarakat,petugas,admin')->name('dashboard');
+
     Route::middleware(['role:masyarakat'])->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'masyarakat'])->name('dashboard');
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.public-scan');
         Route::get('/pengajuan/buat', [ApplicationController::class, 'selectService'])->name('applications.select-service');
@@ -52,6 +53,26 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::domain(config('app.internal_domain'))->group(function () {
+    Route::get('/', function () {
+        if (! auth()->check()) {
+            return redirect()->route('login.internal');
+        }
+
+        return auth()->user()->isAdmin()
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('staff.dashboard');
+    });
+
+    Route::get('/dashboard', function () {
+        if (! auth()->check()) {
+            return redirect()->route('login.internal');
+        }
+
+        return auth()->user()->isAdmin()
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('staff.dashboard');
+    });
+
     Route::middleware('guest')->group(function () {
         Route::get('/login', [LoginController::class, 'showInternal'])->name('login.internal');
         Route::post('/login', [LoginController::class, 'store']);

@@ -48,10 +48,17 @@ export default function NotificationsIndex({ notifications }: Props) {
             ? `/pengajuan/${applicationId}`
             : `/petugas/pengajuan/${applicationId}`;
 
+    const dashboardHref =
+        userRole === 'admin'
+            ? '/admin/dashboard'
+            : userRole === 'petugas'
+              ? '/petugas/dashboard'
+              : '/dashboard';
+
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Dashboard', href: '/dashboard' },
+                { title: 'Dashboard', href: dashboardHref },
                 { title: 'Notifikasi', href: '/notifikasi' },
             ]}
         >

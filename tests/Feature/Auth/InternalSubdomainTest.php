@@ -102,3 +102,32 @@ test('masyarakat cannot login through internal portal on internal subdomain', fu
     $response->assertRedirect("http://{$internalHost}/login");
     $this->assertGuest();
 });
+
+test('authenticated admin accessing internal subdomain dashboard is redirected to admin dashboard', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $role = Role::where('code', 'admin')->firstOrFail();
+    $admin = User::factory()->create(['role_id' => $role->id]);
+
+    $response = $this->actingAs($admin)->get("http://{$internalHost}/dashboard");
+
+    $response->assertRedirect(route('admin.dashboard'));
+});
+
+test('authenticated staff accessing internal subdomain dashboard is redirected to staff dashboard', function () {
+    $internalHost = (string) config('app.internal_domain');
+    $role = Role::where('code', 'petugas')->firstOrFail();
+    $staff = User::factory()->create(['role_id' => $role->id]);
+
+    $response = $this->actingAs($staff)->get("http://{$internalHost}/dashboard");
+
+    $response->assertRedirect(route('staff.dashboard'));
+});
+
+test('authenticated admin accessing root dashboard route is redirected to admin dashboard', function () {
+    $role = Role::where('code', 'admin')->firstOrFail();
+    $admin = User::factory()->create(['role_id' => $role->id]);
+
+    $response = $this->actingAs($admin)->get('/dashboard');
+
+    $response->assertRedirect(route('admin.dashboard'));
+});
