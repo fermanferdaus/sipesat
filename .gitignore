@@ -38,8 +38,14 @@ yarn-error.log
 /.kiro
 /.pi
 /.mcp.json
+/.playwright-mcp
 /AGENTS.md
 /CLAUDE.md
 /boost.json
 /opencode.json
 /opencode.jsonc
+PRD.md
+/desain.md
+/BUILD_SUMMARY.md
+/QUICKSTART.md
+DRAFT_JURNAL_ILMIAH.md

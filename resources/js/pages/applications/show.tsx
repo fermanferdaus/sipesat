@@ -1,0 +1,253 @@
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    AlertCircle,
+    ArrowLeft,
+    FileDown,
+    MapPin,
+    RotateCcw,
+    Trash2,
+} from 'lucide-react';
+import { useState } from 'react';
+import { DocumentPreviewList } from '@/components/common';
+import { FlashAlert } from '@/components/feedback';
+import { Button } from '@/components/ui/button';
+import {
+    ApplicationResubmitForm,
+    ApplicationStatusTimeline,
+    generateApplicationReceiptPdf,
+} from '@/features/applications';
+import AppLayout from '@/layouts/app-layout';
+import {
+    STATUS_LABELS,
+    type Application,
+    type ApplicationStatus,
+} from '@/types/models';
+
+type Props = {
+    application: Application;
+    profile?: {
+        full_name: string;
+        nik: string;
+        phone?: string;
+        address?: string;
+    } | null;
+};
+
+const gridPattern =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.07'/%3E%3C/svg%3E\")";
+
+export default function ShowApplication({ application, profile }: Props) {
+    const { auth } = usePage().props;
+    const [isResubmitting, setIsResubmitting] = useState(false);
+    const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
+    const canResubmit = application.status === 'needs_correction';
+    const canCancel =
+        application.status === 'draft' ||
+        application.status === 'pending_verification' ||
+        application.status === 'needs_correction';
+    const canDownloadReceipt =
+        application.status === 'ready_for_pickup' ||
+        application.status === 'picked_up';
+
+    const handleDownloadReceipt = async () => {
+        setIsPrintingReceipt(true);
+        try {
+            await generateApplicationReceiptPdf(
+                application,
+                auth?.user?.name || 'Masyarakat',
+                profile,
+            );
+        } finally {
+            setIsPrintingReceipt(false);
+        }
+    };
+
+    const handleCancel = () => {
+        if (
+            confirm(
+                `Apakah Anda yakin ingin membatalkan pengajuan ${application.registration_number}? Seluruh berkas unggahan pada pengajuan ini akan dihapus.`,
+            )
+        ) {
+            router.post(`/pengajuan/${application.id}/batalkan`);
+        }
+    };
+
+    return (
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Dashboard', href: '/dashboard' },
+                { title: 'Pengajuan Saya', href: '/pengajuan' },
+                {
+                    title: application.registration_number,
+                    href: `/pengajuan/${application.id}`,
+                },
+            ]}
+        >
+            <Head
+                title={`Permohonan ${application.registration_number} — SIPESAT`}
+            />
+
+            <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Link
+                        href="/pengajuan"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase transition-colors hover:text-blue-700"
+                    >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>Kembali ke Daftar Pengajuan</span>
+                    </Link>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        {canCancel && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={handleCancel}
+                                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Batalkan Permohonan</span>
+                            </Button>
+                        )}
+                        {canDownloadReceipt && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isPrintingReceipt}
+                                onClick={handleDownloadReceipt}
+                            >
+                                <FileDown className="h-3.5 w-3.5" />
+                                <span>
+                                    {isPrintingReceipt
+                                        ? 'Menyiapkan PDF...'
+                                        : 'Cetak Bukti Pengambilan (PDF)'}
+                                </span>
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                <FlashAlert />
+
+                <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                    <div
+                        aria-hidden
+                        className="absolute inset-0"
+                        style={{ backgroundImage: gridPattern }}
+                    />
+                    <div className="relative">
+                        <div className="flex flex-col justify-between gap-4 border-b border-white/20 pb-6 sm:flex-row sm:items-center">
+                            <div>
+                                <p className="font-mono text-xs font-bold tracking-[0.2em] text-blue-200 uppercase">
+                                    Nomor Registrasi Berkas
+                                </p>
+                                <div className="mt-1 flex flex-wrap items-center gap-3">
+                                    <h1 className="font-mono text-2xl font-extrabold text-white sm:text-3xl">
+                                        {application.registration_number}
+                                    </h1>
+                                    <span className="rounded-full bg-white px-3.5 py-1 font-mono text-xs font-bold tracking-wider text-blue-700 uppercase shadow-[2px_2px_0_0_#1e3a8a]">
+                                        {STATUS_LABELS[
+                                            application.status as ApplicationStatus
+                                        ] ?? application.status}
+                                    </span>
+                                </div>
+                                <p className="mt-2 text-sm font-semibold text-blue-100">
+                                    {application.service?.name}
+                                </p>
+                            </div>
+                            <div className="text-xs text-blue-200 sm:text-right">
+                                <span className="block font-mono text-[11px] font-bold tracking-wider text-blue-200 uppercase">
+                                    Waktu Pengajuan
+                                </span>
+                                <span className="mt-1 block font-mono text-sm font-bold text-white">
+                                    {new Date(
+                                        application.created_at,
+                                    ).toLocaleDateString('id-ID', {
+                                        day: 'numeric',
+                                        month: 'long',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                    })}{' '}
+                                    WIB
+                                </span>
+                            </div>
+                        </div>
+
+                        {application.status === 'ready_for_pickup' && (
+                            <div className="mt-6 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 p-5 backdrop-blur-none">
+                                <div className="flex items-start gap-3">
+                                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                                    <div>
+                                        <h2 className="font-mono text-xs font-bold tracking-wider text-emerald-200 uppercase">
+                                            Surat Selesai — Silakan Ambil di
+                                            Loket Pelayanan
+                                        </h2>
+                                        <p className="mt-1.5 text-xs leading-relaxed text-white">
+                                            {application.service
+                                                ?.pickup_instructions ||
+                                                'Harap membawa nomor registrasi ini dan dokumen fisik asli ke loket pelayanan Polres Tulang Bawang Barat pada jam operasional kerja.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {canResubmit && (
+                            <div className="mt-6 rounded-2xl border-2 border-amber-400 bg-amber-500/20 p-5">
+                                <div className="flex items-start gap-3">
+                                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                                    <div className="flex-1">
+                                        <h2 className="font-mono text-xs font-bold tracking-wider text-amber-200 uppercase">
+                                            Permohonan Memerlukan Perbaikan
+                                            Berkas
+                                        </h2>
+                                        <p className="mt-1.5 text-xs leading-relaxed text-white">
+                                            Petugas telah memeriksa berkas Anda
+                                            dan memberikan catatan perbaikan.
+                                            Silakan periksa riwayat status di
+                                            bawah dan kirim ulang berkas
+                                            perbaikan.
+                                        </p>
+                                        {!isResubmitting && (
+                                            <Button
+                                                onClick={() =>
+                                                    setIsResubmitting(true)
+                                                }
+                                                size="sm"
+                                                className="mt-4 rounded-full bg-white px-6 py-2 text-xs font-semibold text-amber-900 shadow-[3px_4px_0_0_#78350f] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-amber-50 hover:shadow-none"
+                                            >
+                                                <RotateCcw className="h-3.5 w-3.5 text-amber-700" />
+                                                <span>
+                                                    Buka Formulir Perbaikan
+                                                </span>
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {canResubmit && isResubmitting && (
+                    <ApplicationResubmitForm
+                        application={application}
+                        onClose={() => setIsResubmitting(false)}
+                    />
+                )}
+
+                <DocumentPreviewList
+                    documents={application.documents}
+                    title="Berkas Terlampir"
+                    description="Dokumen digital yang Anda kirimkan untuk proses permohonan ini"
+                    emptyText="Tidak ada berkas digital terunggah."
+                />
+
+                <ApplicationStatusTimeline application={application} />
+            </div>
+        </AppLayout>
+    );
+}

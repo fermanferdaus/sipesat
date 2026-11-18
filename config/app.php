@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'internal_domain' => (string) env('INTERNAL_DOMAIN', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
