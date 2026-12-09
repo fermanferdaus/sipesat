@@ -73,13 +73,17 @@ Route::middleware(['portal:internal'])->group(function () {
 
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
-        Route::resource('/pengguna', UserController::class)->names('users')->only(['index', 'store', 'edit', 'update']);
+        Route::resource('/pengguna', UserController::class)->names('users')->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
         Route::resource('/layanan', ServiceController::class)->names('services')->parameters(['layanan' => 'service']);
         Route::get('/layanan/{service}/persyaratan', [RequirementController::class, 'index'])->name('requirements.index');
+        Route::get('/layanan/{service}/persyaratan/create', [RequirementController::class, 'create'])->name('requirements.create');
         Route::post('/layanan/{service}/persyaratan', [RequirementController::class, 'store'])->name('requirements.store');
+        Route::get('/persyaratan/{requirement}/edit', [RequirementController::class, 'edit'])->name('requirements.edit');
         Route::put('/persyaratan/{requirement}', [RequirementController::class, 'update'])->name('requirements.update');
         Route::delete('/persyaratan/{requirement}', [RequirementController::class, 'destroy'])->name('requirements.destroy');
+        Route::get('/layanan/{service}/form-fields/create', [RequirementController::class, 'createFormField'])->name('form-fields.create');
         Route::post('/layanan/{service}/form-fields', [RequirementController::class, 'storeFormField'])->name('form-fields.store');
+        Route::get('/form-fields/{formField}/edit', [RequirementController::class, 'editFormField'])->name('form-fields.edit');
         Route::put('/form-fields/{formField}', [RequirementController::class, 'updateFormField'])->name('form-fields.update');
         Route::delete('/form-fields/{formField}', [RequirementController::class, 'destroyFormField'])->name('form-fields.destroy');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');

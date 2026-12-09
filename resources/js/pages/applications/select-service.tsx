@@ -1,10 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AlertCircle, ArrowRight, FileText, Search } from 'lucide-react';
-import { useState } from 'react';
+import { AlertCircle, ArrowRight, FileText } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { SearchInput } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ServiceRequirementsModal } from '@/features/applications';
+import { useDebouncedValue } from '@/hooks';
 import AppLayout from '@/layouts/app-layout';
 import type { Service } from '@/types/models';
 
@@ -21,18 +22,24 @@ export default function SelectService({ services }: Props) {
     const [selectedService, setSelectedService] = useState<Service | null>(
         null,
     );
+    const debouncedSearch = useDebouncedValue(search, 200);
 
     const isProfileComplete = auth?.user?.has_complete_profile ?? false;
 
-    const filteredServices = services.filter((s) => {
-        const query = search.toLowerCase();
-        return (
-            s.name.toLowerCase().includes(query) ||
-            s.code.toLowerCase().includes(query) ||
-            (s.unit && s.unit.toLowerCase().includes(query)) ||
-            (s.description && s.description.toLowerCase().includes(query))
+    const filteredServices = useMemo(() => {
+        const query = debouncedSearch.trim().toLowerCase();
+        if (query === '') {
+            return services;
+        }
+
+        return services.filter(
+            (s) =>
+                s.name.toLowerCase().includes(query) ||
+                s.code.toLowerCase().includes(query) ||
+                (s.unit && s.unit.toLowerCase().includes(query)) ||
+                (s.description && s.description.toLowerCase().includes(query)),
         );
-    });
+    }, [services, debouncedSearch]);
 
     return (
         <AppLayout
@@ -115,16 +122,12 @@ export default function SelectService({ services }: Props) {
                 )}
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                    <div className="relative">
-                        <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <Input
-                            type="search"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari berdasarkan nama surat, kode (SKCK, SKTLK), atau satuan pelaksana..."
-                            className="h-11 rounded-xl border-slate-200 pl-10 text-xs sm:text-sm"
-                        />
-                    </div>
+                    <SearchInput
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="Cari berdasarkan nama surat, kode (SKCK, SKTLK), atau satuan pelaksana..."
+                        inputClassName="h-11 rounded-xl border-slate-200 text-xs sm:text-sm"
+                    />
                 </div>
 
                 {filteredServices.length === 0 ? (

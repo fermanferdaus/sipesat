@@ -1,7 +1,7 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, FileDown } from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { CheckCircle2, FileDown } from 'lucide-react';
 import { useState } from 'react';
-import { DocumentPreviewList, PageHeader } from '@/components/common';
+import { BackLink, DocumentPreviewList, PageHeader } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { generateApplicationReceiptPdf } from '@/features/applications';
@@ -75,6 +75,11 @@ export default function StaffShowApplication({
             />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                <BackLink
+                    href="/petugas/pengajuan"
+                    label="Kembali ke Antrean"
+                />
+
                 <PageHeader
                     eyebrow="Sentra Pelayanan Loket • Pemeriksaan Berkas"
                     title={application.registration_number}
@@ -87,38 +92,22 @@ export default function StaffShowApplication({
                     }
                     description={`${application.service?.name || '-'} • Pemohon: ${application.user?.name || 'Masyarakat'} (${application.user?.email || '-'})`}
                     actions={
-                        <div className="flex flex-wrap items-center gap-2">
+                        canDownloadReceipt ? (
                             <Button
-                                asChild
-                                variant="outline"
+                                type="button"
                                 size="sm"
-                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                                disabled={isPrintingReceipt}
+                                onClick={handleDownloadReceipt}
+                                className="rounded-full border-0 bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
                             >
-                                <Link
-                                    href="/petugas/pengajuan"
-                                    className="gap-1.5"
-                                >
-                                    <ArrowLeft className="h-3.5 w-3.5" />
-                                    <span>Kembali ke Antrean</span>
-                                </Link>
+                                <FileDown className="h-3.5 w-3.5" />
+                                <span>
+                                    {isPrintingReceipt
+                                        ? 'Menyiapkan PDF...'
+                                        : 'Cetak Bukti Pengambilan (PDF)'}
+                                </span>
                             </Button>
-                            {canDownloadReceipt && (
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    disabled={isPrintingReceipt}
-                                    onClick={handleDownloadReceipt}
-                                    className="rounded-full border-0 bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
-                                >
-                                    <FileDown className="h-3.5 w-3.5" />
-                                    <span>
-                                        {isPrintingReceipt
-                                            ? 'Menyiapkan PDF...'
-                                            : 'Cetak Bukti Pengambilan (PDF)'}
-                                    </span>
-                                </Button>
-                            )}
-                        </div>
+                        ) : undefined
                     }
                 />
 

@@ -1,19 +1,15 @@
-import { Head, Link, router } from '@inertiajs/react';
-import {
-    Edit2,
-    Filter,
-    PlusCircle,
-    RotateCcw,
-    Search,
-    Users,
-    X,
-} from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Edit2, PlusCircle, RotateCcw, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader, Pagination } from '@/components/common';
+import {
+    ConfirmModal,
+    PageHeader,
+    Pagination,
+    SearchInput,
+} from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -21,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { UserCreateForm } from '@/features/admin';
+import { useInertiaSearch } from '@/hooks';
 import AppLayout from '@/layouts/app-layout';
 import { unwrapData } from '@/lib/utils';
 import type { User } from '@/types/auth';
@@ -51,28 +47,37 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 export default function AdminUsersIndex({ users, filters }: Props) {
+    const { auth } = usePage().props;
     const [role, setRole] = useState(filters.role ?? '');
     const [search, setSearch] = useState(filters.search ?? '');
-    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [userToDelete, setUserToDelete] = useState<User | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const userList = unwrapData(users);
     const paginationLinks = users && 'links' in users ? users.links : undefined;
 
-    const handleFilter = () => {
-        router.get(
-            '/admin/pengguna',
-            {
-                role: role && role !== 'all' ? role : undefined,
-                search: search || undefined,
-            },
-            { preserveState: true, preserveScroll: true },
-        );
-    };
+    const { isSearching, submitNow, resetQuery } = useInertiaSearch({
+        url: '/admin/pengguna',
+        search,
+        filters: { role: role || undefined },
+        only: ['users', 'filters'],
+    });
 
     const handleReset = () => {
         setRole('');
         setSearch('');
-        router.get('/admin/pengguna');
+        resetQuery();
+    };
+
+    const confirmDelete = () => {
+        if (!userToDelete) return;
+
+        router.delete(`/admin/pengguna/${userToDelete.id}`, {
+            preserveScroll: true,
+            onStart: () => setIsDeleting(true),
+            onFinish: () => setIsDeleting(false),
+            onSuccess: () => setUserToDelete(null),
+        });
     };
 
     return (
@@ -91,50 +96,30 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                     description="Kelola hak akses sistem (Admin, Petugas, Masyarakat) serta kelengkapan profil NIK pemohon."
                     actions={
                         <Button
-                            type="button"
-                            onClick={() => setShowCreateForm((prev) => !prev)}
+                            asChild
                             size="sm"
-                            className={
-                                showCreateForm
-                                    ? 'rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700'
-                                    : 'rounded-full bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none'
-                            }
+                            className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
                         >
-                            {showCreateForm ? (
-                                <>
-                                    <X className="h-4 w-4" />
-                                    <span>Tutup Form</span>
-                                </>
-                            ) : (
-                                <>
-                                    <PlusCircle className="h-4 w-4 text-blue-700" />
-                                    <span>Tambah Petugas / Admin</span>
-                                </>
-                            )}
+                            <Link href="/admin/pengguna/create">
+                                <PlusCircle className="h-4 w-4 text-blue-700" />
+                                <span>Tambah Petugas / Admin</span>
+                            </Link>
                         </Button>
                     }
                 />
 
                 <FlashAlert />
 
-                {showCreateForm && (
-                    <UserCreateForm
-                        onCancel={() => setShowCreateForm(false)}
-                        onSuccess={() => setShowCreateForm(false)}
-                    />
-                )}
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="relative sm:col-span-2">
-                            <Search className="absolute top-3 left-3 h-4 w-4 text-gray-400" />
-                            <Input
-                                placeholder="Cari nama atau email..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="pl-9 text-xs sm:text-sm"
-                            />
-                        </div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <SearchInput
+                            className="flex-1"
+                            placeholder="Cari nama atau email..."
+                            value={search}
+                            onChange={setSearch}
+                            onEnter={submitNow}
+                            isLoading={isSearching}
+                        />
 
                         <Select
                             value={role || 'all'}
@@ -142,7 +127,7 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                                 setRole(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:w-48 sm:text-sm">
                                 <SelectValue placeholder="Semua Peran" />
                             </SelectTrigger>
                             <SelectContent>
@@ -154,14 +139,14 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                                 <SelectItem value="admin">Admin</SelectItem>
                             </SelectContent>
                         </Select>
-                    </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-gray-100 pt-4">
-                        <Button onClick={handleFilter}>
-                            <Filter className="h-3.5 w-3.5" />
-                            <span>Terapkan Filter</span>
-                        </Button>
-                        <Button onClick={handleReset} variant="outline">
+                        <Button
+                            type="button"
+                            onClick={handleReset}
+                            variant="outline"
+                            disabled={search === '' && role === ''}
+                            className="shrink-0"
+                        >
                             <RotateCcw className="h-3.5 w-3.5" />
                             <span>Reset</span>
                         </Button>
@@ -238,6 +223,21 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                                                 <span>Kelola Akses</span>
                                             </Link>
                                         </Button>
+                                        {user.id !== auth?.user?.id &&
+                                            roleCode !== 'admin' && (
+                                                <Button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setUserToDelete(user)
+                                                    }
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 gap-1 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5" />
+                                                    <span>Hapus</span>
+                                                </Button>
+                                            )}
                                     </div>
                                 </div>
                             );
@@ -246,6 +246,27 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                         <Pagination links={paginationLinks} />
                     </div>
                 )}
+
+                <ConfirmModal
+                    open={userToDelete !== null}
+                    onOpenChange={(open) => {
+                        if (!open) setUserToDelete(null);
+                    }}
+                    title="Hapus Akun Pengguna"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menghapus akun{' '}
+                            <strong className="text-slate-900">
+                                {userToDelete?.name || userToDelete?.email}
+                            </strong>
+                            ? Seluruh data terkait akun ini akan ikut dihapus
+                            dan tindakan ini tidak dapat dibatalkan.
+                        </span>
+                    }
+                    confirmLabel="Ya, Hapus Akun"
+                    processing={isDeleting}
+                    onConfirm={confirmDelete}
+                />
             </div>
         </AppLayout>
     );

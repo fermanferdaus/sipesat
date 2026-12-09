@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { SearchInput } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useDebouncedValue } from '@/hooks';
 import type { LandingServiceItem } from './hero-section';
 
 type Props = {
@@ -17,6 +17,7 @@ function pad(n: number) {
 export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('all');
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 200);
 
     const categories = useMemo(() => {
         const units = Array.from(
@@ -29,25 +30,24 @@ export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
     }, [services]);
 
     const filteredServices = useMemo(() => {
+        const normalizedQuery = debouncedSearchQuery.trim().toLowerCase();
+
         return services.filter((service) => {
             const matchesSearch =
-                service.name
-                    .toLowerCase()
-                    .includes(searchQuery.toLowerCase()) ||
-                service.code
-                    .toLowerCase()
-                    .includes(searchQuery.toLowerCase()) ||
+                normalizedQuery === '' ||
+                service.name.toLowerCase().includes(normalizedQuery) ||
+                service.code.toLowerCase().includes(normalizedQuery) ||
                 (service.description &&
                     service.description
                         .toLowerCase()
-                        .includes(searchQuery.toLowerCase()));
+                        .includes(normalizedQuery));
 
             const matchesCategory =
                 selectedCategory === 'all' || service.unit === selectedCategory;
 
             return matchesSearch && matchesCategory;
         });
-    }, [services, searchQuery, selectedCategory]);
+    }, [services, debouncedSearchQuery, selectedCategory]);
 
     return (
         <section
@@ -75,15 +75,14 @@ export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative flex-1">
-                        <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <Input
-                            placeholder="Cari jenis surat…"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="h-11 rounded-full border-slate-200 bg-white pl-11 text-sm"
-                        />
-                    </div>
+                    <SearchInput
+                        className="flex-1"
+                        placeholder="Cari jenis surat…"
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                        iconClassName="left-4"
+                        inputClassName="h-11 rounded-full border-slate-200 bg-white pl-11 text-sm"
+                    />
                     <div className="flex flex-wrap gap-2">
                         {categories.map((cat) => (
                             <button

@@ -1,14 +1,11 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    AlertCircle,
-    ArrowLeft,
-    FileDown,
-    MapPin,
-    RotateCcw,
-    Trash2,
-} from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { AlertCircle, FileDown, MapPin, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { DocumentPreviewList } from '@/components/common';
+import {
+    BackLink,
+    ConfirmModal,
+    DocumentPreviewList,
+} from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,6 +37,8 @@ export default function ShowApplication({ application, profile }: Props) {
     const { auth } = usePage().props;
     const [isResubmitting, setIsResubmitting] = useState(false);
     const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
+    const [isCancelOpen, setIsCancelOpen] = useState(false);
+    const [isCancelling, setIsCancelling] = useState(false);
     const canResubmit = application.status === 'needs_correction';
     const canCancel =
         application.status === 'draft' ||
@@ -62,14 +61,16 @@ export default function ShowApplication({ application, profile }: Props) {
         }
     };
 
-    const handleCancel = () => {
-        if (
-            confirm(
-                `Apakah Anda yakin ingin membatalkan pengajuan ${application.registration_number}? Seluruh berkas unggahan pada pengajuan ini akan dihapus.`,
-            )
-        ) {
-            router.post(`/pengajuan/${application.id}/batalkan`);
-        }
+    const confirmCancel = () => {
+        router.post(
+            `/pengajuan/${application.id}/batalkan`,
+            {},
+            {
+                onStart: () => setIsCancelling(true),
+                onFinish: () => setIsCancelling(false),
+                onSuccess: () => setIsCancelOpen(false),
+            },
+        );
     };
 
     return (
@@ -89,13 +90,10 @@ export default function ShowApplication({ application, profile }: Props) {
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Link
+                    <BackLink
                         href="/pengajuan"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase transition-colors hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Daftar Pengajuan</span>
-                    </Link>
+                        label="Kembali ke Daftar Pengajuan"
+                    />
 
                     <div className="flex flex-wrap items-center gap-2">
                         {canCancel && (
@@ -103,7 +101,7 @@ export default function ShowApplication({ application, profile }: Props) {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                onClick={handleCancel}
+                                onClick={() => setIsCancelOpen(true)}
                                 className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -247,6 +245,24 @@ export default function ShowApplication({ application, profile }: Props) {
                 />
 
                 <ApplicationStatusTimeline application={application} />
+                <ConfirmModal
+                    open={isCancelOpen}
+                    onOpenChange={setIsCancelOpen}
+                    title="Batalkan Pengajuan"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin membatalkan pengajuan{' '}
+                            <strong className="font-mono text-slate-900">
+                                {application.registration_number}
+                            </strong>
+                            ? Seluruh berkas unggahan pada pengajuan ini akan
+                            dihapus.
+                        </span>
+                    }
+                    confirmLabel="Ya, Batalkan"
+                    processing={isCancelling}
+                    onConfirm={confirmCancel}
+                />
             </div>
         </AppLayout>
     );

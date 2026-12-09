@@ -1,14 +1,8 @@
 import { Download, Eye, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import type { ApplicationDocument } from '@/types/models';
+import AppModal from './app-modal';
 
 type Props = {
     documents?: ApplicationDocument[];
@@ -88,60 +82,22 @@ export default function DocumentPreviewList({
                 )}
             </div>
 
-            <Dialog
+            <AppModal
                 open={!!previewDoc}
                 onOpenChange={(open) => !open && setPreviewDoc(null)}
-            >
-                <DialogContent className="max-w-4xl sm:max-w-4xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-slate-900">
-                            {previewDoc?.requirement?.label ||
-                                `Dokumen #${previewDoc?.id}`}
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-slate-500">
-                            {previewDoc?.original_filename} (
-                            {previewDoc
-                                ? Math.round(previewDoc.file_size / 1024)
-                                : 0}{' '}
-                            KB)
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    {previewDoc && (
-                        <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-2">
-                            {previewDoc.mime_type?.startsWith('image/') ? (
-                                <img
-                                    src={`/dokumen/${previewDoc.id}?preview=1`}
-                                    alt={
-                                        previewDoc.requirement?.label ||
-                                        'Preview Dokumen'
-                                    }
-                                    className="mx-auto max-h-[70vh] w-auto rounded-lg object-contain"
-                                />
-                            ) : previewDoc.mime_type === 'application/pdf' ||
-                              previewDoc.original_filename
-                                  ?.toLowerCase()
-                                  .endsWith('.pdf') ? (
-                                <iframe
-                                    src={`/dokumen/${previewDoc.id}?preview=1`}
-                                    title={
-                                        previewDoc.requirement?.label ||
-                                        'Preview PDF'
-                                    }
-                                    className="h-[70vh] w-full rounded-lg bg-white"
-                                />
-                            ) : (
-                                <div className="py-12 text-center text-xs text-slate-600">
-                                    Format berkas ini tidak mendukung pratinjau
-                                    langsung di layar. Silakan unduh berkas
-                                    untuk melihat isinya.
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {previewDoc && (
-                        <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                size="4xl"
+                title={
+                    previewDoc?.requirement?.label ||
+                    `Dokumen #${previewDoc?.id}`
+                }
+                description={
+                    previewDoc
+                        ? `${previewDoc.original_filename} (${Math.round(previewDoc.file_size / 1024)} KB)`
+                        : undefined
+                }
+                footer={
+                    previewDoc ? (
+                        <>
                             <Button asChild variant="outline" size="sm">
                                 <a
                                     href={`/dokumen/${previewDoc.id}`}
@@ -159,10 +115,43 @@ export default function DocumentPreviewList({
                             >
                                 Tutup Preview
                             </Button>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
+                        </>
+                    ) : undefined
+                }
+            >
+                {previewDoc && (
+                    <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-2">
+                        {previewDoc.mime_type?.startsWith('image/') ? (
+                            <img
+                                src={`/dokumen/${previewDoc.id}?preview=1`}
+                                alt={
+                                    previewDoc.requirement?.label ||
+                                    'Preview Dokumen'
+                                }
+                                className="mx-auto max-h-[70vh] w-auto rounded-lg object-contain"
+                            />
+                        ) : previewDoc.mime_type === 'application/pdf' ||
+                          previewDoc.original_filename
+                              ?.toLowerCase()
+                              .endsWith('.pdf') ? (
+                            <iframe
+                                src={`/dokumen/${previewDoc.id}?preview=1`}
+                                title={
+                                    previewDoc.requirement?.label ||
+                                    'Preview PDF'
+                                }
+                                className="h-[70vh] w-full rounded-lg bg-white"
+                            />
+                        ) : (
+                            <div className="py-12 text-center text-xs text-slate-600">
+                                Format berkas ini tidak mendukung pratinjau
+                                langsung di layar. Silakan unduh berkas untuk
+                                melihat isinya.
+                            </div>
+                        )}
+                    </div>
+                )}
+            </AppModal>
         </>
     );
 }

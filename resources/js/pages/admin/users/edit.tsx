@@ -1,8 +1,8 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, ShieldAlert } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { ShieldAlert, Trash2 } from 'lucide-react';
+import { FormEventHandler, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { PageHeader } from '@/components/common';
+import { BackLink, ConfirmModal, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,12 +21,15 @@ type Props = {
 };
 
 export default function AdminEditUser({ user }: Props) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
 
     const initialRole =
         typeof user.role === 'object' && user.role !== null
             ? user.role.code
             : (user.role ?? 'masyarakat');
+    const canDelete = user.id !== auth?.user?.id && initialRole !== 'admin';
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const { data, setData, put, processing, errors } = useForm({
         name: user.name ?? '',
@@ -38,6 +41,13 @@ export default function AdminEditUser({ user }: Props) {
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         put(`/admin/pengguna/${user.id}`);
+    };
+
+    const confirmDelete = () => {
+        router.delete(`/admin/pengguna/${user.id}`, {
+            onStart: () => setIsDeleting(true),
+            onFinish: () => setIsDeleting(false),
+        });
     };
 
     return (
@@ -54,23 +64,15 @@ export default function AdminEditUser({ user }: Props) {
             <Head title={`Edit Pengguna ${user.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                <BackLink
+                    href="/admin/pengguna"
+                    label="Kembali ke Daftar Pengguna"
+                />
+
                 <PageHeader
                     eyebrow="Hak Akses & Otorisasi"
                     title={`Ubah Pengguna: ${user.name}`}
                     description="Atur tingkat kewenangan akses pengguna, status akun aktif/nonaktif, serta kata sandi akun internal."
-                    actions={
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
-                        >
-                            <Link href="/admin/pengguna" className="gap-1.5">
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>Kembali ke Daftar Pengguna</span>
-                            </Link>
-                        </Button>
-                    }
                 />
 
                 {flash?.message && (
@@ -245,18 +247,50 @@ export default function AdminEditUser({ user }: Props) {
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-3 pt-2">
-                            <Button type="submit" disabled={processing}>
-                                {processing
-                                    ? 'Menyimpan...'
-                                    : 'Simpan Perubahan'}
-                            </Button>
-                            <Button asChild variant="outline">
-                                <Link href="/admin/pengguna">Batal</Link>
-                            </Button>
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <div className="flex items-center gap-3">
+                                <Button type="submit" disabled={processing}>
+                                    {processing
+                                        ? 'Menyimpan...'
+                                        : 'Simpan Perubahan'}
+                                </Button>
+                                <Button asChild variant="outline">
+                                    <Link href="/admin/pengguna">Batal</Link>
+                                </Button>
+                            </div>
+                            {canDelete && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => setIsDeleteOpen(true)}
+                                    className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                    <span>Hapus Akun</span>
+                                </Button>
+                            )}
                         </div>
                     </form>
                 </div>
+
+                <ConfirmModal
+                    open={isDeleteOpen}
+                    onOpenChange={setIsDeleteOpen}
+                    title="Hapus Akun Pengguna"
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menghapus akun{' '}
+                            <strong className="text-slate-900">
+                                {user.name || user.email}
+                            </strong>
+                            ? Seluruh data terkait akun ini akan ikut dihapus
+                            dan tindakan ini tidak dapat dibatalkan.
+                        </span>
+                    }
+                    confirmLabel="Ya, Hapus Akun"
+                    processing={isDeleting}
+                    onConfirm={confirmDelete}
+                />
             </div>
         </AppLayout>
     );

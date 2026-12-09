@@ -2,6 +2,7 @@ import { router, useForm, usePage } from '@inertiajs/react';
 import { ImagePlus, ShieldCheck, Trash2, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { ConfirmModal } from '@/components/common';
 import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ export function ProfilePhotoCard() {
     const [rotation, setRotation] = useState(0);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [isCropOpen, setIsCropOpen] = useState(false);
+    const [isDeletePhotoOpen, setIsDeletePhotoOpen] = useState(false);
     const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
     const stageRef = useRef<HTMLDivElement>(null);
 
@@ -155,7 +157,7 @@ export function ProfilePhotoCard() {
                             type="button"
                             variant="ghost"
                             disabled={isUploadingPhoto}
-                            onClick={() => router.delete('/profil/foto')}
+                            onClick={() => setIsDeletePhotoOpen(true)}
                             className="h-11 w-full rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 hover:text-red-800"
                         >
                             <Trash2 className="h-4 w-4" />
@@ -188,6 +190,21 @@ export function ProfilePhotoCard() {
                     onOffsetChange={setOffset}
                     onClose={closeCropEditor}
                     onSubmit={handlePhotoSubmit}
+                />
+                <ConfirmModal
+                    open={isDeletePhotoOpen}
+                    onOpenChange={setIsDeletePhotoOpen}
+                    title="Hapus Foto Profil"
+                    description="Apakah Anda yakin ingin menghapus foto profil saat ini?"
+                    confirmLabel="Ya, Hapus Foto"
+                    processing={isUploadingPhoto}
+                    onConfirm={() => {
+                        router.delete('/profil/foto', {
+                            onStart: () => setIsUploadingPhoto(true),
+                            onFinish: () => setIsUploadingPhoto(false),
+                            onSuccess: () => setIsDeletePhotoOpen(false),
+                        });
+                    }}
                 />
             </div>
 

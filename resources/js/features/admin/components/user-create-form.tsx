@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
@@ -13,11 +13,10 @@ import {
 } from '@/components/ui/select';
 
 type Props = {
-    onCancel: () => void;
-    onSuccess: () => void;
+    cancelHref: string;
 };
 
-export function UserCreateForm({ onCancel, onSuccess }: Props) {
+export function UserCreateForm({ cancelHref }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -28,10 +27,7 @@ export function UserCreateForm({ onCancel, onSuccess }: Props) {
     const submitCreate: FormEventHandler = (e) => {
         e.preventDefault();
         post('/admin/pengguna', {
-            onSuccess: () => {
-                reset();
-                onSuccess();
-            },
+            onSuccess: () => reset(),
         });
     };
 
@@ -122,8 +118,8 @@ export function UserCreateForm({ onCancel, onSuccess }: Props) {
                 <Button type="submit" disabled={processing}>
                     {processing ? 'Menyimpan...' : 'Simpan Akun'}
                 </Button>
-                <Button type="button" variant="outline" onClick={onCancel}>
-                    Batal
+                <Button asChild variant="outline">
+                    <Link href={cancelHref}>Batal</Link>
                 </Button>
             </div>
         </form>

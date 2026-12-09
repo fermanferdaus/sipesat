@@ -1,17 +1,9 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    FileText,
-    Filter,
-    PlusCircle,
-    RotateCcw,
-    Search,
-} from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, FileText, PlusCircle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Pagination } from '@/components/common';
+import { Pagination, SearchInput } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -19,6 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useInertiaSearch } from '@/hooks';
 import { unwrapData } from '@/lib/utils';
 import {
     STATUS_COLORS,
@@ -50,21 +43,17 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
             ? applications.links
             : undefined;
 
-    const handleFilter = () => {
-        router.get(
-            '/pengajuan',
-            {
-                status: status && status !== 'all' ? status : undefined,
-                search: search || undefined,
-            },
-            { preserveState: true, preserveScroll: true },
-        );
-    };
+    const { isSearching, submitNow, resetQuery } = useInertiaSearch({
+        url: '/pengajuan',
+        search,
+        filters: { status: status || undefined },
+        only: ['applications', 'filters'],
+    });
 
     const handleReset = () => {
         setStatus('');
         setSearch('');
-        router.get('/pengajuan');
+        resetQuery();
     };
 
     return (
@@ -123,15 +112,15 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                 )}
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <div className="flex flex-col gap-3 sm:flex-row">
-                        <div className="relative flex-1">
-                            <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
-                            <Input
-                                placeholder="Cari nomor registrasi..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="h-11 rounded-xl border-slate-300 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
-                            />
-                        </div>
+                        <SearchInput
+                            className="flex-1"
+                            placeholder="Cari nomor registrasi..."
+                            value={search}
+                            onChange={setSearch}
+                            onEnter={submitNow}
+                            isLoading={isSearching}
+                            inputClassName="h-11 rounded-xl border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-700 focus-visible:ring-blue-600"
+                        />
                         <Select
                             value={status || 'all'}
                             onValueChange={(val) =>
@@ -152,25 +141,17 @@ export default function ApplicationsIndex({ applications, filters }: Props) {
                                 ))}
                             </SelectContent>
                         </Select>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                onClick={handleFilter}
-                                size="sm"
-                                className="h-11 rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-700 hover:shadow-none"
-                            >
-                                <Filter className="h-3.5 w-3.5" />
-                                <span>Terapkan</span>
-                            </Button>
-                            <Button
-                                onClick={handleReset}
-                                variant="outline"
-                                size="sm"
-                                className="h-11 rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                            >
-                                <RotateCcw className="h-3.5 w-3.5" />
-                                <span>Reset</span>
-                            </Button>
-                        </div>
+                        <Button
+                            type="button"
+                            onClick={handleReset}
+                            variant="outline"
+                            size="sm"
+                            disabled={search === '' && status === ''}
+                            className="h-11 rounded-full border border-slate-300 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            <span>Reset</span>
+                        </Button>
                     </div>
                 </div>
                 {appList.length === 0 ? (

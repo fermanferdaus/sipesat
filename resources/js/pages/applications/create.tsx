@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, FileUp } from 'lucide-react';
+import { CheckCircle2, FileUp } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
+import { BackLink } from '@/components/common';
 import { FlashAlert, InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -82,15 +83,10 @@ export default function CreateApplication({ service, profile }: Props) {
             <Head title={`Ajukan ${service.name} — SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                <div className="flex items-center gap-2">
-                    <Link
-                        href="/pengajuan/buat"
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase transition-colors hover:text-blue-700"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>Kembali ke Pilih Surat</span>
-                    </Link>
-                </div>
+                <BackLink
+                    href="/pengajuan/buat"
+                    label="Kembali ke Pilih Surat"
+                />
 
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div

@@ -33,18 +33,40 @@ class RequirementController extends Controller
         ]);
     }
 
+    public function create(Service $service): Response
+    {
+        return Inertia::render('admin/requirements/create', [
+            'service' => $service,
+            'nextSortOrder' => ((int) $service->requirements()->max('sort_order')) + 1,
+        ]);
+    }
+
     public function store(SaveRequirementRequest $request, Service $service): RedirectResponse
     {
         $this->serviceManagementService->createRequirement($service, $request->validated());
 
-        return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil ditambahkan.']);
+        return redirect()
+            ->route('admin.requirements.index', $service)
+            ->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil ditambahkan.']);
+    }
+
+    public function edit(ServiceRequirement $requirement): Response
+    {
+        $requirement->load('service');
+
+        return Inertia::render('admin/requirements/edit', [
+            'service' => $requirement->service,
+            'requirement' => $requirement,
+        ]);
     }
 
     public function update(SaveRequirementRequest $request, ServiceRequirement $requirement): RedirectResponse
     {
         $this->serviceManagementService->updateRequirement($requirement, $request->validated());
 
-        return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil diperbarui.']);
+        return redirect()
+            ->route('admin.requirements.index', $requirement->service_id)
+            ->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil diperbarui.']);
     }
 
     public function destroy(ServiceRequirement $requirement): RedirectResponse
@@ -54,18 +76,40 @@ class RequirementController extends Controller
         return back()->with('flash', ['type' => 'success', 'message' => 'Persyaratan berhasil dihapus.']);
     }
 
+    public function createFormField(Service $service): Response
+    {
+        return Inertia::render('admin/form-fields/create', [
+            'service' => $service,
+            'nextSortOrder' => ((int) $service->formFields()->max('sort_order')) + 1,
+        ]);
+    }
+
     public function storeFormField(SaveFormFieldRequest $request, Service $service): RedirectResponse
     {
         $this->serviceManagementService->createFormField($service, $request->validated());
 
-        return back()->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil ditambahkan.']);
+        return redirect()
+            ->route('admin.requirements.index', $service)
+            ->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil ditambahkan.']);
+    }
+
+    public function editFormField(ServiceFormField $formField): Response
+    {
+        $formField->load('service');
+
+        return Inertia::render('admin/form-fields/edit', [
+            'service' => $formField->service,
+            'formField' => $formField,
+        ]);
     }
 
     public function updateFormField(SaveFormFieldRequest $request, ServiceFormField $formField): RedirectResponse
     {
         $this->serviceManagementService->updateFormField($formField, $request->validated());
 
-        return back()->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil diperbarui.']);
+        return redirect()
+            ->route('admin.requirements.index', $formField->service_id)
+            ->with('flash', ['type' => 'success', 'message' => 'Kolom formulir dinamis berhasil diperbarui.']);
     }
 
     public function destroyFormField(ServiceFormField $formField): RedirectResponse
