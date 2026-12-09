@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -36,6 +37,14 @@ class AppServiceProvider extends ServiceProvider
 
         if (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+        }
+
+        if ($this->app->isLocal() && $this->app->runningInConsole()) {
+            $internalPort = (int) config('app.internal_port', 8001);
+
+            if ($internalPort > 0) {
+                DevCommands::artisan("serve --port={$internalPort}", 'internal');
+            }
         }
 
         DB::prohibitDestructiveCommands(

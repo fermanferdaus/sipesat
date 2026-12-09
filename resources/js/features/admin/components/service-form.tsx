@@ -49,7 +49,7 @@ export function ServiceForm({
     onSubmit,
 }: Props) {
     return (
-        <div className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
             <div className="border-b border-gray-100 pb-4">
                 <h1 className="text-lg font-bold text-gray-900">{title}</h1>
                 <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>
