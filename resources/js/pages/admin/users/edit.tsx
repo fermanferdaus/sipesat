@@ -206,7 +206,7 @@ export default function AdminEditUser({ user }: Props) {
                             </div>
                         </div>
 
-                        {initialRole !== 'masyarakat' && (
+                        {data.role !== 'masyarakat' && (
                             <div>
                                 <Label
                                     htmlFor="password"

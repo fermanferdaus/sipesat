@@ -77,13 +77,19 @@ class ApplicationController extends Controller
             $request->validated('form_data', []),
         );
 
-        if ($request->hasFile('documents')) {
-            foreach ($request->file('documents') as $key => $file) {
-                $this->documentService->upload($application, $file, (int) $key ?: null, $request->user());
+        try {
+            if ($request->hasFile('documents')) {
+                foreach ($request->file('documents') as $key => $file) {
+                    $this->documentService->upload($application, $file, (int) $key ?: null, $request->user());
+                }
             }
-        }
 
-        $this->applicationService->submit($application, $request->user());
+            $this->applicationService->submit($application, $request->user());
+        } catch (\Throwable $exception) {
+            $this->applicationService->cancel($application->fresh(), $request->user(), 'rollback_on_create_error');
+
+            throw $exception;
+        }
 
         return redirect()->route('applications.show', $application)->with('flash', [
             'type' => 'success',

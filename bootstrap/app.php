@@ -40,6 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'profile.complete' => EnsureProfileComplete::class,
         ]);
+
+        $middleware->redirectGuestsTo(
+            fn (Request $request): string => $request->getHost() === config('app.internal_domain')
+                ? route('login.internal')
+                : route('login'),
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -53,10 +59,20 @@ return Application::configure(basePath: dirname(__DIR__))
             'errors' => $errors,
         ], $status);
 
-        $exceptions->renderable(fn (ApiException $e): Response => $envelope(
-            $e->getMessage(),
-            $e->getStatusCode()
-        ));
+        $exceptions->renderable(function (ApiException $e, Request $request) use ($envelope): Response {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return $envelope($e->getMessage(), $e->getStatusCode());
+            }
+
+            if (in_array($e->getStatusCode(), [401, 403, 404], true)) {
+                abort($e->getStatusCode(), $e->getMessage());
+            }
+
+            return back()->with('flash', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        });
 
         $exceptions->renderable(function (ValidationException $e, Request $request) use ($envelope): ?Response {
             if (! $request->is('api/*') && ! $request->expectsJson()) {
@@ -70,13 +86,25 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         });
 
-        $exceptions->renderable(fn (AuthenticationException $e): Response => $envelope(
-            'Authentication required. Please sign in or provide a valid authorization token.',
-            401
-        ));
+        $exceptions->renderable(function (AuthenticationException $e, Request $request) use ($envelope): ?Response {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
 
-        $exceptions->renderable(fn (ModelNotFoundException $e): Response => $envelope(
-            'The requested resource was not found.',
-            404
-        ));
+            return $envelope(
+                'Authentication required. Please sign in or provide a valid authorization token.',
+                401,
+            );
+        });
+
+        $exceptions->renderable(function (ModelNotFoundException $e, Request $request) use ($envelope): ?Response {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return $envelope(
+                'The requested resource was not found.',
+                404,
+            );
+        });
     })->create();

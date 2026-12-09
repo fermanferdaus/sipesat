@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler } from 'react';
 import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -11,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { formatFileAccept } from '@/lib/utils';
 import type { Application } from '@/types/models';
 
 type Props = {
@@ -18,9 +20,12 @@ type Props = {
     onClose: () => void;
 };
 
-export function ApplicationResubmitForm({ application, onClose }: Props) {
-    const [files, setFiles] = useState<Record<number, File>>({});
+type ResubmitFormState = {
+    form_data: Record<string, string>;
+    documents: Record<string, File>;
+};
 
+export function ApplicationResubmitForm({ application, onClose }: Props) {
     const initialFormData: Record<string, string> = {};
     if (application.form_data) {
         Object.entries(application.form_data).forEach(([k, v]) => {
@@ -34,35 +39,37 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
     }
 
     const { data, setData, post, processing, errors } =
-        useForm<Record<string, string>>(initialFormData);
+        useForm<ResubmitFormState>({
+            form_data: initialFormData,
+            documents: {},
+        });
+
+    const handleFieldChange = (key: string, value: string) => {
+        setData('form_data', {
+            ...data.form_data,
+            [key]: value,
+        });
+    };
 
     const handleFileChange = (reqId: number, file: File | null) => {
+        const nextDocs = { ...data.documents };
         if (file) {
-            setFiles((prev) => ({ ...prev, [reqId]: file }));
+            nextDocs[String(reqId)] = file;
         } else {
-            setFiles((prev) => {
-                const updated = { ...prev };
-                delete updated[reqId];
-                return updated;
-            });
+            delete nextDocs[String(reqId)];
         }
+        setData('documents', nextDocs);
     };
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        const formData = new FormData();
-        Object.entries(data).forEach(([key, value]) => {
-            formData.append(`form_data[${key}]`, value);
-        });
-        Object.entries(files).forEach(([reqId, file]) => {
-            formData.append(`documents[${reqId}]`, file);
-        });
-
         post(`/pengajuan/${application.id}/kirim-ulang`, {
             forceFormData: true,
             onSuccess: () => onClose(),
         });
     };
+
+    const errorMap = errors as Record<string, string | undefined>;
 
     return (
         <div className="rounded-2xl border-2 border-blue-700 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
@@ -77,6 +84,7 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                     </p>
                 </div>
                 <Button
+                    type="button"
                     variant="outline"
                     size="sm"
                     onClick={onClose}
@@ -99,9 +107,14 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                             {field.field_type === 'textarea' ? (
                                 <textarea
                                     id={field.field_key}
-                                    value={data[field.field_key] ?? ''}
+                                    value={
+                                        data.form_data[field.field_key] ?? ''
+                                    }
                                     onChange={(e) =>
-                                        setData(field.field_key, e.target.value)
+                                        handleFieldChange(
+                                            field.field_key,
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder={
                                         field.placeholder ||
@@ -114,9 +127,11 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                               Array.isArray(field.options) &&
                               field.options.length > 0 ? (
                                 <Select
-                                    value={data[field.field_key] ?? ''}
+                                    value={
+                                        data.form_data[field.field_key] ?? ''
+                                    }
                                     onValueChange={(val) =>
-                                        setData(field.field_key, val)
+                                        handleFieldChange(field.field_key, val)
                                     }
                                 >
                                     <SelectTrigger
@@ -138,13 +153,40 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                                         ))}
                                     </SelectContent>
                                 </Select>
+                            ) : field.field_type === 'checkbox' ? (
+                                <div className="mt-2.5 flex items-center gap-2.5">
+                                    <Checkbox
+                                        id={field.field_key}
+                                        checked={
+                                            data.form_data[field.field_key] ===
+                                            '1'
+                                        }
+                                        onCheckedChange={(checked) =>
+                                            handleFieldChange(
+                                                field.field_key,
+                                                checked ? '1' : '0',
+                                            )
+                                        }
+                                    />
+                                    <label
+                                        htmlFor={field.field_key}
+                                        className="text-xs font-medium text-slate-700"
+                                    >
+                                        {field.placeholder || field.label}
+                                    </label>
+                                </div>
                             ) : (
                                 <Input
                                     id={field.field_key}
                                     type={field.field_type}
-                                    value={data[field.field_key] ?? ''}
+                                    value={
+                                        data.form_data[field.field_key] ?? ''
+                                    }
                                     onChange={(e) =>
-                                        setData(field.field_key, e.target.value)
+                                        handleFieldChange(
+                                            field.field_key,
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder={
                                         field.placeholder ||
@@ -154,7 +196,9 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                                 />
                             )}
                             <InputError
-                                message={errors[`form_data.${field.field_key}`]}
+                                message={
+                                    errorMap[`form_data.${field.field_key}`]
+                                }
                                 className="mt-1.5"
                             />
                         </div>
@@ -187,11 +231,14 @@ export function ApplicationResubmitForm({ application, onClose }: Props) {
                                             e.target.files?.[0] ?? null,
                                         )
                                     }
-                                    accept={
-                                        req.allowed_file_types ||
-                                        '.pdf,.jpg,.jpeg,.png'
-                                    }
+                                    accept={formatFileAccept(
+                                        req.allowed_file_types,
+                                    )}
                                     className="mt-3 h-11 rounded-xl border-slate-300 bg-white text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:font-mono file:text-xs file:font-semibold file:text-blue-700"
+                                />
+                                <InputError
+                                    message={errorMap[`documents.${req.id}`]}
+                                    className="mt-1.5"
                                 />
                             </div>
                         ))}

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Models\AuditLog;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,21 +45,24 @@ class SettingController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(UpdateSettingsRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+
         foreach (self::SETTING_KEYS as $key) {
-            if ($request->has($key)) {
-                SiteSetting::setValue($key, $request->input($key));
+            if (array_key_exists($key, $validated)) {
+                $value = $validated[$key];
+                SiteSetting::setValue($key, $value !== null ? (string) $value : null);
             }
         }
 
         if ($request->hasAny(['contact_address', 'contact_phone', 'contact_email', 'contact_hours'])) {
             $existingContact = json_decode((string) SiteSetting::getValue('contact', '{}'), true) ?: [];
             $updatedContact = array_merge($existingContact, [
-                'address' => $request->input('contact_address', $existingContact['address'] ?? ''),
-                'phone' => $request->input('contact_phone', $existingContact['phone'] ?? ''),
-                'email' => $request->input('contact_email', $existingContact['email'] ?? ''),
-                'hours' => $request->input('contact_hours', $existingContact['hours'] ?? ''),
+                'address' => (string) ($validated['contact_address'] ?? $existingContact['address'] ?? ''),
+                'phone' => (string) ($validated['contact_phone'] ?? $existingContact['phone'] ?? ''),
+                'email' => (string) ($validated['contact_email'] ?? $existingContact['email'] ?? ''),
+                'hours' => (string) ($validated['contact_hours'] ?? $existingContact['hours'] ?? ''),
             ]);
             SiteSetting::setValue('contact', json_encode($updatedContact) ?: '{}');
         }

@@ -23,8 +23,8 @@ class ReportController extends Controller
         $serviceInput = $request->query('service_id') ?? $request->query('service');
         $status = $request->query('status');
 
-        $from = $fromInput ? Carbon::parse($fromInput) : null;
-        $to = $toInput ? Carbon::parse($toInput) : null;
+        $from = $this->parseDate($fromInput);
+        $to = $this->parseDate($toInput);
         $serviceId = $serviceInput && $serviceInput !== 'all' ? (int) $serviceInput : null;
 
         $stats = $this->reportService->getStatistics($from, $to, $serviceId, $status);
@@ -48,5 +48,18 @@ class ReportController extends Controller
                 'service' => $serviceInput,
             ],
         ]);
+    }
+
+    private function parseDate(mixed $input): ?Carbon
+    {
+        if (! is_string($input) || trim($input) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($input);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

@@ -19,8 +19,9 @@ class DocumentController extends Controller
     {
         $this->documentService->getAuthorizedDocument($document, $request->user());
 
-        $filename = $this->getDocumentBasename($document)
-            .'_'.$document->application->user->name
+        $applicantName = Str::slug((string) ($document->application->user->name ?? 'pemohon'));
+        $filename = Str::slug($this->getDocumentBasename($document))
+            .'_'.$applicantName
             .'.'.$this->getExtension($document);
 
         if ($request->boolean('preview')) {

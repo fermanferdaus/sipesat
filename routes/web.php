@@ -35,10 +35,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('role:masyarakat,petugas,admin')->name('dashboard');
+    Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.public-scan');
 
     Route::middleware(['role:masyarakat'])->group(function () {
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
-        Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.public-scan');
         Route::get('/pengajuan/buat', [ApplicationController::class, 'selectService'])->name('applications.select-service');
         Route::get('/pengajuan/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
         Route::post('/pengajuan/{application}/batalkan', [ApplicationController::class, 'cancel'])->name('applications.cancel')->whereNumber('application');

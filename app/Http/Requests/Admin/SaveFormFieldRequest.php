@@ -3,7 +3,10 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\BaseRequest;
+use App\Models\Service;
+use App\Models\ServiceFormField;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SaveFormFieldRequest extends BaseRequest
 {
@@ -39,11 +42,26 @@ class SaveFormFieldRequest extends BaseRequest
      */
     public function rules(): array
     {
+        $service = $this->route('service');
+        $formField = $this->route('formField');
+
+        $serviceId = $service instanceof Service
+            ? $service->id
+            : ($formField instanceof ServiceFormField ? $formField->service_id : null);
+        $formFieldId = $formField instanceof ServiceFormField ? $formField->id : null;
+
+        $uniqueFieldKey = Rule::unique('service_form_fields', 'field_key')
+            ->where(fn ($query) => $serviceId !== null ? $query->where('service_id', $serviceId) : $query);
+
+        if ($formFieldId !== null) {
+            $uniqueFieldKey->ignore($formFieldId);
+        }
+
         return [
-            'field_key' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9_]+$/'],
+            'field_key' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9_]+$/', $uniqueFieldKey],
             'label' => ['required', 'string', 'max:255'],
             'field_type' => ['required', 'string', 'in:text,textarea,select,number,date,checkbox'],
-            'options' => ['nullable', 'array'],
+            'options' => ['nullable', 'required_if:field_type,select', 'array', 'min:1'],
             'options.*' => ['string', 'max:255'],
             'placeholder' => ['nullable', 'string', 'max:255'],
             'help_text' => ['nullable', 'string', 'max:500'],
