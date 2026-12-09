@@ -18,7 +18,7 @@ class AdminUserSeeder extends Seeder
             ['email' => 'admin@sipesat.test'],
             [
                 'name' => 'Administrator',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('admin123'),
                 'role_id' => $adminRole->id,
                 'account_status' => 'active',
                 'email_verified_at' => now(),
@@ -29,7 +29,7 @@ class AdminUserSeeder extends Seeder
             ['email' => 'petugas@sipesat.test'],
             [
                 'name' => 'Petugas Pelayanan',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('admin123'),
                 'role_id' => $petugasRole->id,
                 'account_status' => 'active',
                 'email_verified_at' => now(),

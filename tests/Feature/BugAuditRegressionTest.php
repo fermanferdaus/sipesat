@@ -18,7 +18,7 @@ beforeEach(function () {
 });
 
 test('unauthenticated web request redirects to appropriate login page instead of returning 401 json', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
 
     $this->get('/dashboard')->assertRedirect(route('login'));
 
@@ -180,7 +180,7 @@ test('requirement specific max upload size above default global limit is honored
 });
 
 test('admin cannot demote or deactivate their own account and invalid role fails validation', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Utama',
@@ -210,7 +210,7 @@ test('admin cannot demote or deactivate their own account and invalid role fails
 });
 
 test('admin settings validates inputs and configures upload limits', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Setting',
@@ -241,7 +241,7 @@ test('admin settings validates inputs and configures upload limits', function ()
 });
 
 test('admin report endpoint handles malformed date query safely', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Filter Tanggal',
@@ -255,7 +255,7 @@ test('admin report endpoint handles malformed date query safely', function () {
 });
 
 test('admin cannot add duplicate form_key or select field without options', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Field',

@@ -5,13 +5,33 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use App\Models\SiteSetting;
+use App\Support\PortalContext;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LandingController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response|RedirectResponse
     {
+        if (PortalContext::isInternal($request)) {
+            $user = $request->user();
+            if (! $user) {
+                return redirect()->route('login');
+            }
+
+            if ($user->isAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if ($user->isPetugas()) {
+                return redirect()->route('staff.dashboard');
+            }
+
+            abort(403);
+        }
+
         $services = Service::active()
             ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
             ->select('id', 'code', 'name', 'unit', 'description', 'estimated_duration', 'estimated_cost', 'source_reference')

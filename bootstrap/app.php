@@ -1,12 +1,14 @@
 <?php
 
 use App\Exceptions\ApiException;
+use App\Http\Middleware\EnsurePortalChannel;
 use App\Http\Middleware\EnsureProfileComplete;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
@@ -39,12 +43,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'profile.complete' => EnsureProfileComplete::class,
+            'portal' => EnsurePortalChannel::class,
         ]);
 
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsurePortalChannel::class);
+
         $middleware->redirectGuestsTo(
-            fn (Request $request): string => $request->getHost() === config('app.internal_domain')
-                ? route('login.internal')
-                : route('login'),
+            fn (): string => route('login', absolute: false),
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -10,7 +10,7 @@ beforeEach(function () {
 });
 
 test('admin can access reports page', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Laporan',
@@ -28,7 +28,7 @@ test('admin can access reports page', function () {
 });
 
 test('staff can access reports page', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $staff = User::create([
         'role_id' => Role::where('code', 'petugas')->firstOrFail()->id,
         'name' => 'Petugas Laporan',

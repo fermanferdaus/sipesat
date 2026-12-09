@@ -21,8 +21,12 @@ Route::get('/layanan/{service:code}', [LandingController::class, 'serviceDetail'
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
-    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('portal:internal');
+
+    Route::middleware('portal:public')->group(function () {
+        Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+        Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+    });
 });
 
 Route::middleware('auth')->group(function () {
@@ -37,7 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('role:masyarakat,petugas,admin')->name('dashboard');
     Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.public-scan');
 
-    Route::middleware(['role:masyarakat'])->group(function () {
+    Route::middleware(['portal:public', 'role:masyarakat'])->group(function () {
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/pengajuan/buat', [ApplicationController::class, 'selectService'])->name('applications.select-service');
         Route::get('/pengajuan/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
@@ -52,32 +56,7 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-Route::domain(config('app.internal_domain'))->group(function () {
-    Route::get('/', function () {
-        if (! auth()->check()) {
-            return redirect()->route('login.internal');
-        }
-
-        return auth()->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('staff.dashboard');
-    });
-
-    Route::get('/dashboard', function () {
-        if (! auth()->check()) {
-            return redirect()->route('login.internal');
-        }
-
-        return auth()->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('staff.dashboard');
-    });
-
-    Route::middleware('guest')->group(function () {
-        Route::get('/login', [LoginController::class, 'showInternal'])->name('login.internal');
-        Route::post('/login', [LoginController::class, 'store']);
-    });
-
+Route::middleware(['portal:internal'])->group(function () {
     Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('staff.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
         Route::get('/pengajuan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'index'])->name('applications.index');

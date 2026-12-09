@@ -19,7 +19,7 @@ test('public login on main domain renders citizen portal', function () {
 });
 
 test('internal login is rendered on internal subdomain', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $response = $this->get("http://{$internalHost}/login");
 
     $response->assertOk();
@@ -41,7 +41,7 @@ test('petugas dashboard is hidden with 404 on main domain', function () {
 });
 
 test('petugas can login on internal subdomain and is redirected to staff dashboard', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $role = Role::where('code', 'petugas')->firstOrFail();
     $user = User::create([
         'role_id' => $role->id,
@@ -62,7 +62,7 @@ test('petugas can login on internal subdomain and is redirected to staff dashboa
 });
 
 test('admin can login on internal subdomain and is redirected to admin dashboard', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $role = Role::where('code', 'admin')->firstOrFail();
     $user = User::create([
         'role_id' => $role->id,
@@ -83,7 +83,7 @@ test('admin can login on internal subdomain and is redirected to admin dashboard
 });
 
 test('masyarakat cannot login through internal portal on internal subdomain', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $role = Role::where('code', 'masyarakat')->firstOrFail();
     User::create([
         'role_id' => $role->id,
@@ -104,7 +104,7 @@ test('masyarakat cannot login through internal portal on internal subdomain', fu
 });
 
 test('authenticated admin accessing internal subdomain dashboard is redirected to admin dashboard', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $role = Role::where('code', 'admin')->firstOrFail();
     $admin = User::factory()->create(['role_id' => $role->id]);
 
@@ -114,7 +114,7 @@ test('authenticated admin accessing internal subdomain dashboard is redirected t
 });
 
 test('authenticated staff accessing internal subdomain dashboard is redirected to staff dashboard', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $role = Role::where('code', 'petugas')->firstOrFail();
     $staff = User::factory()->create(['role_id' => $role->id]);
 
@@ -124,10 +124,11 @@ test('authenticated staff accessing internal subdomain dashboard is redirected t
 });
 
 test('authenticated admin accessing root dashboard route is redirected to admin dashboard', function () {
+    $internalPort = (int) config('app.internal_port');
     $role = Role::where('code', 'admin')->firstOrFail();
     $admin = User::factory()->create(['role_id' => $role->id]);
 
     $response = $this->actingAs($admin)->get('/dashboard');
 
-    $response->assertRedirect(route('admin.dashboard'));
+    $response->assertRedirect("http://localhost:{$internalPort}/admin/dashboard");
 });

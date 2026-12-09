@@ -2,7 +2,9 @@ name: tests
 
 on:
   push:
+    branches: [develop]
   pull_request:
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -30,7 +32,10 @@ jobs:
           node-version: '22'
 
       - name: Setup Application
-        run: composer setup
+        run: |
+          mkdir -p database
+          touch database/database.sqlite
+          composer setup
 
       - name: Run CI Checks
         run: composer ci:check
