@@ -1,33 +1,33 @@
 services:
     mysql:
-        image: mysql:8.4
+        image: mariadb:10.11
         container_name: sipesat_db
         restart: unless-stopped
         env_file:
             - .env
         environment:
-            MYSQL_DATABASE: ${DB_DATABASE:-sipesat}
-            MYSQL_USER: ${DB_USERNAME:-sipesat}
-            MYSQL_PASSWORD: ${DB_PASSWORD}
-            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD}}
-            MYSQL_ROOT_HOST: '%'
+            MARIADB_DATABASE: ${DB_DATABASE:-sipesat}
+            MARIADB_USER: ${DB_USERNAME:-sipesat}
+            MARIADB_PASSWORD: ${DB_PASSWORD}
+            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD}}
+            MARIADB_ROOT_HOST: '%'
         entrypoint:
             - sh
             - -c
             - |
-                if [ "$$MYSQL_USER" = "root" ] || [ -z "$$MYSQL_USER" ]; then
-                    unset MYSQL_USER
-                    unset MYSQL_PASSWORD
+                if [ "$$MARIADB_USER" = "root" ] || [ -z "$$MARIADB_USER" ]; then
+                    unset MARIADB_USER
+                    unset MARIADB_PASSWORD
                 fi
-                if [ -z "$$MYSQL_ROOT_PASSWORD" ]; then
-                    unset MYSQL_ROOT_PASSWORD
-                    export MYSQL_ALLOW_EMPTY_PASSWORD=yes
+                if [ -z "$$MARIADB_ROOT_PASSWORD" ]; then
+                    unset MARIADB_ROOT_PASSWORD
+                    export MARIADB_ALLOW_EMPTY_PASSWORD=yes
                 fi
-                exec docker-entrypoint.sh mysqld
+                exec docker-entrypoint.sh mariadbd
         volumes:
             - sipesat_mysql_data:/var/lib/mysql
         healthcheck:
-            test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --silent']
+            test: ['CMD-SHELL', 'mariadb-admin ping -h 127.0.0.1 --silent']
             interval: 10s
             timeout: 5s
             retries: 15
