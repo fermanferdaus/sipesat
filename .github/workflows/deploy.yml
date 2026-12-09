@@ -128,7 +128,12 @@ jobs:
             fi
 
             $COMPOSE_CMD --env-file .env build --no-cache
-            $COMPOSE_CMD --env-file .env up -d --force-recreate --remove-orphans
+            if ! $COMPOSE_CMD --env-file .env up -d --force-recreate --remove-orphans; then
+              echo "ERROR: Docker Compose failed to start containers. Showing status & logs..."
+              $COMPOSE_CMD --env-file .env ps -a || true
+              $COMPOSE_CMD --env-file .env logs --tail 80 mysql app || true
+              exit 1
+            fi
 
             echo "[5/5] Verifying container health on public & internal ports & pruning unused images..."
             APP_PORT=$(grep -E '^APP_PORT=' .env | cut -d '=' -f2 | tr -d '"' | tr -d "'" || true)
