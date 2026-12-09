@@ -59,12 +59,13 @@ jobs:
           APP_ENV_CONFIG: ${{ secrets.APP_ENV_CONFIG }}
           BUILD_VERSION: 1.${{ github.run_number }}
           DEPLOY_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
-          envs: APP_ENV_CONFIG,BUILD_VERSION,DEPLOY_BRANCH
+          envs: APP_ENV_CONFIG,BUILD_VERSION,DEPLOY_BRANCH,GH_TOKEN
           command_timeout: 30m
           script: |
             set -e
@@ -86,12 +87,18 @@ jobs:
             if [ ! -d ".git" ]; then
               echo "Repository not initialized in $TARGET_DIR. Initializing and linking origin..."
               git init
-              git remote add origin "https://github.com/${{ github.repository }}.git" || git remote set-url origin "https://github.com/${{ github.repository }}.git"
+              git remote add origin "https://github.com/${{ github.repository }}.git"
+            else
+              git remote set-url origin "https://github.com/${{ github.repository }}.git"
             fi
 
-            git reset --hard HEAD || true
+            if git rev-parse --verify HEAD >/dev/null 2>&1; then
+              git reset --hard HEAD || true
+            fi
             rm -f .version
-            git fetch origin "$BRANCH"
+
+            AUTH_B64=$(printf "x-access-token:%s" "$GH_TOKEN" | base64 | tr -d '\n')
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" fetch origin "$BRANCH"
             git checkout -f -B "$BRANCH" "origin/$BRANCH"
             git reset --hard "origin/$BRANCH"
 
