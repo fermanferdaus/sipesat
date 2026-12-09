@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\InternalLoginRequest;
 use App\Services\Auth\AuthService;
+use App\Support\PortalContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,14 +17,13 @@ class LoginController extends Controller
         private readonly AuthService $authService,
     ) {}
 
-    public function show(): Response
+    public function show(Request $request): Response
     {
-        return Inertia::render('auth/login');
-    }
+        if (PortalContext::isInternal($request)) {
+            return Inertia::render('auth/internal-login');
+        }
 
-    public function showInternal(): Response
-    {
-        return Inertia::render('auth/internal-login');
+        return Inertia::render('auth/login');
     }
 
     public function store(InternalLoginRequest $request): RedirectResponse

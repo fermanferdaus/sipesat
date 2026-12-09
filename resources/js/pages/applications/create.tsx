@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApplicantSummaryCard } from '@/features/applications';
 import AppLayout from '@/layouts/app-layout';
+import { formatFileAccept } from '@/lib/utils';
 import type { Service, UserProfile } from '@/types/models';
 
 type Props = {
@@ -194,10 +195,9 @@ export default function CreateApplication({ service, profile }: Props) {
                                                 )
                                             }
                                             required={req.is_required}
-                                            accept={
-                                                req.allowed_file_types ||
-                                                '.pdf,.jpg,.jpeg,.png'
-                                            }
+                                            accept={formatFileAccept(
+                                                req.allowed_file_types,
+                                            )}
                                             className="mt-3 h-11 rounded-xl border-slate-300 bg-white text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:font-mono file:text-xs file:font-semibold file:text-blue-700"
                                         />
                                         <InputError

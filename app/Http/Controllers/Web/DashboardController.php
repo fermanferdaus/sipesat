@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\ReportService;
 use App\Services\Notification\NotificationService;
+use App\Support\PortalContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -22,11 +23,15 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if ($user->isAdmin()) {
-            return redirect()->route('admin.dashboard');
+            return PortalContext::isInternal($request)
+                ? redirect()->route('admin.dashboard')
+                : redirect()->away(PortalContext::internalUrl($request, '/admin/dashboard'));
         }
 
         if ($user->isPetugas()) {
-            return redirect()->route('staff.dashboard');
+            return PortalContext::isInternal($request)
+                ? redirect()->route('staff.dashboard')
+                : redirect()->away(PortalContext::internalUrl($request, '/petugas/dashboard'));
         }
 
         return $this->masyarakat($request);

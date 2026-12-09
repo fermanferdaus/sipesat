@@ -74,11 +74,15 @@ export async function generateApplicationReceiptPdf(
     });
 
     const centerX = 105;
+    const isBrowser = typeof window !== 'undefined';
     const baseUrl =
-        typeof window !== 'undefined' && window.location.origin
-            ? window.location.origin
-            : '';
-    const scanUrl = `${baseUrl}/petugas/pengajuan/scan/${encodeURIComponent(application.registration_number)}`;
+        isBrowser && window.location.origin ? window.location.origin : '';
+    const isStaffContext =
+        isBrowser && window.location.pathname.startsWith('/petugas');
+    const scanPath = isStaffContext
+        ? `/petugas/pengajuan/scan/${encodeURIComponent(application.registration_number)}`
+        : `/pengajuan/scan/${encodeURIComponent(application.registration_number)}`;
+    const scanUrl = `${baseUrl}${scanPath}`;
 
     const [polriLogo, poldaLogo, qrCodeDataUrl] = await Promise.all([
         loadImageAsDataUrl('/logo-polri.svg', 200, 200),

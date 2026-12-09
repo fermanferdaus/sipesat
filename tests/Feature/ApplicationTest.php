@@ -140,7 +140,7 @@ test('staff and admin receive notification when citizen submits application', fu
 });
 
 test('admin can view application detail via staff route', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $citizen = User::create([
         'role_id' => Role::where('code', 'masyarakat')->firstOrFail()->id,
         'name' => 'Warga Berkas',
@@ -208,7 +208,7 @@ test('suspended user is logged out and blocked by role middleware', function () 
 });
 
 test('admin can manage dynamic form fields', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $admin = User::create([
         'role_id' => Role::where('code', 'admin')->firstOrFail()->id,
         'name' => 'Admin Form',
@@ -231,7 +231,7 @@ test('admin can manage dynamic form fields', function () {
 });
 
 test('staff can scan barcode to directly open application details', function () {
-    $internalHost = (string) config('app.internal_domain');
+    $internalHost = 'localhost:'.config('app.internal_port');
     $staff = User::create([
         'role_id' => Role::where('code', 'petugas')->firstOrFail()->id,
         'name' => 'Petugas Scan',

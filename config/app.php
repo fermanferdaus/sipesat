@@ -56,6 +56,8 @@ return [
 
     'internal_domain' => (string) env('INTERNAL_DOMAIN', ''),
 
+    'internal_port' => (int) env('INTERNAL_PORT', 8001),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -7,6 +7,7 @@ use App\Exceptions\BadRequestException;
 use App\Exceptions\ForbiddenException;
 use App\Models\Application;
 use App\Models\ApplicationDocument;
+use App\Models\ServiceRequirement;
 use App\Models\User;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
@@ -22,7 +23,8 @@ class DocumentService
             throw new ForbiddenException('Anda tidak memiliki akses ke pengajuan ini.');
         }
 
-        $this->validateFile($file);
+        $requirement = $requirementId !== null ? ServiceRequirement::find($requirementId) : null;
+        $this->validateFile($file, $requirement);
 
         if ($requirementId !== null) {
             $existingDocs = ApplicationDocument::where('application_id', $application->id)
@@ -75,17 +77,26 @@ class DocumentService
         }
     }
 
-    private function validateFile(UploadedFile $file): void
+    private function validateFile(UploadedFile $file, ?ServiceRequirement $requirement = null): void
     {
-        $maxSizeKb = AppConfig::getMaxUploadSizeKb();
-        $allowedTypes = config('sipesat.allowed_mime_types', []);
+        $maxSizeKb = $requirement?->max_file_size_kb ?: AppConfig::getMaxUploadSizeKb();
+        $allowedExtensions = $requirement?->allowed_file_types
+            ? AppConfig::normalizeFileTypes($requirement->allowed_file_types)
+            : AppConfig::getAllowedFileTypes();
+        $allowedMimeTypes = config('sipesat.allowed_mime_types', []);
 
         if ($file->getSize() > $maxSizeKb * 1024) {
-            throw new BadRequestException('Ukuran file maksimal '.AppConfig::getMaxUploadSizeMb().' MB.');
+            $maxMb = (int) ceil($maxSizeKb / 1024);
+            throw new BadRequestException("Ukuran file maksimal {$maxMb} MB.");
         }
 
-        if (! empty($allowedTypes) && ! in_array($file->getMimeType(), $allowedTypes, true)) {
+        if (! empty($allowedMimeTypes) && ! in_array($file->getMimeType(), $allowedMimeTypes, true)) {
             throw new BadRequestException('Tipe file tidak diizinkan. Gunakan PDF, JPG, atau PNG.');
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension());
+        if ($ext !== '' && $allowedExtensions !== [] && ! in_array($ext, $allowedExtensions, true)) {
+            throw new BadRequestException('Ekstensi file tidak sesuai ketentuan persyaratan.');
         }
     }
 }

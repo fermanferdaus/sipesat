@@ -38,17 +38,30 @@ class UserManagementService
 
     public function updateUser(User $user, array $data, User $admin): User
     {
-        if (isset($data['role_id'])) {
-            $role = Role::where('id', $data['role_id'])->firstOrFail();
+        $roleId = $data['role_id'] ?? null;
+        if (! $roleId && isset($data['role'])) {
+            $roleId = Role::where('code', $data['role'])->value('id');
+        }
+
+        if ($roleId !== null) {
+            $role = Role::where('id', $roleId)->firstOrFail();
             $validRoles = [Role::MASYARAKAT, Role::PETUGAS, Role::ADMIN];
             if (! in_array($role->code, $validRoles, true)) {
                 throw new BadRequestException('Role tidak valid.');
             }
+
+            if ($user->id === $admin->id && $role->code !== Role::ADMIN) {
+                throw new BadRequestException('Anda tidak dapat menurunkan peran akun Anda sendiri.');
+            }
+        }
+
+        if ($user->id === $admin->id && isset($data['account_status']) && $data['account_status'] !== 'active') {
+            throw new BadRequestException('Anda tidak dapat menonaktifkan akun Anda sendiri.');
         }
 
         $updateFields = [
             'name' => $data['name'] ?? null,
-            'role_id' => $data['role_id'] ?? null,
+            'role_id' => $roleId,
             'account_status' => $data['account_status'] ?? null,
         ];
 

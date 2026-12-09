@@ -19,3 +19,18 @@ export function unwrapData<T>(
     if (Array.isArray(input.data)) return input.data;
     return [];
 }
+
+export function formatFileAccept(allowedTypes?: string | null): string {
+    const raw = allowedTypes?.trim();
+    if (!raw) return '.pdf,.jpg,.jpeg,.png';
+
+    return raw
+        .split(',')
+        .map((ext) => {
+            const cleaned = ext.trim();
+            if (!cleaned) return '';
+            return cleaned.startsWith('.') ? cleaned : `.${cleaned}`;
+        })
+        .filter(Boolean)
+        .join(',');
+}

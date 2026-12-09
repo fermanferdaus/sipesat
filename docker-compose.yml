@@ -1,0 +1,68 @@
+services:
+    mysql:
+        image: mysql:8.4
+        container_name: sipesat_db
+        restart: unless-stopped
+        env_file:
+            - .env
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-sipesat}
+            MYSQL_USER: ${DB_USERNAME:-sipesat}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD}}
+        volumes:
+            - sipesat_mysql_data:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    "mysql -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD -e 'SELECT 1' $$MYSQL_DATABASE >/dev/null 2>&1",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 25s
+        networks:
+            - sipesat_network
+
+    app:
+        image: sipesat-app:${APP_VERSION:-latest}
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                VITE_APP_NAME: ${VITE_APP_NAME:-SIPESAT}
+                VITE_API_URL: ${VITE_API_URL:-/api/v1}
+        container_name: sipesat_app
+        restart: unless-stopped
+        depends_on:
+            mysql:
+                condition: service_healthy
+        env_file:
+            - .env
+        environment:
+            APP_ENV: ${APP_ENV:-production}
+            APP_DEBUG: ${APP_DEBUG:-false}
+            DB_CONNECTION: mysql
+            DB_HOST: mysql
+            DB_PORT: 3306
+        ports:
+            - '${APP_BIND_HOST:-0.0.0.0}:${APP_PORT:-1000}:80'
+            - '${APP_BIND_HOST:-0.0.0.0}:${INTERNAL_PORT:-1100}:81'
+        volumes:
+            - sipesat_storage_private:/var/www/html/storage/app/private
+            - sipesat_storage_public:/var/www/html/storage/app/public
+        networks:
+            - sipesat_network
+
+volumes:
+    sipesat_mysql_data:
+        driver: local
+    sipesat_storage_private:
+        driver: local
+    sipesat_storage_public:
+        driver: local
+
+networks:
+    sipesat_network:
+        driver: bridge

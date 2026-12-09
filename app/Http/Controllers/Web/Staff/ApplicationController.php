@@ -8,6 +8,7 @@ use App\Models\Application;
 use App\Models\Service;
 use App\Services\Application\ApplicationService;
 use App\Services\Profile\ProfileService;
+use App\Support\PortalContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -62,10 +63,16 @@ class ApplicationController extends Controller
         $user = $request->user();
 
         if ($user && ($user->isAdmin() || $user->isPetugas())) {
-            return redirect()->route('staff.applications.show', $application)->with('flash', [
+            $flash = [
                 'type' => 'success',
                 'message' => "Berkas {$application->registration_number} berhasil dipindai.",
-            ]);
+            ];
+
+            if (! PortalContext::isInternal($request)) {
+                return redirect()->away(PortalContext::internalUrl($request, "/petugas/pengajuan/{$application->id}"))->with('flash', $flash);
+            }
+
+            return redirect()->route('staff.applications.show', $application)->with('flash', $flash);
         }
 
         return redirect()->route('applications.show', $application);

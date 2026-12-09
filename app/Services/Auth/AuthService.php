@@ -52,6 +52,10 @@ class AuthService
                     throw new BadRequestException('Email ini terdaftar sebagai akun internal. Gunakan login internal.');
                 }
 
+                if (! $existingUser->isActive()) {
+                    throw new UnauthorizedException('Akun Anda telah dinonaktifkan.');
+                }
+
                 $existingUser->oauthAccounts()->create([
                     'provider' => 'google',
                     'provider_subject' => $googleUser->getId(),
