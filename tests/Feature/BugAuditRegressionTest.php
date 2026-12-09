@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -284,4 +285,21 @@ test('admin cannot add duplicate form_key or select field without options', func
             'sort_order' => 99,
         ])
         ->assertSessionHasErrors('options');
+});
+
+test('bootstrap command seeds initial admin from config even when roles already exist', function () {
+    config()->set('sipesat.admin_seed', [
+        'name' => 'Admin Prod',
+        'email' => 'admin@sipesat.os-tech.online',
+        'password' => '@Namaku123_',
+    ]);
+
+    $this->artisan('app:bootstrap-data')->assertSuccessful();
+
+    $admin = User::where('email', 'admin@sipesat.os-tech.online')->first();
+
+    expect($admin)->not->toBeNull()
+        ->and($admin?->name)->toBe('Admin Prod')
+        ->and($admin?->isAdmin())->toBeTrue()
+        ->and(Hash::check('@Namaku123_', (string) $admin?->password))->toBeTrue();
 });
