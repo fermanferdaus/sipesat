@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $application_id
- * @property int $handed_over_by
+ * @property int|null $handed_over_by
  * @property Carbon $picked_up_at
  * @property string|null $verification_note
  */

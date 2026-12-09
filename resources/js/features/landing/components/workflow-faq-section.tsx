@@ -108,7 +108,7 @@ export function WorkflowFaqSection({
                 id="faq"
                 className="w-full scroll-mt-20 bg-white px-6 py-20 sm:py-24 lg:px-16 xl:px-24"
             >
-                <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+                <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.15fr]">
                     <div className="lg:sticky lg:top-28 lg:self-start">
                         <p className={eyebrowClass}>FAQ</p>
                         <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">

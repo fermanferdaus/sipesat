@@ -1,11 +1,10 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, FileText, Filter, RotateCcw, Search } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, FileText, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { PageHeader, Pagination } from '@/components/common';
+import { PageHeader, Pagination, SearchInput } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -13,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useInertiaSearch } from '@/hooks';
 import { unwrapData } from '@/lib/utils';
 import { BarcodeScannerDialog } from '@/features/staff';
 import {
@@ -50,24 +50,21 @@ export default function StaffApplicationsIndex({
             ? applications.links
             : undefined;
 
-    const handleFilter = () => {
-        router.get(
-            '/petugas/pengajuan',
-            {
-                status: status && status !== 'all' ? status : undefined,
-                service_id:
-                    serviceId && serviceId !== 'all' ? serviceId : undefined,
-                search: search || undefined,
-            },
-            { preserveState: true, preserveScroll: true },
-        );
-    };
+    const { isSearching, submitNow, resetQuery } = useInertiaSearch({
+        url: '/petugas/pengajuan',
+        search,
+        filters: {
+            status: status || undefined,
+            service_id: serviceId ? String(serviceId) : undefined,
+        },
+        only: ['applications', 'filters'],
+    });
 
     const handleReset = () => {
         setStatus('');
         setServiceId('');
         setSearch('');
-        router.get('/petugas/pengajuan');
+        resetQuery();
     };
 
     return (
@@ -92,16 +89,15 @@ export default function StaffApplicationsIndex({
                     }
                 />
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="relative">
-                            <Search className="absolute top-3 left-3 h-4 w-4 text-gray-400" />
-                            <Input
-                                placeholder="Cari nomor registrasi..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="pl-9 text-xs sm:text-sm"
-                            />
-                        </div>
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                        <SearchInput
+                            className="flex-1"
+                            placeholder="Cari nomor registrasi..."
+                            value={search}
+                            onChange={setSearch}
+                            onEnter={submitNow}
+                            isLoading={isSearching}
+                        />
 
                         <Select
                             value={status || 'all'}
@@ -109,7 +105,7 @@ export default function StaffApplicationsIndex({
                                 setStatus(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:text-sm lg:w-52">
                                 <SelectValue placeholder="Semua Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -130,7 +126,7 @@ export default function StaffApplicationsIndex({
                                 setServiceId(val === 'all' ? '' : val)
                             }
                         >
-                            <SelectTrigger className="text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:text-sm lg:w-56">
                                 <SelectValue placeholder="Semua Layanan" />
                             </SelectTrigger>
                             <SelectContent>
@@ -147,14 +143,18 @@ export default function StaffApplicationsIndex({
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-gray-100 pt-4">
-                        <Button onClick={handleFilter}>
-                            <Filter className="h-3.5 w-3.5" />
-                            <span>Terapkan Filter</span>
-                        </Button>
-                        <Button onClick={handleReset} variant="outline">
+                        <Button
+                            type="button"
+                            onClick={handleReset}
+                            variant="outline"
+                            disabled={
+                                search === '' &&
+                                status === '' &&
+                                serviceId === ''
+                            }
+                            className="shrink-0"
+                        >
                             <RotateCcw className="h-3.5 w-3.5" />
                             <span>Reset</span>
                         </Button>

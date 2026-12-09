@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
@@ -10,18 +10,18 @@ import type { ServiceRequirement } from '@/types/models';
 type Props = {
     serviceId: number;
     requirement?: ServiceRequirement;
-    onCancel: () => void;
-    onSuccess: () => void;
+    defaultSortOrder?: number;
+    cancelHref: string;
 };
 
 export function RequirementCreateForm({
     serviceId,
     requirement,
-    onCancel,
-    onSuccess,
+    defaultSortOrder,
+    cancelHref,
 }: Props) {
     const isEditing = Boolean(requirement);
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors } = useForm({
         label: requirement?.label ?? '',
         description: requirement?.description ?? '',
         requirement_type: requirement?.requirement_type ?? 'document',
@@ -31,28 +31,17 @@ export function RequirementCreateForm({
         allowed_file_types:
             requirement?.allowed_file_types ?? '.pdf,.jpg,.jpeg,.png',
         max_file_size_kb: requirement?.max_file_size_kb ?? 2048,
-        sort_order: requirement?.sort_order ?? 1,
+        sort_order: requirement?.sort_order ?? defaultSortOrder ?? 1,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         if (isEditing && requirement) {
-            put(`/admin/persyaratan/${requirement.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onSuccess();
-                },
-            });
+            put(`/admin/persyaratan/${requirement.id}`);
             return;
         }
 
-        post(`/admin/layanan/${serviceId}/persyaratan`, {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                onSuccess();
-            },
-        });
+        post(`/admin/layanan/${serviceId}/persyaratan`);
     };
 
     return (
@@ -251,16 +240,8 @@ export function RequirementCreateForm({
                     <Button type="submit" disabled={processing} size="sm">
                         {processing ? 'Menyimpan...' : 'Simpan Persyaratan'}
                     </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                            reset();
-                            onCancel();
-                        }}
-                        size="sm"
-                    >
-                        Batal
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={cancelHref}>Batal</Link>
                     </Button>
                 </div>
             </form>

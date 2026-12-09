@@ -3,11 +3,15 @@
 namespace App\Services\Admin;
 
 use App\Exceptions\BadRequestException;
+use App\Models\ApplicationStatusHistory;
 use App\Models\AuditLog;
+use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserManagementService
 {
@@ -100,5 +104,61 @@ class UserManagementService
         ]);
 
         return $user->load('role');
+    }
+
+    public function deleteUser(User $user, User $admin): void
+    {
+        if ($user->id === $admin->id) {
+            throw new BadRequestException('Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->isAdmin()) {
+            throw new BadRequestException('Akun administrator tidak dapat dihapus.');
+        }
+
+        $photoPath = $user->profile_photo_path;
+        $documentPaths = [];
+
+        DB::transaction(function () use ($user, $admin, &$documentPaths): void {
+            $user->load(['role', 'applications.documents']);
+
+            foreach ($user->applications as $application) {
+                foreach ($application->documents as $document) {
+                    if ($document->storage_path) {
+                        $documentPaths[] = $document->storage_path;
+                    }
+                }
+
+                $application->pickupRecord()->delete();
+                $application->documents()->delete();
+                $application->statusHistories()->delete();
+                $application->notifications()->delete();
+                $application->delete();
+            }
+
+            ApplicationStatusHistory::where('actor_user_id', $user->id)->update(['actor_user_id' => null]);
+            PickupRecord::where('handed_over_by', $user->id)->update(['handed_over_by' => null]);
+            AuditLog::where('actor_user_id', $user->id)->update(['actor_user_id' => null]);
+
+            $user->oauthAccounts()->delete();
+            $user->profile()->delete();
+            $user->notifications()->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            AuditLog::log('user_deleted', 'user', $user->id, $admin->id, [
+                'email' => $user->email,
+                'role' => $user->role->code,
+            ]);
+
+            $user->delete();
+        });
+
+        if ($photoPath) {
+            Storage::disk('public')->delete($photoPath);
+        }
+
+        foreach ($documentPaths as $path) {
+            Storage::disk('private')->delete($path);
+        }
     }
 }

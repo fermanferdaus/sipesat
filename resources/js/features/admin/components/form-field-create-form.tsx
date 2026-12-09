@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { InputError } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
@@ -17,22 +17,22 @@ import type { ServiceFormField } from '@/types/models';
 type Props = {
     serviceId: number;
     formField?: ServiceFormField;
-    onCancel: () => void;
-    onSuccess: () => void;
+    defaultSortOrder?: number;
+    cancelHref: string;
 };
 
 export function FormFieldCreateForm({
     serviceId,
     formField,
-    onCancel,
-    onSuccess,
+    defaultSortOrder,
+    cancelHref,
 }: Props) {
     const isEditing = Boolean(formField);
     const initialOptions = Array.isArray(formField?.options)
         ? formField.options.join(', ')
         : '';
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors } = useForm({
         field_key: formField?.field_key ?? '',
         label: formField?.label ?? '',
         field_type: formField?.field_type ?? 'text',
@@ -40,26 +40,17 @@ export function FormFieldCreateForm({
         placeholder: formField?.placeholder ?? '',
         help_text: formField?.help_text ?? '',
         is_required: formField?.is_required ?? true,
-        sort_order: formField?.sort_order ?? 1,
+        sort_order: formField?.sort_order ?? defaultSortOrder ?? 1,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         if (isEditing && formField) {
-            put(`/admin/form-fields/${formField.id}`, {
-                preserveScroll: true,
-                onSuccess: () => onSuccess(),
-            });
+            put(`/admin/form-fields/${formField.id}`);
             return;
         }
 
-        post(`/admin/layanan/${serviceId}/form-fields`, {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                onSuccess();
-            },
-        });
+        post(`/admin/layanan/${serviceId}/form-fields`);
     };
 
     return (
@@ -255,16 +246,8 @@ export function FormFieldCreateForm({
                     <Button type="submit" disabled={processing} size="sm">
                         {processing ? 'Menyimpan...' : 'Simpan Kolom Formulir'}
                     </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                            reset();
-                            onCancel();
-                        }}
-                        size="sm"
-                    >
-                        Batal
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={cancelHref}>Batal</Link>
                     </Button>
                 </div>
             </form>

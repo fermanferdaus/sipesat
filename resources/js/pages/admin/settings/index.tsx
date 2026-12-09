@@ -49,7 +49,7 @@ export default function AdminSettingsIndex({ settings }: Props) {
 
                 <FlashAlert />
 
-                <div className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <form onSubmit={submit} className="space-y-6">
                         <div>
                             <Label

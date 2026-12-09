@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ListChecks, Settings2 } from 'lucide-react';
+import { ListChecks, Settings2 } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
-import { PageHeader } from '@/components/common';
+import { BackLink, PageHeader } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Service } from '@/types/models';
@@ -37,6 +37,11 @@ export default function AdminShowService({ service }: Props) {
             <Head title={`Detail Layanan ${service.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                <BackLink
+                    href="/admin/layanan"
+                    label="Kembali ke Daftar Layanan"
+                />
+
                 <PageHeader
                     eyebrow={`Master Data Layanan • ${service.unit || 'Umum'}`}
                     title={service.name}
@@ -54,17 +59,6 @@ export default function AdminShowService({ service }: Props) {
                     description={service.description}
                     actions={
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                asChild
-                                variant="outline"
-                                size="sm"
-                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
-                            >
-                                <Link href="/admin/layanan" className="gap-1.5">
-                                    <ArrowLeft className="h-3.5 w-3.5" />
-                                    <span>Kembali</span>
-                                </Link>
-                            </Button>
                             <Button
                                 asChild
                                 size="sm"

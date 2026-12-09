@@ -95,9 +95,20 @@ class Application extends Model
         return $this->belongsTo(Service::class);
     }
 
+    /**
+     * @return HasMany<ApplicationDocument, $this>
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(ApplicationDocument::class);
+    }
+
+    /**
+     * @return HasMany<Notification, $this>
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 
     public function statusHistories(): HasMany

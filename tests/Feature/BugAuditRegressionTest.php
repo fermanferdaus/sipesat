@@ -2,6 +2,7 @@
 
 use App\Config\AppConfig;
 use App\Models\Application;
+use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\ServiceFormField;
@@ -302,4 +303,160 @@ test('bootstrap command seeds initial admin from config even when roles already 
         ->and($admin?->name)->toBe('Admin Prod')
         ->and($admin?->isAdmin())->toBeTrue()
         ->and(Hash::check('@Namaku123_', (string) $admin?->password))->toBeTrue();
+});
+
+test('admin user, requirement, and form field create and edit pages render separately and redirect on save', function () {
+    $internalHost = 'localhost:'.config('app.internal_port');
+    $admin = User::create([
+        'role_id' => Role::where('code', Role::ADMIN)->firstOrFail()->id,
+        'name' => 'Admin Pages',
+        'email' => 'admin.pages@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $service = Service::where('code', 'skck')->firstOrFail();
+    $requirement = $service->requirements()->firstOrFail();
+    $formField = $service->formFields()->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/admin/pengguna/create")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/users/create'));
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/admin/layanan/{$service->id}/persyaratan/create")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/requirements/create'));
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/admin/persyaratan/{$requirement->id}/edit")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/requirements/edit'));
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/admin/layanan/{$service->id}/form-fields/create")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/form-fields/create'));
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/admin/form-fields/{$formField->id}/edit")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('admin/form-fields/edit'));
+
+    $this->actingAs($admin)
+        ->post("http://{$internalHost}/admin/layanan/{$service->id}/persyaratan", [
+            'label' => 'Fotokopi Akta Kelahiran',
+            'requirement_type' => 'document',
+            'is_required' => true,
+            'is_online_upload' => true,
+            'is_physical_document' => false,
+            'allowed_file_types' => '.pdf,.jpg,.jpeg,.png',
+            'max_file_size_kb' => 2048,
+            'sort_order' => 10,
+        ])
+        ->assertRedirect("http://{$internalHost}/admin/layanan/{$service->id}/persyaratan");
+
+    $this->actingAs($admin)
+        ->post("http://{$internalHost}/admin/layanan/{$service->id}/form-fields", [
+            'field_key' => 'alamat_kantor_baru',
+            'label' => 'Alamat Kantor Baru',
+            'field_type' => 'text',
+            'is_required' => false,
+            'sort_order' => 11,
+        ])
+        ->assertRedirect("http://{$internalHost}/admin/layanan/{$service->id}/persyaratan");
+});
+
+test('admin can delete petugas and pemohon accounts cleanly while self and admin accounts stay protected', function () {
+    Storage::fake('public');
+    Storage::fake('private');
+
+    $internalHost = 'localhost:'.config('app.internal_port');
+    $admin = User::create([
+        'role_id' => Role::where('code', Role::ADMIN)->firstOrFail()->id,
+        'name' => 'Admin Utama',
+        'email' => 'admin.utama@sipesat.test',
+        'account_status' => 'active',
+    ]);
+    $otherAdmin = User::create([
+        'role_id' => Role::where('code', Role::ADMIN)->firstOrFail()->id,
+        'name' => 'Admin Lain',
+        'email' => 'admin.lain@sipesat.test',
+        'account_status' => 'active',
+    ]);
+    $petugas = User::create([
+        'role_id' => Role::where('code', Role::PETUGAS)->firstOrFail()->id,
+        'name' => 'Petugas Hapus',
+        'email' => 'petugas.hapus@sipesat.test',
+        'account_status' => 'active',
+    ]);
+    $pemohon = User::create([
+        'role_id' => Role::where('code', Role::MASYARAKAT)->firstOrFail()->id,
+        'name' => 'Pemohon Hapus',
+        'email' => 'pemohon.hapus@sipesat.test',
+        'account_status' => 'active',
+        'profile_photo_path' => 'profile-photos/hapus.jpg',
+    ]);
+
+    Storage::disk('public')->put('profile-photos/hapus.jpg', 'photo');
+    Storage::disk('private')->put('documents/hapus.pdf', 'pdf');
+
+    $pemohon->oauthAccounts()->create([
+        'provider' => 'google',
+        'provider_subject' => 'google-sub-hapus',
+    ]);
+
+    $service = Service::where('code', 'skck')->firstOrFail();
+    $application = Application::create([
+        'registration_number' => 'SPS-TEST-HAPUS1',
+        'user_id' => $pemohon->id,
+        'service_id' => $service->id,
+        'status' => Application::STATUS_PICKED_UP,
+        'form_data' => ['keperluan' => 'Tes'],
+        'submitted_at' => now(),
+    ]);
+    $application->documents()->create([
+        'original_filename' => 'ktp.pdf',
+        'storage_path' => 'documents/hapus.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 100,
+        'uploaded_at' => now(),
+    ]);
+    $application->statusHistories()->create([
+        'from_status' => Application::STATUS_READY,
+        'to_status' => Application::STATUS_PICKED_UP,
+        'actor_user_id' => $petugas->id,
+    ]);
+    PickupRecord::create([
+        'application_id' => $application->id,
+        'handed_over_by' => $petugas->id,
+        'picked_up_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->delete("http://{$internalHost}/admin/pengguna/{$petugas->id}")
+        ->assertRedirect("http://{$internalHost}/admin/pengguna");
+
+    expect(User::find($petugas->id))->toBeNull()
+        ->and(PickupRecord::where('application_id', $application->id)->first()?->handed_over_by)->toBeNull();
+
+    $this->actingAs($admin)
+        ->delete("http://{$internalHost}/admin/pengguna/{$pemohon->id}")
+        ->assertRedirect("http://{$internalHost}/admin/pengguna");
+
+    expect(User::find($pemohon->id))->toBeNull()
+        ->and(Application::find($application->id))->toBeNull();
+    Storage::disk('public')->assertMissing('profile-photos/hapus.jpg');
+    Storage::disk('private')->assertMissing('documents/hapus.pdf');
+
+    $this->actingAs($admin)
+        ->delete("http://{$internalHost}/admin/pengguna/{$admin->id}")
+        ->assertSessionHas('flash.type', 'error');
+
+    $this->actingAs($admin)
+        ->delete("http://{$internalHost}/admin/pengguna/{$otherAdmin->id}")
+        ->assertSessionHas('flash.type', 'error');
+
+    expect(User::find($admin->id))->not->toBeNull()
+        ->and(User::find($otherAdmin->id))->not->toBeNull();
 });

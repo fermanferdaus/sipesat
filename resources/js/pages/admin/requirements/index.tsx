@@ -1,18 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    ArrowLeft,
-    Edit2,
-    FileUp,
-    ListChecks,
-    PlusCircle,
-    Trash2,
-} from 'lucide-react';
+import { Edit2, FileUp, ListChecks, PlusCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { PageHeader } from '@/components/common';
+import { BackLink, ConfirmModal, PageHeader } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FormFieldCreateForm, RequirementCreateForm } from '@/features/admin';
 import AppLayout from '@/layouts/app-layout';
 import type {
     Service,
@@ -40,31 +32,30 @@ export default function AdminRequirementsIndex({
     requirements,
     formFields,
 }: Props) {
-    const [isAdding, setIsAdding] = useState(false);
-    const [editingRequirement, setEditingRequirement] =
-        useState<ServiceRequirement | null>(null);
-    const [isAddingField, setIsAddingField] = useState(false);
-    const [editingField, setEditingField] = useState<ServiceFormField | null>(
-        null,
-    );
+    const [deleteTarget, setDeleteTarget] = useState<{
+        type: 'requirement' | 'field';
+        id: number;
+        label: string;
+    } | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const requirementList = requirements ?? service.requirements ?? [];
     const formFieldList = formFields ?? service.form_fields ?? [];
 
-    const handleDelete = (id: number) => {
-        if (confirm('Apakah Anda yakin ingin menghapus persyaratan ini?')) {
-            router.delete(`/admin/persyaratan/${id}`, {
-                preserveScroll: true,
-            });
-        }
-    };
+    const confirmDelete = () => {
+        if (!deleteTarget) return;
 
-    const handleDeleteField = (id: number) => {
-        if (confirm('Apakah Anda yakin ingin menghapus kolom formulir ini?')) {
-            router.delete(`/admin/form-fields/${id}`, {
-                preserveScroll: true,
-            });
-        }
+        const endpoint =
+            deleteTarget.type === 'requirement'
+                ? `/admin/persyaratan/${deleteTarget.id}`
+                : `/admin/form-fields/${deleteTarget.id}`;
+
+        router.delete(endpoint, {
+            preserveScroll: true,
+            onStart: () => setIsDeleting(true),
+            onFinish: () => setIsDeleting(false),
+            onSuccess: () => setDeleteTarget(null),
+        });
     };
 
     return (
@@ -81,7 +72,12 @@ export default function AdminRequirementsIndex({
         >
             <Head title={`Persyaratan Berkas ${service.name} - SIPESAT`} />
 
-            <div className="flex-1 space-y-8 p-4 md:p-6 lg:p-8">
+            <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                <BackLink
+                    href={`/admin/layanan/${service.id}`}
+                    label="Kembali ke Detail Layanan"
+                />
+
                 <PageHeader
                     eyebrow={`Konfigurasi Dokumen & Formulir • ${service.unit || 'Umum'}`}
                     title={`Persyaratan & Formulir: ${service.name}`}
@@ -91,22 +87,6 @@ export default function AdminRequirementsIndex({
                         </span>
                     }
                     description="Atur dokumen digital yang wajib diunggah pemohon serta kolom isian formulir dinamis per jenis layanan kepolisian."
-                    actions={
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
-                        >
-                            <Link
-                                href={`/admin/layanan/${service.id}`}
-                                className="gap-1.5"
-                            >
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>Kembali ke Detail Layanan</span>
-                            </Link>
-                        </Button>
-                    }
                 />
 
                 <FlashAlert />
@@ -124,31 +104,15 @@ export default function AdminRequirementsIndex({
                             </p>
                         </div>
 
-                        {!isAdding && !editingRequirement && (
-                            <Button onClick={() => setIsAdding(true)} size="sm">
+                        <Button asChild size="sm">
+                            <Link
+                                href={`/admin/layanan/${service.id}/persyaratan/create`}
+                            >
                                 <PlusCircle className="h-4 w-4" />
                                 <span>Tambah Syarat Baru</span>
-                            </Button>
-                        )}
+                            </Link>
+                        </Button>
                     </div>
-
-                    {isAdding && (
-                        <RequirementCreateForm
-                            serviceId={service.id}
-                            onCancel={() => setIsAdding(false)}
-                            onSuccess={() => setIsAdding(false)}
-                        />
-                    )}
-
-                    {editingRequirement && (
-                        <RequirementCreateForm
-                            key={editingRequirement.id}
-                            serviceId={service.id}
-                            requirement={editingRequirement}
-                            onCancel={() => setEditingRequirement(null)}
-                            onSuccess={() => setEditingRequirement(null)}
-                        />
-                    )}
 
                     {requirementList.length === 0 ? (
                         <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
@@ -239,19 +203,26 @@ export default function AdminRequirementsIndex({
 
                                     <div className="flex shrink-0 items-center gap-2">
                                         <Button
-                                            onClick={() => {
-                                                setIsAdding(false);
-                                                setEditingRequirement(req);
-                                            }}
+                                            asChild
                                             variant="outline"
                                             size="sm"
                                             className="h-8 gap-1 text-xs"
                                         >
-                                            <Edit2 className="h-3.5 w-3.5" />
-                                            <span>Edit</span>
+                                            <Link
+                                                href={`/admin/persyaratan/${req.id}/edit`}
+                                            >
+                                                <Edit2 className="h-3.5 w-3.5" />
+                                                <span>Edit</span>
+                                            </Link>
                                         </Button>
                                         <Button
-                                            onClick={() => handleDelete(req.id)}
+                                            onClick={() =>
+                                                setDeleteTarget({
+                                                    type: 'requirement',
+                                                    id: req.id,
+                                                    label: req.label,
+                                                })
+                                            }
                                             variant="ghost"
                                             size="sm"
                                             className="h-8 gap-1 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
@@ -278,35 +249,15 @@ export default function AdminRequirementsIndex({
                             </p>
                         </div>
 
-                        {!isAddingField && !editingField && (
-                            <Button
-                                onClick={() => setIsAddingField(true)}
-                                size="sm"
-                                variant="outline"
+                        <Button asChild size="sm" variant="outline">
+                            <Link
+                                href={`/admin/layanan/${service.id}/form-fields/create`}
                             >
                                 <PlusCircle className="h-4 w-4" />
                                 <span>Tambah Kolom Formulir</span>
-                            </Button>
-                        )}
+                            </Link>
+                        </Button>
                     </div>
-
-                    {isAddingField && (
-                        <FormFieldCreateForm
-                            serviceId={service.id}
-                            onCancel={() => setIsAddingField(false)}
-                            onSuccess={() => setIsAddingField(false)}
-                        />
-                    )}
-
-                    {editingField && (
-                        <FormFieldCreateForm
-                            key={editingField.id}
-                            serviceId={service.id}
-                            formField={editingField}
-                            onCancel={() => setEditingField(null)}
-                            onSuccess={() => setEditingField(null)}
-                        />
-                    )}
 
                     {formFieldList.length === 0 ? (
                         <div className="rounded-2xl border border-slate-200 bg-white py-12 text-center shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
@@ -371,20 +322,25 @@ export default function AdminRequirementsIndex({
 
                                     <div className="flex shrink-0 items-center gap-2">
                                         <Button
-                                            onClick={() => {
-                                                setIsAddingField(false);
-                                                setEditingField(field);
-                                            }}
+                                            asChild
                                             variant="outline"
                                             size="sm"
                                             className="h-8 gap-1 text-xs"
                                         >
-                                            <Edit2 className="h-3.5 w-3.5" />
-                                            <span>Edit</span>
+                                            <Link
+                                                href={`/admin/form-fields/${field.id}/edit`}
+                                            >
+                                                <Edit2 className="h-3.5 w-3.5" />
+                                                <span>Edit</span>
+                                            </Link>
                                         </Button>
                                         <Button
                                             onClick={() =>
-                                                handleDeleteField(field.id)
+                                                setDeleteTarget({
+                                                    type: 'field',
+                                                    id: field.id,
+                                                    label: field.label,
+                                                })
                                             }
                                             variant="ghost"
                                             size="sm"
@@ -399,6 +355,30 @@ export default function AdminRequirementsIndex({
                         </div>
                     )}
                 </div>
+
+                <ConfirmModal
+                    open={deleteTarget !== null}
+                    onOpenChange={(open) => {
+                        if (!open) setDeleteTarget(null);
+                    }}
+                    title={
+                        deleteTarget?.type === 'requirement'
+                            ? 'Hapus Persyaratan Berkas'
+                            : 'Hapus Kolom Formulir'
+                    }
+                    description={
+                        <span>
+                            Apakah Anda yakin ingin menghapus{' '}
+                            <strong className="text-slate-900">
+                                {deleteTarget?.label}
+                            </strong>
+                            ? Tindakan ini tidak dapat dibatalkan.
+                        </span>
+                    }
+                    confirmLabel="Ya, Hapus"
+                    processing={isDeleting}
+                    onConfirm={confirmDelete}
+                />
             </div>
         </AppLayout>
     );

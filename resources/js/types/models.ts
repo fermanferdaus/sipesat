@@ -150,7 +150,7 @@ export type AuditLog = {
 export type PickupRecord = {
     id: number;
     application_id: number;
-    handed_over_by: number | { id: number; name: string };
+    handed_over_by: number | { id: number; name: string } | null;
     handed_over_by_user?: { id: number; name: string };
     picked_up_at: string;
     verification_note?: string;

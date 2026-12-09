@@ -1,9 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import { PageHeader } from '@/components/common';
+import { BackLink, PageHeader } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
-import { Button } from '@/components/ui/button';
 import { ServiceForm, type ServiceFormValues } from '@/features/admin';
 import AppLayout from '@/layouts/app-layout';
 import type { Service } from '@/types/models';
@@ -45,23 +43,15 @@ export default function AdminEditService({ service }: Props) {
             <Head title={`Edit Layanan ${service.name} - SIPESAT`} />
 
             <div className="flex-1 space-y-6 p-4 md:p-6 lg:p-8">
+                <BackLink
+                    href="/admin/layanan"
+                    label="Kembali ke Daftar Layanan"
+                />
+
                 <PageHeader
                     eyebrow="Master Data Layanan"
                     title={`Edit: ${service.name}`}
                     description="Perbarui informasi dasar layanan, estimasi biaya, dasar hukum, dan petunjuk pengambilan."
-                    actions={
-                        <Button
-                            asChild
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
-                        >
-                            <Link href="/admin/layanan" className="gap-1.5">
-                                <ArrowLeft className="h-3.5 w-3.5" />
-                                <span>Kembali ke Daftar Layanan</span>
-                            </Link>
-                        </Button>
-                    }
                 />
 
                 <FlashAlert />

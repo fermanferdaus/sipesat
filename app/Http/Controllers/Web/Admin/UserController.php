@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Exceptions\BadRequestException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
@@ -34,6 +35,11 @@ class UserController extends Controller
                 'search' => $request->query('search'),
             ],
         ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('admin/users/create');
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -74,5 +80,22 @@ class UserController extends Controller
             'type' => 'success',
             'message' => 'Pengguna berhasil diperbarui.',
         ]);
+    }
+
+    public function destroy(Request $request, User $pengguna): RedirectResponse
+    {
+        try {
+            $this->userManagementService->deleteUser($pengguna, $request->user());
+
+            return redirect()->route('admin.users.index')->with('flash', [
+                'type' => 'success',
+                'message' => 'Akun pengguna berhasil dihapus.',
+            ]);
+        } catch (BadRequestException $e) {
+            return back()->with('flash', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        }
     }
 }
