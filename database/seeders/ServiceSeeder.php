@@ -163,14 +163,30 @@ class ServiceSeeder extends Seeder
 
             $svc = Service::updateOrCreate(['code' => $serviceData['code']], $serviceData);
 
-            $svc->requirements()->delete();
             foreach ($requirements as $requirement) {
-                $svc->requirements()->create($requirement);
+                $svc->requirements()->updateOrCreate(
+                    ['label' => $requirement['label']],
+                    array_merge([
+                        'description' => null,
+                        'is_required' => true,
+                        'is_online_upload' => false,
+                        'is_physical_document' => false,
+                        'allowed_file_types' => null,
+                        'max_file_size_kb' => null,
+                    ], $requirement),
+                );
             }
 
-            $svc->formFields()->delete();
             foreach ($formFields as $formField) {
-                $svc->formFields()->create($formField);
+                $svc->formFields()->updateOrCreate(
+                    ['field_key' => $formField['field_key']],
+                    array_merge([
+                        'options' => null,
+                        'placeholder' => null,
+                        'help_text' => null,
+                        'is_required' => true,
+                    ], $formField),
+                );
             }
         }
     }

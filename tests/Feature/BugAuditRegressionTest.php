@@ -2,6 +2,8 @@
 
 use App\Config\AppConfig;
 use App\Models\Application;
+use App\Models\ApplicationDocument;
+use App\Models\Notification;
 use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\Service;
@@ -9,9 +11,11 @@ use App\Models\ServiceFormField;
 use App\Models\ServiceRequirement;
 use App\Models\SiteSetting;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -511,4 +515,21 @@ test('form validation messages use clear Indonesian translations instead of raw 
         'email' => 'Alamat email harus berupa alamat email yang valid.',
         'password' => 'Kata sandi minimal 8 karakter.',
     ]);
+});
+
+test('database seeder populates complete sample data idempotently with encrypted documents', function () {
+    Storage::fake('private');
+
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Application::count())->toBe(7)
+        ->and(PickupRecord::count())->toBe(1)
+        ->and(Notification::count())->toBe(7)
+        ->and(User::whereHas('role', fn ($q) => $q->where('code', Role::MASYARAKAT))->count())->toBe(4);
+
+    $doc = ApplicationDocument::firstOrFail();
+    $encryptedContent = Storage::disk('private')->get($doc->storage_path);
+
+    expect(Crypt::decryptString($encryptedContent))->toStartWith('%PDF-1.4');
 });
