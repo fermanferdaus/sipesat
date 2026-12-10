@@ -40,7 +40,7 @@ draft ─▶ pending_verification ─┬─▶ verified ─▶ processing ─┬
     - Masuk menggunakan Google OAuth lalu melengkapi profil identitas kependudukan (NIK, tempat/tanggal lahir, jenis kelamin, alamat, nomor telepon) serta mengunggah dan memotong foto profil (`ProfilePhotoCropDialog`).
     - Mengajukan permohonan baru melalui formulir dinamis sesuai jenis surat dan mengunggah dokumen persyaratan.
     - Memantau status berkas, mencari pengajuan secara instan (auto-search dengan debounce), membatalkan pengajuan melalui modal konfirmasi (`ConfirmModal`), serta mengunggah ulang dokumen jika petugas meminta perbaikan (`needs_correction`).
-    - Mengunduh **Tanda Bukti Pengambilan (PDF)** berformat kop dinas lengkap dengan QR code saat berkas berstatus `ready_for_pickup`.
+    - Mengunduh **Tanda Bukti Pengambilan (PDF)** ringkas dalam 1 halaman berformat kop dinas lengkap dengan QR code verifikasi saat berkas berstatus `ready_for_pickup`.
 
 2. **Petugas Pelayanan Loket**
     - Melihat ringkasan antrean di dashboard petugas.
@@ -65,8 +65,8 @@ draft ─▶ pending_verification ─┬─▶ verified ─▶ processing ─┬
     - Data identitas pemohon pada `user_profiles` (`nik_ciphertext`, `nik_hmac`, `address_ciphertext`, `phone_ciphertext`) disimpan dalam bentuk terenkripsi.
     - Dokumen persyaratan yang diunggah pemohon dienkripsi menggunakan `Crypt::encryptString` dan disimpan di disk `private` (`storage/app/private`), hanya dapat dibuka melalui kontrol otorisasi di `DocumentController`.
 - **Validasi & Konsistensi UI**:
-    - Seluruh input backend divalidasi melalui kelas `FormRequest` di `app/Http/Requests/`.
-    - Aksi destruktif di antarmuka menggunakan komponen `ConfirmModal`, seluruh dialog memakai wrapper `AppModal`, navigasi kembali memakai `BackLink`, dan form tambah/edit dipisahkan ke halaman masing-masing.
+    - Seluruh input backend divalidasi melalui kelas `FormRequest` di `app/Http/Requests/` dengan pesan error bahasa Indonesia penuh (`lang/id/`), termasuk pemetaan label kolom dinamis (`ServiceFormField`) dan berkas persyaratan (`ServiceRequirement`).
+    - Aksi destruktif di antarmuka menggunakan `ConfirmModal`, dialog memakai wrapper `AppModal`, navigasi kembali memakai `BackLink`, judul halaman memakai `PageHeader`, dan form tambah/edit dipisahkan ke halaman masing-masing dengan tata letak responsif mobile/desktop.
 
 ---
 
@@ -113,25 +113,27 @@ sipesat/
 │   └── Traits/                        # ApiResponse trait
 ├── config/                            # Konfigurasi Laravel & sipesat.php (termasuk pembacaan env)
 ├── database/
-│   ├── migrations/                    # Skema 14 tabel inti aplikasi + tabel sesi/cache/jobs Laravel
-│   └── seeders/                       # RoleSeeder, ServiceSeeder, SiteSettingSeeder, AdminUserSeeder
+│   ├── migrations/                    # Skema 14 tabel inti aplikasi + tabel sessions (tabel cache/jobs/reset dibersihkan)
+│   └── seeders/                       # RoleSeeder, ServiceSeeder, SiteSettingSeeder, AdminUserSeeder, DemoDataSeeder
+├── lang/
+│   └── id/                            # Paket translasi bahasa Indonesia (validation, auth, passwords, pagination)
 ├── resources/
-│   ├── css/                           # Entry styling Tailwind CSS v4
+│   ├── css/                           # Entry styling Tailwind CSS v4 (tema light institusional)
 │   └── js/
 │       ├── components/
-│       │   ├── common/                # AppModal, BackLink, ConfirmModal, DocumentPreviewList, PageHeader, Pagination, SearchInput, dll.
-│       │   ├── feedback/              # AlertError, FlashAlert, InputError
-│       │   ├── layout/                # AppShell, AppSidebar, AppHeader, PublicChrome
-│       │   └── ui/                    # Primitif komponen shadcn/ui
+│       │   ├── common/                # AppModal, BackLink, Breadcrumbs, ConfirmModal, DocumentPreviewList, PageHeader, Pagination, SearchInput
+│       │   ├── feedback/              # FlashAlert, InputError
+│       │   ├── layout/                # AppContent, AppLogo, AppShell, AppSidebar, AppSidebarHeader, NavMain, PublicChrome, SidebarUserMenu
+│       │   └── ui/                    # Primitif komponen shadcn/ui yang aktif digunakan
 │       ├── config/                    # Validasi env Zod (env.ts) & queryClient.ts
 │       ├── features/
 │       │   ├── admin/                 # Form service, requirement, form-field, user, report summary & PDF laporan
-│       │   ├── applications/          # Timeline status, resubmit form, modal syarat, PDF tanda bukti + QR
+│       │   ├── applications/          # Timeline status, resubmit form, modal syarat, PDF tanda bukti 1 halaman + QR
 │       │   ├── landing/               # Hero, katalog layanan, detail syarat, workflow & FAQ
 │       │   ├── profile/               # Form identitas, ubah password, kartu & crop foto profil
 │       │   └── staff/                 # Identitas pemohon, action panel, riwayat status, BarcodeScannerDialog
-│       ├── hooks/                     # useDebouncedValue, useInertiaSearch, useFlashToast, useAppearance, dll.
-│       ├── layouts/                   # AppLayout (sidebar/header layout)
+│       ├── hooks/                     # useAppearance (tema light), useCurrentUrl, useDebouncedValue, useFlashToast, useInertiaSearch, useMobile
+│       ├── layouts/                   # AppLayout (app-sidebar-layout)
 │       ├── pages/
 │       │   ├── admin/                 # dashboard, reports, requirements (index/create/edit), form-fields (create/edit), services, settings, users
 │       │   ├── applications/          # index, select-service, create, show
@@ -197,7 +199,7 @@ Login masyarakat menggunakan **Google OAuth 2.0** melalui Laravel Socialite (`GO
 
 > **Catatan:**
 >
-> - Pada `config/services.php`, placeholder `${APP_URL}` di `GOOGLE_REDIRECT_URL` otomatis diganti dengan nilai `APP_URL` saat runtime, sehingga tidak akan terkirim mentah ke Google.
+> - Pada `config/services.php`, placeholder `${APP_URL}` di `GOOGLE_REDIRECT_URL` otomatis diganti dengan nilai `APP_URL` saat runtime (atau gunakan path relatif `/auth/google/callback` seperti bawaan `.env.example`), sehingga tidak akan terkirim mentah ke Google.
 > - Gunakan `http://localhost:8000` (bukan `127.0.0.1`) saat mengakses portal publik bila Authorized redirect URI hanya didaftarkan untuk `localhost:8000`.
 > - Jangan pernah menyimpan `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` asli ke repositori Git.
 
@@ -231,8 +233,8 @@ APP_DEBUG=true
 APP_URL=http://localhost:8000
 INTERNAL_PORT=8001
 
-# Opsional: gunakan subdomain lokal jika ingin mengakses portal internal lewat port 8000
-# INTERNAL_DOMAIN=admin.localhost
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
 
 DB_CONNECTION=sqlite
 # Atau jika memakai MySQL / MariaDB lokal:
@@ -245,7 +247,7 @@ DB_CONNECTION=sqlite
 
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URL="${APP_URL}/auth/google/callback"
+GOOGLE_REDIRECT_URL=/auth/google/callback
 ```
 
 ### 3. Inisialisasi Key, Database, Seeder, dan Storage
@@ -256,7 +258,7 @@ php artisan migrate --seed
 php artisan storage:link
 ```
 
-Perintah `php artisan migrate --seed` akan membuat tabel database sekaligus mengisi data awal `RoleSeeder`, `ServiceSeeder`, `SiteSettingSeeder`, dan `AdminUserSeeder`. Untuk menyiapkan akun admin awal sesuai kebutuhan lingkungan lokal Anda tanpa menaruh kredensial di repository, atur variabel `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, dan `ADMIN_SEED_PASSWORD` di `.env` lalu jalankan:
+Perintah `php artisan migrate --seed` akan membuat tabel database sekaligus mengisi data awal (`RoleSeeder`, `ServiceSeeder`, `SiteSettingSeeder`, `AdminUserSeeder`) dan data sampel lengkap lokal (`DemoDataSeeder`: akun pemohon contoh, profil kependudukan terenkripsi, pengajuan lintas status, berkas PDF terenkripsi, riwayat status, notifikasi, serta catatan penyerahan). Untuk menyiapkan akun admin awal sesuai kebutuhan lingkungan lokal Anda tanpa menaruh kredensial di repository, atur variabel `ADMIN_SEED_NAME`, `ADMIN_SEED_EMAIL`, dan `ADMIN_SEED_PASSWORD` di `.env` lalu jalankan:
 
 ```bash
 php artisan app:bootstrap-data
@@ -273,18 +275,31 @@ composer run dev
 Di environment `local`, `AppServiceProvider` otomatis mendaftarkan server portal internal pada port `INTERNAL_PORT` (`DevCommands`), sehingga `composer run dev` menyalakan empat proses sekaligus:
 
 1. `server`: `php artisan serve` → portal publik (`http://localhost:8000`)
-2. `internal`: `php artisan serve --port=8001` → portal internal (`http://localhost:8001/login`)
+2. `internal`: `php artisan serve --port=8001` → portal internal (`http://admin.localhost:8001`)
 3. `queue`: `php artisan queue:listen --tries=1 --timeout=0`
 4. `vite`: `npm run dev` (HMR aset frontend)
 
-Akses melalui browser:
+### 5. Cara Mengakses Portal Pemohon, Petugas, dan Admin di Local
 
-- **Portal Masyarakat (Publik & Login Google)**: `http://localhost:8000`
-- **Portal Petugas & Admin (Internal)**: `http://localhost:8001/login`
+SIPESAT memisahkan akses rute berdasarkan kanal portal melalui `PortalContext` (`EnsurePortalChannel`), sehingga portal pemohon dan portal admin/petugas diakses lewat alamat berbeda:
 
-Jika lebih memilih mengakses portal internal memakai domain lokal tanpa port `8001`, set `INTERNAL_DOMAIN=admin.localhost` di `.env` (pastikan domain tersebut mengarah ke `127.0.0.1` pada sistem operasi Anda) lalu buka `http://admin.localhost:8000/login`.
+| Peran                | URL Akses Local                    | Port Default             | Metode Login                         | Halaman Utama Setelah Login                               |
+| :------------------- | :--------------------------------- | :----------------------- | :----------------------------------- | :-------------------------------------------------------- |
+| Masyarakat (Pemohon) | `http://localhost:8000`            | `8000`                   | Google OAuth (`Masuk dengan Google`) | `/dashboard`, `/pengajuan`, `/profil`                     |
+| Petugas Pelayanan    | `http://admin.localhost:8001`      | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/petugas/dashboard`, `/petugas/pengajuan`                |
+| Administrator        | `http://admin.localhost:8001`      | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/admin/dashboard`, `/admin/layanan`, `/admin/pengguna`   |
 
-_(Alternatif tanpa `composer run dev`, jalankan di terminal terpisah: `php artisan serve`, `php artisan serve --port=8001`, dan `npm run dev`.)_
+Hal yang perlu diperhatikan saat mengakses di local:
+
+1. **Halaman login masing-masing**:
+    - Pemohon membuka `http://localhost:8000` (atau langsung `http://localhost:8000/login`).
+    - Petugas dan Admin membuka `http://admin.localhost:8001` (atau langsung `http://admin.localhost:8001/login`).
+2. **Pemisahan rute antar kanal**:
+    - Mengakses `/admin/*` atau `/petugas/*` melalui `http://localhost:8000` akan mengembalikan `404` karena bukan kanal internal.
+    - Mengakses `/auth/google` atau `/pengajuan/buat` melalui `http://admin.localhost:8001` akan mengembalikan `404` karena rute tersebut khusus kanal publik pemohon.
+3. **Sesi terpisah otomatis**: mengakses pemohon di `localhost:8000` dan admin/petugas di `admin.localhost:8001` memisahkan cookie session berdasarkan hostname, sehingga Anda dapat login keduanya secara bersamaan di satu browser tanpa saling menimpa.
+4. **Jangan gunakan IP `127.0.0.1` langsung**: selalu akses melalui `localhost:8000` dan `admin.localhost:8001`.
+5. **Akun login internal**: atur melalui `ADMIN_SEED_*` + `php artisan app:bootstrap-data`, menu **Kelola Pengguna** di dashboard admin, atau akun bawaan hasil seeder di `database/seeders/AdminUserSeeder.php`.
 
 > **Catatan Database Sesi:** `SESSION_DRIVER=database` aktif secara default. Jika menjalankan `php artisan db:wipe`, segera jalankan ulang `php artisan migrate --seed`.
 

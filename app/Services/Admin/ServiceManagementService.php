@@ -8,7 +8,6 @@ use App\Models\ServiceFormField;
 use App\Models\ServiceRequirement;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 
 class ServiceManagementService
 {
@@ -23,15 +22,6 @@ class ServiceManagementService
         }
 
         return $query->paginate($perPage);
-    }
-
-    public function getActiveServices(): Collection
-    {
-        return Service::active()
-            ->with(['requirements' => fn ($q) => $q->orderBy('sort_order')])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
     }
 
     public function getServiceWithDetails(Service $service): Service

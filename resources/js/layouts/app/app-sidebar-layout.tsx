@@ -11,12 +11,9 @@ export default function AppSidebarLayout({
     breadcrumbs = [],
 }: AppLayoutProps) {
     return (
-        <AppShell variant="sidebar">
+        <AppShell>
             <AppSidebar />
-            <AppContent
-                variant="sidebar"
-                className="min-w-0 overflow-x-clip bg-slate-50"
-            >
+            <AppContent className="min-w-0 overflow-x-clip bg-slate-50">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {children}
             </AppContent>

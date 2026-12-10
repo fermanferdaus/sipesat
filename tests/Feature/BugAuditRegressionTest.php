@@ -2,6 +2,8 @@
 
 use App\Config\AppConfig;
 use App\Models\Application;
+use App\Models\ApplicationDocument;
+use App\Models\Notification;
 use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\Service;
@@ -9,9 +11,11 @@ use App\Models\ServiceFormField;
 use App\Models\ServiceRequirement;
 use App\Models\SiteSetting;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -459,4 +463,73 @@ test('admin can delete petugas and pemohon accounts cleanly while self and admin
 
     expect(User::find($admin->id))->not->toBeNull()
         ->and(User::find($otherAdmin->id))->not->toBeNull();
+});
+
+test('form validation messages use clear Indonesian translations instead of raw keys or English text', function () {
+    $pemohon = User::create([
+        'role_id' => Role::where('code', Role::MASYARAKAT)->firstOrFail()->id,
+        'name' => 'Pemohon Validasi',
+        'email' => 'validasi.pemohon@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $response = $this->actingAs($pemohon)
+        ->from('/profil')
+        ->patch('/profil', [
+            'full_name' => '',
+            'nik' => '1111111111111',
+            'birth_place' => 'Panaragan',
+            'birth_date' => now()->addDay()->toDateString(),
+            'gender' => 'invalid',
+            'address' => 'Jl. Poros',
+            'phone' => 'abc###',
+        ]);
+
+    $response->assertRedirect('/profil')
+        ->assertSessionHasErrors([
+            'full_name' => 'Nama lengkap wajib diisi.',
+            'nik' => 'NIK harus terdiri dari 16 digit angka.',
+            'birth_date' => 'Tanggal lahir harus sebelum hari ini.',
+            'gender' => 'Pilihan jenis kelamin tidak valid.',
+            'phone' => 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, -, atau tanda kurung.',
+        ]);
+
+    $internalHost = 'localhost:'.config('app.internal_port');
+    $admin = User::create([
+        'role_id' => Role::where('code', Role::ADMIN)->firstOrFail()->id,
+        'name' => 'Admin Validasi',
+        'email' => 'validasi.admin@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $adminResponse = $this->actingAs($admin)
+        ->from("http://{$internalHost}/admin/pengguna/create")
+        ->post("http://{$internalHost}/admin/pengguna", [
+            'name' => 'Test User',
+            'email' => 'bukan-email',
+            'password' => '123',
+            'role' => 'petugas',
+        ]);
+
+    $adminResponse->assertSessionHasErrors([
+        'email' => 'Alamat email harus berupa alamat email yang valid.',
+        'password' => 'Kata sandi minimal 8 karakter.',
+    ]);
+});
+
+test('database seeder populates complete sample data idempotently with encrypted documents', function () {
+    Storage::fake('private');
+
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Application::count())->toBe(7)
+        ->and(PickupRecord::count())->toBe(1)
+        ->and(Notification::count())->toBe(7)
+        ->and(User::whereHas('role', fn ($q) => $q->where('code', Role::MASYARAKAT))->count())->toBe(4);
+
+    $doc = ApplicationDocument::firstOrFail();
+    $encryptedContent = Storage::disk('private')->get($doc->storage_path);
+
+    expect(Crypt::decryptString($encryptedContent))->toStartWith('%PDF-1.4');
 });

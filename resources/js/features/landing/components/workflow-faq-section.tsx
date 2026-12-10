@@ -109,7 +109,7 @@ export function WorkflowFaqSection({
                 className="w-full scroll-mt-20 bg-white px-6 py-20 sm:py-24 lg:px-16 xl:px-24"
             >
                 <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-                    <div className="lg:sticky lg:top-28 lg:self-start">
+                    <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
                         <p className={eyebrowClass}>FAQ</p>
                         <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                             Hal yang sering
@@ -190,50 +190,52 @@ export function WorkflowFaqSection({
                     </div>
 
                     <div className="mt-10 grid gap-5 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
                             <div className="flex items-center gap-3">
-                                <MapPin className="h-5 w-5 text-blue-600" />
+                                <MapPin className="h-5 w-5 shrink-0 text-blue-600" />
                                 <h3 className="text-base font-bold text-slate-900">
                                     Alamat & Jam Layanan
                                 </h3>
                             </div>
-                            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            <p className="mt-4 text-sm leading-relaxed break-words text-slate-600">
                                 {contact?.address ||
                                     'Polres Tulang Bawang Barat, Lampung'}
                             </p>
                             <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-sm">
                                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                                <p className="text-slate-600">
+                                <p className="min-w-0 break-words text-slate-600">
                                     {contact?.hours ||
                                         'Senin–Jumat, 08.00–15.00 WIB'}
                                 </p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl bg-blue-600 p-7 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="min-w-0 rounded-2xl bg-blue-600 p-5 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
                             <div className="flex items-center gap-3">
-                                <Phone className="h-5 w-5" />
+                                <Phone className="h-5 w-5 shrink-0" />
                                 <h3 className="text-base font-bold">
                                     Kontak & Pengaduan
                                 </h3>
                             </div>
                             <div className="mt-4 space-y-3 text-sm">
-                                <div className="flex items-center justify-between gap-4">
-                                    <span className="text-blue-100">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                    <span className="shrink-0 text-blue-100">
                                         Telepon layanan
                                     </span>
-                                    <span className="font-semibold">
+                                    <span className="min-w-0 font-semibold break-words">
                                         {contact?.phone || '-'}
                                     </span>
                                 </div>
-                                <div className="flex items-center justify-between gap-4 border-t border-white/15 pt-3">
-                                    <span className="text-blue-100">Email</span>
-                                    <span className="font-semibold">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-3">
+                                    <span className="shrink-0 text-blue-100">
+                                        Email
+                                    </span>
+                                    <span className="min-w-0 font-semibold break-all">
                                         {contact?.email || '-'}
                                     </span>
                                 </div>
-                                <div className="flex items-center justify-between gap-4 border-t border-white/15 pt-3">
-                                    <span className="text-blue-100">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/15 pt-3">
+                                    <span className="shrink-0 text-blue-100">
                                         Darurat (24 jam)
                                     </span>
                                     <span className="font-bold">110</span>

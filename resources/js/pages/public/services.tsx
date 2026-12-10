@@ -44,7 +44,7 @@ export default function Services({ services, contact }: Props) {
     const { auth } = usePage().props;
 
     return (
-        <div className="min-h-screen bg-white text-slate-900 antialiased">
+        <div className="min-h-screen w-full overflow-x-clip bg-white text-slate-900 antialiased">
             <Head title="Katalog Layanan Surat — SIPESAT Polres Tulang Bawang Barat" />
 
             <PublicTopBar />

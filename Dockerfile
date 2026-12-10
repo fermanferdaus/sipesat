@@ -79,6 +79,7 @@ COPY --from=builder /var/www/html/app ./app
 COPY --from=builder /var/www/html/bootstrap ./bootstrap
 COPY --from=builder /var/www/html/config ./config
 COPY --from=builder /var/www/html/database ./database
+COPY --from=builder /var/www/html/lang ./lang
 COPY --from=builder /var/www/html/public ./public
 COPY --from=builder /var/www/html/resources/views ./resources/views
 COPY --from=builder /var/www/html/routes ./routes

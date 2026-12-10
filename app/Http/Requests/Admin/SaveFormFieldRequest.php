@@ -69,4 +69,15 @@ class SaveFormFieldRequest extends BaseRequest
             'sort_order' => ['integer', 'min:0'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'field_key.regex' => 'Kode kolom hanya boleh berisi huruf kecil, angka, dan garis bawah (_).',
+            'options.required_if' => 'Pilihan opsi wajib diisi jika tipe kolom adalah Pilihan (Dropdown).',
+        ];
+    }
 }

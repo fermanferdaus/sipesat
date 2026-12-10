@@ -120,7 +120,7 @@ export function ServicesCatalogSection({ services, isAuthenticated }: Props) {
                             return (
                                 <div
                                     key={service.id}
-                                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40"
+                                    className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-600/40 sm:p-7"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">

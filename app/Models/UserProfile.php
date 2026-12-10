@@ -43,14 +43,4 @@ class UserProfile extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    public function getMaskedNik(): string
-    {
-        $nik = decrypt($this->nik_ciphertext);
-        if (strlen($nik) < 6) {
-            return str_repeat('*', strlen($nik));
-        }
-
-        return substr($nik, 0, 4).str_repeat('*', strlen($nik) - 6).substr($nik, -2);
-    }
 }

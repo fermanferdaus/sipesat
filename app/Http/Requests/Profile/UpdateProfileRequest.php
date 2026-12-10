@@ -24,4 +24,15 @@ class UpdateProfileRequest extends BaseRequest
             'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+()\s-]+$/'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'birth_date.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, tanda +, -, atau tanda kurung.',
+        ];
+    }
 }

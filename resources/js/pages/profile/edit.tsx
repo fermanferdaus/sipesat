@@ -62,14 +62,16 @@ export default function ProfileEdit({ profile }: Props) {
                 <FlashAlert />
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="space-y-6 lg:col-span-2">
+                    <div className="order-2 space-y-6 lg:order-1 lg:col-span-2">
                         {isInternal ? (
                             <ProfilePasswordForm />
                         ) : (
                             <ProfileIdentityForm profile={profile} />
                         )}
                     </div>
-                    <ProfilePhotoCard />
+                    <div className="order-1 lg:order-2">
+                        <ProfilePhotoCard />
+                    </div>
                 </div>
             </div>
         </AppLayout>
