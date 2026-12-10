@@ -135,18 +135,6 @@ export type StatusHistory = {
     created_at: string;
 };
 
-export type AuditLog = {
-    id: number;
-    actor_user_id?: number;
-    actor?: { id: number; name: string; email?: string };
-    action: string;
-    entity_type: string;
-    entity_id?: number;
-    metadata?: Record<string, unknown>;
-    ip_address?: string;
-    created_at: string;
-};
-
 export type PickupRecord = {
     id: number;
     application_id: number;
@@ -166,12 +154,6 @@ export type Notification = {
     message: string;
     read_at?: string;
     created_at: string;
-};
-
-export type SiteSetting = {
-    id: number;
-    key: string;
-    value?: string;
 };
 
 export type FAQ = {

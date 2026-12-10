@@ -64,9 +64,4 @@ class Service extends Model
     {
         return $query->where('publication_status', 'active');
     }
-
-    public function scopePublished(Builder $query): Builder
-    {
-        return $query->whereIn('publication_status', ['active']);
-    }
 }

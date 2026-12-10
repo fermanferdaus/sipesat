@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'nik_encryption_key' => config('app.key'),
     'nik_hmac_key' => config('app.key'),
     'max_upload_size_kb' => 5120,
     'allowed_file_types' => ['pdf', 'jpg', 'jpeg', 'png'],
