@@ -9,9 +9,28 @@ use Illuminate\Validation\Rule;
 
 class CreateApplicationRequest extends BaseRequest
 {
+    private ?Service $resolvedService = null;
+
+    private bool $serviceResolved = false;
+
     public function authorize(): bool
     {
         return true;
+    }
+
+    private function resolveService(): ?Service
+    {
+        if (! $this->serviceResolved) {
+            $serviceCode = $this->input('service_code');
+            $this->resolvedService = is_string($serviceCode) && $serviceCode !== ''
+                ? Service::where('code', $serviceCode)
+                    ->with(['formFields', 'requirements'])
+                    ->first()
+                : null;
+            $this->serviceResolved = true;
+        }
+
+        return $this->resolvedService;
     }
 
     /** @return array<string, array<int, mixed>> */
@@ -20,12 +39,7 @@ class CreateApplicationRequest extends BaseRequest
         $maxSize = AppConfig::getMaxUploadSizeKb();
         $allowedTypes = implode(',', AppConfig::getAllowedFileTypes());
 
-        $serviceCode = $this->input('service_code');
-        $service = is_string($serviceCode) && $serviceCode !== ''
-            ? Service::where('code', $serviceCode)
-                ->with(['formFields', 'requirements'])
-                ->first()
-            : null;
+        $service = $this->resolveService();
 
         $effectiveMaxSize = $service
             ? max($maxSize, (int) ($service->requirements->max('max_file_size_kb') ?? 0))
@@ -78,5 +92,47 @@ class CreateApplicationRequest extends BaseRequest
         }
 
         return $rules;
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        $attributes = [];
+        $service = $this->resolveService();
+
+        if (! $service) {
+            return $attributes;
+        }
+
+        foreach ($service->formFields as $field) {
+            $attributes["form_data.{$field->field_key}"] = $field->label;
+        }
+
+        foreach ($service->requirements as $requirement) {
+            if ($requirement->is_online_upload) {
+                $attributes["documents.{$requirement->id}"] = "berkas {$requirement->label}";
+            }
+        }
+
+        return $attributes;
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        $messages = [];
+        $service = $this->resolveService();
+
+        if (! $service) {
+            return $messages;
+        }
+
+        foreach ($service->formFields as $field) {
+            if ($field->field_type === 'checkbox' && $field->is_required) {
+                $messages["form_data.{$field->field_key}.in"] = "{$field->label} wajib dicentang.";
+            }
+        }
+
+        return $messages;
     }
 }

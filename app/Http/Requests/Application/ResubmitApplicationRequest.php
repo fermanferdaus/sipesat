@@ -31,4 +31,30 @@ class ResubmitApplicationRequest extends BaseRequest
             'documents.*' => ['nullable', 'file', "max:{$effectiveMaxSize}", "mimes:{$allowedTypes}"],
         ];
     }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        $attributes = [];
+        $application = $this->route('application');
+
+        if (! $application instanceof Application) {
+            return $attributes;
+        }
+
+        $service = $application->service;
+        $service->loadMissing(['formFields', 'requirements']);
+
+        foreach ($service->formFields as $field) {
+            $attributes["form_data.{$field->field_key}"] = $field->label;
+        }
+
+        foreach ($service->requirements as $requirement) {
+            if ($requirement->is_online_upload) {
+                $attributes["documents.{$requirement->id}"] = "berkas {$requirement->label}";
+            }
+        }
+
+        return $attributes;
+    }
 }

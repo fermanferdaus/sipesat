@@ -85,7 +85,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return $envelope(
-                'Validation failed. Please check the errors field for details.',
+                'Validasi gagal. Periksa kembali data yang Anda masukkan.',
                 422,
                 $e->errors(),
             );
@@ -97,7 +97,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return $envelope(
-                'Authentication required. Please sign in or provide a valid authorization token.',
+                'Autentikasi diperlukan. Silakan masuk atau sertakan token otorisasi yang valid.',
                 401,
             );
         });
@@ -108,7 +108,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return $envelope(
-                'The requested resource was not found.',
+                'Data yang diminta tidak ditemukan.',
                 404,
             );
         });

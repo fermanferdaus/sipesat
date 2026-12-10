@@ -31,4 +31,15 @@ class UpdatePasswordRequest extends BaseRequest
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'password' => 'kata sandi baru',
+            'password_confirmation' => 'konfirmasi kata sandi baru',
+        ];
+    }
 }
