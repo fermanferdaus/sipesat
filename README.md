@@ -283,11 +283,11 @@ Di environment `local`, `AppServiceProvider` otomatis mendaftarkan server portal
 
 SIPESAT memisahkan akses rute berdasarkan kanal portal melalui `PortalContext` (`EnsurePortalChannel`), sehingga portal pemohon dan portal admin/petugas diakses lewat alamat berbeda:
 
-| Peran                | URL Akses Local                    | Port Default             | Metode Login                         | Halaman Utama Setelah Login                               |
-| :------------------- | :--------------------------------- | :----------------------- | :----------------------------------- | :-------------------------------------------------------- |
-| Masyarakat (Pemohon) | `http://localhost:8000`            | `8000`                   | Google OAuth (`Masuk dengan Google`) | `/dashboard`, `/pengajuan`, `/profil`                     |
-| Petugas Pelayanan    | `http://admin.localhost:8001`      | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/petugas/dashboard`, `/petugas/pengajuan`                |
-| Administrator        | `http://admin.localhost:8001`      | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/admin/dashboard`, `/admin/layanan`, `/admin/pengguna`   |
+| Peran                | URL Akses Local               | Port Default             | Metode Login                         | Halaman Utama Setelah Login                             |
+| :------------------- | :---------------------------- | :----------------------- | :----------------------------------- | :------------------------------------------------------ |
+| Masyarakat (Pemohon) | `http://localhost:8000`       | `8000`                   | Google OAuth (`Masuk dengan Google`) | `/dashboard`, `/pengajuan`, `/profil`                   |
+| Petugas Pelayanan    | `http://admin.localhost:8001` | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/petugas/dashboard`, `/petugas/pengajuan`              |
+| Administrator        | `http://admin.localhost:8001` | `8001` (`INTERNAL_PORT`) | Email & Kata Sandi Internal          | `/admin/dashboard`, `/admin/layanan`, `/admin/pengguna` |
 
 Hal yang perlu diperhatikan saat mengakses di local:
 
