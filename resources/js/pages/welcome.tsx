@@ -40,7 +40,7 @@ export default function Welcome({ services, faqs, contact }: Props) {
     );
 
     return (
-        <div className="min-h-screen w-full bg-white text-slate-900 antialiased">
+        <div className="min-h-screen w-full overflow-x-clip bg-white text-slate-900 antialiased">
             <Head title="SIPESAT — Pelayanan Surat Online Polres Tulang Bawang Barat" />
 
             <PublicTopBar />

@@ -20,7 +20,7 @@ type FooterContact = {
 
 export function PublicTopBar() {
     return (
-        <div className="w-full bg-slate-950 px-6 py-2.5 font-mono text-[11px] text-slate-400 sm:px-10 lg:px-16">
+        <div className="w-full bg-slate-950 px-4 py-2.5 font-mono text-[11px] text-slate-400 sm:px-10 lg:px-16">
             <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-1.5 sm:flex-row">
                 <p className="text-center tracking-wide sm:text-left">
                     <span className="font-bold text-white">
@@ -54,7 +54,7 @@ export function PublicNav({ links }: { links?: NavLink[] }) {
 
     return (
         <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
-            <div className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between px-6 py-3 sm:px-10 lg:px-16">
+            <div className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-10 lg:px-16">
                 <Link href="/" className="flex items-center gap-3">
                     <img
                         src="/logo-polri.svg"
@@ -193,13 +193,15 @@ export function PublicFooter({
                         <p className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
                             Kontak
                         </p>
-                        <ul className="mt-4 space-y-2.5 text-sm">
+                        <ul className="mt-4 space-y-2.5 text-sm break-words">
                             <li>
                                 {contact?.address ||
                                     'Polres Tulang Bawang Barat, Lampung'}
                             </li>
                             <li>{contact?.phone || '-'}</li>
-                            <li>{contact?.email || '-'}</li>
+                            <li className="break-all">
+                                {contact?.email || '-'}
+                            </li>
                             <li>
                                 Darurat 24 jam:{' '}
                                 <span className="font-bold text-white">

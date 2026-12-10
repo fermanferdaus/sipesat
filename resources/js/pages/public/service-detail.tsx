@@ -28,7 +28,7 @@ export default function ServiceDetail({ service, services, contact }: Props) {
     const applyUrl = auth?.user ? `/pengajuan/buat/${service.code}` : '/login';
 
     return (
-        <div className="min-h-screen bg-white text-slate-900 antialiased">
+        <div className="min-h-screen w-full overflow-x-clip bg-white text-slate-900 antialiased">
             <Head
                 title={`${service.name} — SIPESAT Polres Tulang Bawang Barat`}
             />
