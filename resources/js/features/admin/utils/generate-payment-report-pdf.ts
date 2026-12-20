@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { formatPaymentMethodLabel } from '@/types/models';
 import { formatDateIndo, loadImageAsDataUrl } from './generate-report-pdf';
 
 export type PaymentReportExportItem = {
@@ -21,13 +22,6 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
     pending: 'Menunggu Pembayaran',
     expired: 'Kedaluwarsa',
     failed: 'Gagal',
-};
-
-const METHOD_LABELS: Record<string, string> = {
-    QRIS: 'QRIS',
-    VIRTUAL_ACCOUNT: 'Virtual Account',
-    EWALLET: 'E-Wallet',
-    OVER_THE_COUNTER: 'Gerai Retail',
 };
 
 type GeneratePaymentReportPdfParams = {
@@ -183,13 +177,10 @@ export async function generatePaymentReportPdf({
                       .replace(':', '.')
                 : '-';
 
-        const methodText =
-            [
-                METHOD_LABELS[p.payment_method] ?? p.payment_method,
-                p.payment_channel,
-            ]
-                .filter((v) => v && v !== '-')
-                .join(' / ') || '-';
+        const methodText = formatPaymentMethodLabel(
+            p.payment_method === '-' ? null : p.payment_method,
+            p.payment_channel === '-' ? null : p.payment_channel,
+        );
 
         return [
             index + 1,

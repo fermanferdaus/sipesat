@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\BadRequestException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Application\CreateApplicationRequest;
 use App\Http\Requests\Application\ResubmitApplicationRequest;
 use App\Http\Requests\Application\UploadDocumentRequest;
 use App\Models\Application;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Services\Application\ApplicationService;
 use App\Services\Application\DocumentService;
+use App\Services\Payment\MidtransService;
 use App\Services\Profile\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +25,7 @@ class ApplicationController extends Controller
         private readonly ApplicationService $applicationService,
         private readonly DocumentService $documentService,
         private readonly ProfileService $profileService,
+        private readonly MidtransService $midtransService,
     ) {}
 
     public function index(Request $request): Response
@@ -116,6 +120,24 @@ class ApplicationController extends Controller
             'statusHistories' => fn ($q) => $q->with('actor:id,name'),
             'latestPayment',
         ]);
+
+        if (
+            $application->status === Application::STATUS_AWAITING_PAYMENT &&
+            $application->latestPayment instanceof Payment &&
+            $application->latestPayment->status === Payment::STATUS_PENDING &&
+            $application->latestPayment->payment_request_id
+        ) {
+            try {
+                $this->midtransService->syncPaymentStatus($application->latestPayment);
+                $application->refresh()->load([
+                    'service' => fn ($q) => $q->with(['formFields', 'requirements']),
+                    'documents.requirement:id,label',
+                    'statusHistories' => fn ($q) => $q->with('actor:id,name'),
+                    'latestPayment',
+                ]);
+            } catch (BadRequestException) {
+            }
+        }
 
         return Inertia::render('applications/show', [
             'application' => $application,

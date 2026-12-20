@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
 import {
     AlertCircle,
     CheckCircle2,
@@ -9,7 +9,7 @@ import {
     RotateCcw,
     Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     BackLink,
     ConfirmModal,
@@ -24,6 +24,7 @@ import {
 } from '@/features/applications';
 import AppLayout from '@/layouts/app-layout';
 import {
+    formatPaymentMethodLabel,
     STATUS_LABELS,
     type Application,
     type ApplicationStatus,
@@ -60,6 +61,25 @@ export default function ShowApplication({ application, profile }: Props) {
         application.status === 'picked_up';
     const latestPayment = application.latest_payment;
     const isAwaitingPayment = application.status === 'awaiting_payment';
+
+    const { start: startPaymentPoll, stop: stopPaymentPoll } = usePoll(
+        5000,
+        { only: ['application'] },
+        { autoStart: false },
+    );
+
+    useEffect(() => {
+        if (isAwaitingPayment && latestPayment?.status === 'pending') {
+            startPaymentPoll();
+            return () => stopPaymentPoll();
+        }
+        stopPaymentPoll();
+    }, [
+        isAwaitingPayment,
+        latestPayment?.status,
+        startPaymentPoll,
+        stopPaymentPoll,
+    ]);
 
     const handleSyncPayment = () => {
         router.post(
@@ -189,13 +209,10 @@ export default function ShowApplication({ application, profile }: Props) {
                                     <p className="text-xs text-slate-600">
                                         Dibayar melalui{' '}
                                         <strong className="text-slate-900">
-                                            {[
+                                            {formatPaymentMethodLabel(
                                                 latestPayment.payment_method,
                                                 latestPayment.payment_channel,
-                                            ]
-                                                .filter(Boolean)
-                                                .join(' • ') ||
-                                                'Pembayaran Online'}
+                                            )}
                                         </strong>
                                         {latestPayment.paid_at
                                             ? ` pada ${new Date(

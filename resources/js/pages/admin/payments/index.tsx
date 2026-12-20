@@ -30,7 +30,12 @@ import {
 import { useInertiaSearch } from '@/hooks';
 import AppLayout from '@/layouts/app-layout';
 import { unwrapData } from '@/lib/utils';
-import type { LaravelPaginator, Payment } from '@/types/models';
+import {
+    PAYMENT_CHANNEL_LABELS,
+    PAYMENT_METHOD_LABELS,
+    type LaravelPaginator,
+    type Payment,
+} from '@/types/models';
 
 type PaymentRow = Payment & {
     application?: {
@@ -546,15 +551,25 @@ export default function AdminPaymentsIndex({
                                                 </td>
                                                 <td className="px-5 py-3.5">
                                                     <p className="font-semibold text-slate-800">
-                                                        {METHOD_LABELS[
-                                                            payment.payment_method ??
-                                                                ''
-                                                        ] ??
-                                                            payment.payment_method ??
+                                                        {(payment.payment_channel &&
+                                                            PAYMENT_CHANNEL_LABELS[
+                                                                payment
+                                                                    .payment_channel
+                                                            ]) ||
+                                                            (payment.payment_method &&
+                                                                PAYMENT_METHOD_LABELS[
+                                                                    payment
+                                                                        .payment_method
+                                                                ]) ||
+                                                            payment.payment_method ||
                                                             '-'}
                                                     </p>
-                                                    <p className="font-mono text-[11px] text-slate-500">
-                                                        {payment.payment_channel ??
+                                                    <p className="text-[11px] text-slate-500">
+                                                        {(payment.payment_method &&
+                                                            PAYMENT_METHOD_LABELS[
+                                                                payment
+                                                                    .payment_method
+                                                            ]) ??
                                                             ''}
                                                     </p>
                                                 </td>

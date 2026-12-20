@@ -33,6 +33,39 @@ export const STATUS_COLORS: Record<ApplicationStatus, string> = {
     rejected: 'bg-red-100 text-red-700',
 };
 
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+    QRIS: 'QRIS',
+    VIRTUAL_ACCOUNT: 'Virtual Account',
+    EWALLET: 'E-Wallet',
+    OVER_THE_COUNTER: 'Gerai Retail',
+};
+
+export const PAYMENT_CHANNEL_LABELS: Record<string, string> = {
+    QRIS: 'QRIS',
+    BCA_VIRTUAL_ACCOUNT: 'BCA Virtual Account',
+    BNI_VIRTUAL_ACCOUNT: 'BNI Virtual Account',
+    BRI_VIRTUAL_ACCOUNT: 'BRI Virtual Account',
+    MANDIRI_VIRTUAL_ACCOUNT: 'Mandiri Bill Payment',
+    PERMATA_VIRTUAL_ACCOUNT: 'Permata Virtual Account',
+    GOPAY: 'GoPay',
+    SHOPEEPAY: 'ShopeePay',
+    ALFAMART: 'Alfamart / Alfamidi',
+    INDOMARET: 'Indomaret',
+};
+
+export function formatPaymentMethodLabel(
+    method?: string | null,
+    channel?: string | null,
+): string {
+    if (channel && PAYMENT_CHANNEL_LABELS[channel]) {
+        return PAYMENT_CHANNEL_LABELS[channel];
+    }
+    if (method && PAYMENT_METHOD_LABELS[method]) {
+        return PAYMENT_METHOD_LABELS[method];
+    }
+    return channel || method || 'Pembayaran Online';
+}
+
 export type Role = {
     id: number;
     code: string;

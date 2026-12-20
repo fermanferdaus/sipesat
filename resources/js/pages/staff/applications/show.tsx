@@ -14,6 +14,7 @@ import {
 } from '@/features/staff';
 import AppLayout from '@/layouts/app-layout';
 import {
+    formatPaymentMethodLabel,
     STATUS_LABELS,
     type Application,
     type ApplicationStatus,
@@ -146,7 +147,7 @@ export default function StaffShowApplication({
                                 >
                                     {application.latest_payment.status ===
                                     'paid'
-                                        ? `Lunas • Rp ${application.latest_payment.amount.toLocaleString('id-ID')} (${[application.latest_payment.payment_method, application.latest_payment.payment_channel].filter(Boolean).join(' ') || 'Xendit'})`
+                                        ? `Lunas • Rp ${application.latest_payment.amount.toLocaleString('id-ID')} (${formatPaymentMethodLabel(application.latest_payment.payment_method, application.latest_payment.payment_channel)})`
                                         : `Menunggu Pembayaran • Rp ${application.latest_payment.amount.toLocaleString('id-ID')}`}
                                 </span>
                             ) : (

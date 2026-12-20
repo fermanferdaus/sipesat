@@ -30,6 +30,22 @@ class PaymentController extends Controller
             'latestPayment',
         ]);
 
+        if (
+            $application->status === Application::STATUS_AWAITING_PAYMENT &&
+            $application->latestPayment instanceof Payment &&
+            $application->latestPayment->status === Payment::STATUS_PENDING &&
+            $application->latestPayment->payment_request_id
+        ) {
+            try {
+                $this->midtransService->syncPaymentStatus($application->latestPayment);
+                $application->refresh()->load([
+                    'service:id,code,name,fee_amount',
+                    'latestPayment',
+                ]);
+            } catch (BadRequestException) {
+            }
+        }
+
         if ($application->status !== Application::STATUS_AWAITING_PAYMENT) {
             if ($application->latestPayment?->isPaid()) {
                 return redirect()->route('applications.show', $application)->with('flash', [

@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePoll } from '@inertiajs/react';
 import {
     ArrowRight,
     Building2,
@@ -262,6 +262,20 @@ export default function ApplicationPayment({ application, channels }: Props) {
     >(null);
     const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
     const [nowMs, setNowMs] = useState(() => Date.now());
+
+    const { start: startPolling, stop: stopPolling } = usePoll(
+        4000,
+        { only: ['application'] },
+        { autoStart: false },
+    );
+
+    useEffect(() => {
+        if (hasPendingPayment && !isChangingMethod) {
+            startPolling();
+            return () => stopPolling();
+        }
+        stopPolling();
+    }, [hasPendingPayment, isChangingMethod, startPolling, stopPolling]);
 
     const amount =
         latestPayment?.amount ?? application.service?.fee_amount ?? 0;
@@ -726,21 +740,28 @@ export default function ApplicationPayment({ application, channels }: Props) {
                                     </div>
 
                                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                                        <Button
-                                            type="button"
-                                            disabled={isSyncing}
-                                            onClick={handleSyncPayment}
-                                            className="rounded-full bg-blue-600 px-6 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] hover:bg-blue-700"
-                                        >
-                                            <RefreshCw
-                                                className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
-                                            />
-                                            <span>
-                                                {isSyncing
-                                                    ? 'Memeriksa Status...'
-                                                    : 'Saya Sudah Bayar (Cek Status)'}
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <Button
+                                                type="button"
+                                                disabled={isSyncing}
+                                                onClick={handleSyncPayment}
+                                                className="rounded-full bg-blue-600 px-6 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] hover:bg-blue-700"
+                                            >
+                                                <RefreshCw
+                                                    className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                                                />
+                                                <span>
+                                                    {isSyncing
+                                                        ? 'Memeriksa Status...'
+                                                        : 'Saya Sudah Bayar (Cek Status)'}
+                                                </span>
+                                            </Button>
+
+                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+                                                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                                                Memantau status otomatis
                                             </span>
-                                        </Button>
+                                        </div>
 
                                         <Button
                                             type="button"
