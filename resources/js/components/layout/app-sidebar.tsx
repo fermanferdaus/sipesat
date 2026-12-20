@@ -14,7 +14,7 @@ import {
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/layout/app-logo';
-import { NavMain } from '@/components/layout/nav-main';
+import { NavMain, type NavGroup } from '@/components/layout/nav-main';
 import { SidebarUserMenu } from '@/components/layout/sidebar-user-menu';
 import {
     Sidebar,
@@ -26,7 +26,6 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import type { NavItem } from '@/types';
 
 const ROLE_LABELS: Record<string, string> = {
     admin: 'Admin',
@@ -34,53 +33,78 @@ const ROLE_LABELS: Record<string, string> = {
     masyarakat: 'Masyarakat',
 };
 
-function getNavItemsByRole(role?: string): NavItem[] {
+function getNavGroupsByRole(role?: string): NavGroup[] {
     if (role === 'admin') {
         return [
             {
-                title: 'Dashboard',
-                href: '/admin/dashboard',
-                icon: LayoutDashboard,
+                title: 'Utama',
+                items: [
+                    {
+                        title: 'Dashboard',
+                        href: '/admin/dashboard',
+                        icon: LayoutDashboard,
+                    },
+                ],
             },
             {
-                title: 'Antrean Pengajuan',
-                href: '/petugas/pengajuan',
-                icon: ClipboardList,
+                title: 'Pelayanan & Berkas',
+                items: [
+                    {
+                        title: 'Antrean Pengajuan',
+                        href: '/petugas/pengajuan',
+                        icon: ClipboardList,
+                    },
+                    {
+                        title: 'Pengambilan Dokumen',
+                        href: '/petugas/pengambilan',
+                        icon: PackageCheck,
+                    },
+                ],
             },
             {
-                title: 'Pengambilan Dokumen',
-                href: '/petugas/pengambilan',
-                icon: PackageCheck,
+                title: 'Master Data',
+                items: [
+                    {
+                        title: 'Kelola Pengguna',
+                        href: '/admin/pengguna',
+                        icon: Users,
+                    },
+                    {
+                        title: 'Kelola Layanan',
+                        href: '/admin/layanan',
+                        icon: Layers,
+                    },
+                ],
             },
             {
-                title: 'Kelola Pengguna',
-                href: '/admin/pengguna',
-                icon: Users,
+                title: 'Laporan & Keuangan',
+                items: [
+                    {
+                        title: 'Laporan',
+                        href: '/admin/laporan',
+                        icon: BarChart3,
+                    },
+                    {
+                        title: 'Pembayaran',
+                        href: '/admin/pembayaran',
+                        icon: CreditCard,
+                    },
+                ],
             },
             {
-                title: 'Kelola Layanan',
-                href: '/admin/layanan',
-                icon: Layers,
-            },
-            {
-                title: 'Laporan',
-                href: '/admin/laporan',
-                icon: BarChart3,
-            },
-            {
-                title: 'Pembayaran',
-                href: '/admin/pembayaran',
-                icon: CreditCard,
-            },
-            {
-                title: 'Pengaturan',
-                href: '/admin/pengaturan',
-                icon: Settings,
-            },
-            {
-                title: 'Notifikasi',
-                href: '/notifikasi',
-                icon: Bell,
+                title: 'Sistem',
+                items: [
+                    {
+                        title: 'Pengaturan',
+                        href: '/admin/pengaturan',
+                        icon: Settings,
+                    },
+                    {
+                        title: 'Notifikasi',
+                        href: '/notifikasi',
+                        icon: Bell,
+                    },
+                ],
             },
         ];
     }
@@ -88,63 +112,93 @@ function getNavItemsByRole(role?: string): NavItem[] {
     if (role === 'petugas') {
         return [
             {
-                title: 'Dashboard',
-                href: '/petugas/dashboard',
-                icon: LayoutDashboard,
+                title: 'Utama',
+                items: [
+                    {
+                        title: 'Dashboard',
+                        href: '/petugas/dashboard',
+                        icon: LayoutDashboard,
+                    },
+                ],
             },
             {
-                title: 'Antrean Pengajuan',
-                href: '/petugas/pengajuan',
-                icon: ClipboardList,
+                title: 'Pelayanan & Berkas',
+                items: [
+                    {
+                        title: 'Antrean Pengajuan',
+                        href: '/petugas/pengajuan',
+                        icon: ClipboardList,
+                    },
+                    {
+                        title: 'Pengambilan Dokumen',
+                        href: '/petugas/pengambilan',
+                        icon: PackageCheck,
+                    },
+                ],
             },
             {
-                title: 'Pengambilan Dokumen',
-                href: '/petugas/pengambilan',
-                icon: PackageCheck,
+                title: 'Laporan & Keuangan',
+                items: [
+                    {
+                        title: 'Laporan',
+                        href: '/petugas/laporan',
+                        icon: BarChart3,
+                    },
+                    {
+                        title: 'Pembayaran',
+                        href: '/petugas/pembayaran',
+                        icon: CreditCard,
+                    },
+                ],
             },
             {
-                title: 'Laporan',
-                href: '/petugas/laporan',
-                icon: BarChart3,
-            },
-            {
-                title: 'Pembayaran',
-                href: '/petugas/pembayaran',
-                icon: CreditCard,
-            },
-            {
-                title: 'Notifikasi',
-                href: '/notifikasi',
-                icon: Bell,
+                title: 'Lainnya',
+                items: [
+                    {
+                        title: 'Notifikasi',
+                        href: '/notifikasi',
+                        icon: Bell,
+                    },
+                ],
             },
         ];
     }
 
     return [
         {
-            title: 'Dashboard',
-            href: '/dashboard',
-            icon: LayoutDashboard,
+            title: 'Menu Utama',
+            items: [
+                {
+                    title: 'Dashboard',
+                    href: '/dashboard',
+                    icon: LayoutDashboard,
+                },
+                {
+                    title: 'Pengajuan Saya',
+                    href: '/pengajuan',
+                    icon: FileText,
+                },
+                {
+                    title: 'Buat Pengajuan',
+                    href: '/pengajuan/buat',
+                    icon: PlusCircle,
+                },
+            ],
         },
         {
-            title: 'Pengajuan Saya',
-            href: '/pengajuan',
-            icon: FileText,
-        },
-        {
-            title: 'Buat Pengajuan',
-            href: '/pengajuan/buat',
-            icon: PlusCircle,
-        },
-        {
-            title: 'Profil Saya',
-            href: '/profil',
-            icon: User,
-        },
-        {
-            title: 'Notifikasi',
-            href: '/notifikasi',
-            icon: Bell,
+            title: 'Akun',
+            items: [
+                {
+                    title: 'Profil Saya',
+                    href: '/profil',
+                    icon: User,
+                },
+                {
+                    title: 'Notifikasi',
+                    href: '/notifikasi',
+                    icon: Bell,
+                },
+            ],
         },
     ];
 }
@@ -166,7 +220,7 @@ export function AppSidebar() {
         auth?.user?.avatar ||
         `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=1d4ed8&color=ffffff&bold=true`;
 
-    const navItems = getNavItemsByRole(role);
+    const navGroups = getNavGroupsByRole(role);
     const roleLabel = role ? ROLE_LABELS[role] || role : 'Tamu';
     const homeUrl =
         role === 'admin'
@@ -204,7 +258,7 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent className="p-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-3 group-data-[collapsible=icon]:pb-2">
-                <NavMain items={navItems} />
+                <NavMain groups={navGroups} />
             </SidebarContent>
             <SidebarFooter className="border-t border-blue-500/50 bg-blue-700/50 p-2 group-data-[collapsible=icon]:p-1.5">
                 <SidebarUserMenu
