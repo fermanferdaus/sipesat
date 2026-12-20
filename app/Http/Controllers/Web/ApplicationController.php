@@ -16,8 +16,10 @@ use App\Services\Payment\MidtransService;
 use App\Services\Profile\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
 {
@@ -118,6 +120,7 @@ class ApplicationController extends Controller
             'service' => fn ($q) => $q->with(['formFields', 'requirements']),
             'documents.requirement:id,label',
             'statusHistories' => fn ($q) => $q->with('actor:id,name'),
+            'pickupRecord.handedOverBy:id,name',
             'latestPayment',
         ]);
 
@@ -133,6 +136,7 @@ class ApplicationController extends Controller
                     'service' => fn ($q) => $q->with(['formFields', 'requirements']),
                     'documents.requirement:id,label',
                     'statusHistories' => fn ($q) => $q->with('actor:id,name'),
+                    'pickupRecord.handedOverBy:id,name',
                     'latestPayment',
                 ]);
             } catch (BadRequestException) {
@@ -189,5 +193,19 @@ class ApplicationController extends Controller
             'type' => 'success',
             'message' => "Pengajuan {$regNo} telah dibatalkan.",
         ]);
+    }
+
+    public function serveReadyDocument(Request $request, Application $application): StreamedResponse
+    {
+        if ($application->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $path = $application->ready_document_path;
+        if (! $path || ! Storage::disk('private')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('private')->response($path);
     }
 }

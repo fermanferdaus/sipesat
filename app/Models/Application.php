@@ -79,7 +79,7 @@ class Application extends Model
 
     protected $fillable = [
         'registration_number', 'user_id', 'service_id',
-        'status', 'form_data', 'submitted_at',
+        'status', 'form_data', 'ready_document_path', 'submitted_at',
     ];
 
     protected function casts(): array

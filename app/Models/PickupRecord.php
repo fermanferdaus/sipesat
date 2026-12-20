@@ -12,13 +12,14 @@ use Illuminate\Support\Carbon;
  * @property int|null $handed_over_by
  * @property Carbon $picked_up_at
  * @property string|null $verification_note
+ * @property string|null $handover_proof_path
  */
 class PickupRecord extends Model
 {
     public $timestamps = false;
 
     protected $fillable = [
-        'application_id', 'handed_over_by', 'picked_up_at', 'verification_note',
+        'application_id', 'handed_over_by', 'picked_up_at', 'verification_note', 'handover_proof_path',
     ];
 
     protected $casts = [

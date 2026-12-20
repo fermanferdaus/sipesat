@@ -138,6 +138,7 @@ export type Application = {
     service_id: number;
     status: ApplicationStatus;
     form_data?: Record<string, unknown>;
+    ready_document_path?: string | null;
     submitted_at?: string;
     created_at: string;
     updated_at: string;
@@ -206,6 +207,7 @@ export type PickupRecord = {
     handed_over_by_user?: { id: number; name: string };
     picked_up_at: string;
     verification_note?: string;
+    handover_proof_path?: string | null;
     created_at: string;
 };
 

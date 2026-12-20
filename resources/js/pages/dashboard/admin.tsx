@@ -7,6 +7,7 @@ import {
     CreditCard,
     FileText,
     Layers,
+    PackageCheck,
     Settings,
     Users,
 } from 'lucide-react';
@@ -82,7 +83,10 @@ export default function AdminDashboard({ stats }: Props) {
                         </p>
                     </div>
 
-                    <div className="rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 p-6 shadow-[8px_8px_0_0_rgba(5,150,105,0.15)]">
+                    <Link
+                        href="/petugas/pengambilan"
+                        className="rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 p-6 shadow-[8px_8px_0_0_rgba(5,150,105,0.15)] transition hover:-translate-y-0.5 hover:border-emerald-700"
+                    >
                         <div className="flex items-center justify-between">
                             <span className="font-mono text-xs font-bold tracking-wider text-emerald-800 uppercase">
                                 Siap Diambil
@@ -93,9 +97,9 @@ export default function AdminDashboard({ stats }: Props) {
                             {stats.ready_for_pickup}
                         </p>
                         <p className="mt-1 text-xs text-emerald-700">
-                            Menunggu kehadiran fisik pemohon
+                            Klik untuk lihat dokumen ready di loket
                         </p>
-                    </div>
+                    </Link>
 
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="flex items-center justify-between">
@@ -163,6 +167,23 @@ export default function AdminDashboard({ stats }: Props) {
                                 </span>
                                 <span className="text-[11px] text-gray-500">
                                     Verifikasi & proses surat
+                                </span>
+                            </Link>
+                        </Button>
+
+                        <Button
+                            asChild
+                            variant="outline"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
+                        >
+                            <Link href="/petugas/pengambilan">
+                                <PackageCheck className="h-4 w-4 text-blue-700" />
+                                <span className="text-xs font-semibold text-gray-900">
+                                    Pengambilan Dokumen
+                                </span>
+                                <span className="text-[11px] text-gray-500">
+                                    {stats.ready_for_pickup} dokumen ready di
+                                    loket
                                 </span>
                             </Link>
                         </Button>

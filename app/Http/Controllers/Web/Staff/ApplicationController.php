@@ -5,14 +5,17 @@ namespace App\Http\Controllers\Web\Staff;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\TransitionApplicationRequest;
 use App\Models\Application;
+use App\Models\PickupRecord;
 use App\Models\Service;
 use App\Services\Application\ApplicationService;
 use App\Services\Profile\ProfileService;
 use App\Support\PortalContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
 {
@@ -36,6 +39,28 @@ class ApplicationController extends Controller
                 'status' => $request->query('status'),
                 'service_id' => $request->query('service_id'),
                 'search' => $request->query('search'),
+            ],
+        ]);
+    }
+
+    public function pickups(Request $request): Response
+    {
+        $tabInput = $request->query('tab');
+        $tab = is_string($tabInput) && in_array($tabInput, ['ready', 'picked_up', 'all'], true)
+            ? $tabInput
+            : 'ready';
+        $search = $request->query('search');
+        $searchFilter = is_string($search) ? $search : null;
+
+        return Inertia::render('staff/pickups/index', [
+            'applications' => $this->applicationService->listPickups($tab, $searchFilter),
+            'counts' => [
+                'ready' => Application::where('status', Application::STATUS_READY)->count(),
+                'picked_up' => Application::where('status', Application::STATUS_PICKED_UP)->count(),
+            ],
+            'filters' => [
+                'tab' => $tab,
+                'search' => $searchFilter,
             ],
         ]);
     }
@@ -161,12 +186,12 @@ class ApplicationController extends Controller
 
     public function readyForPickup(TransitionApplicationRequest $request, Application $application): RedirectResponse
     {
-        $this->applicationService->transitionStatus(
+        $this->applicationService->markReadyForPickup(
             $application,
-            Application::STATUS_READY,
             $request->user(),
             $request->validated('public_note'),
             $request->validated('internal_note'),
+            $request->file('ready_document'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Pengajuan ditandai siap diambil.']);
@@ -179,8 +204,34 @@ class ApplicationController extends Controller
             $request->user(),
             $request->validated('internal_note'),
             $request->validated('verification_note') ?? $request->validated('public_note'),
+            $request->file('handover_proof'),
         );
 
         return back()->with('flash', ['type' => 'success', 'message' => 'Penyerahan surat berhasil dicatat.']);
+    }
+
+    public function serveReadyDocument(Application $application): StreamedResponse
+    {
+        $path = $application->ready_document_path;
+        if (! $path || ! Storage::disk('private')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('private')->response($path);
+    }
+
+    public function serveHandoverProof(Application $application): StreamedResponse
+    {
+        $pickupRecord = $application->pickupRecord;
+        if (! $pickupRecord instanceof PickupRecord || ! $pickupRecord->handover_proof_path) {
+            abort(404);
+        }
+
+        $path = $pickupRecord->handover_proof_path;
+        if (! Storage::disk('private')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('private')->response($path);
     }
 }

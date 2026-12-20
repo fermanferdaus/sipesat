@@ -8,3 +8,4 @@ export {
     type StaffTransitionPermissions,
 } from './components/staff-action-panel';
 export { StaffStatusHistory } from './components/staff-status-history';
+export { generateDraftLetterPdfUrl } from './utils/generate-draft-letter-pdf';

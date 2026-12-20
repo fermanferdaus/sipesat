@@ -15,6 +15,7 @@ use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -43,7 +44,11 @@ class ApplicationService
 
     public function listForStaff(?string $status = null, ?int $serviceId = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
     {
-        $query = Application::with(['user:id,name,email', 'service:id,name,code'])
+        $query = Application::with([
+            'user:id,name,email',
+            'service:id,name,code',
+            'pickupRecord.handedOverBy:id,name',
+        ])
             ->where('status', '!=', Application::STATUS_DRAFT)
             ->orderByDesc('submitted_at');
 
@@ -63,6 +68,32 @@ class ApplicationService
         }
 
         return $query->paginate($perPage);
+    }
+
+    public function listPickups(?string $tab = null, ?string $search = null, int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Application::with([
+            'user:id,name,email',
+            'service:id,name,code',
+            'pickupRecord.handedOverBy:id,name',
+        ])->orderByDesc('updated_at');
+
+        if ($tab === 'picked_up') {
+            $query->where('status', Application::STATUS_PICKED_UP);
+        } elseif ($tab === 'all') {
+            $query->whereIn('status', [Application::STATUS_READY, Application::STATUS_PICKED_UP]);
+        } else {
+            $query->where('status', Application::STATUS_READY);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search): void {
+                $q->where('registration_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function create(User $user, Service $service, array $formData): Application
@@ -248,13 +279,41 @@ class ApplicationService
         });
     }
 
+    public function markReadyForPickup(
+        Application $application,
+        User $actor,
+        ?string $publicNote = null,
+        ?string $internalNote = null,
+        ?UploadedFile $readyDocument = null,
+    ): Application {
+        return DB::transaction(function () use ($application, $actor, $publicNote, $internalNote, $readyDocument): Application {
+            $updated = $this->transitionStatus(
+                $application,
+                Application::STATUS_READY,
+                $actor,
+                $publicNote,
+                $internalNote,
+            );
+
+            if ($readyDocument instanceof UploadedFile) {
+                $path = $readyDocument->store("applications/{$application->id}/ready", 'private');
+                if (is_string($path)) {
+                    $updated->update(['ready_document_path' => $path]);
+                }
+            }
+
+            return $updated->fresh() ?? $updated;
+        });
+    }
+
     public function recordPickup(
         Application $application,
         User $actor,
         ?string $internalNote = null,
         ?string $verificationNote = null,
+        ?UploadedFile $handoverProof = null,
     ): Application {
-        return DB::transaction(function () use ($application, $actor, $internalNote, $verificationNote): Application {
+        return DB::transaction(function () use ($application, $actor, $internalNote, $verificationNote, $handoverProof): Application {
             $updated = $this->transitionStatus(
                 $application,
                 Application::STATUS_PICKED_UP,
@@ -263,11 +322,18 @@ class ApplicationService
                 $internalNote,
             );
 
+            $proofPath = null;
+            if ($handoverProof instanceof UploadedFile) {
+                $stored = $handoverProof->store("applications/{$application->id}/handover", 'private');
+                $proofPath = is_string($stored) ? $stored : null;
+            }
+
             PickupRecord::create([
                 'application_id' => $application->id,
                 'handed_over_by' => $actor->id,
                 'picked_up_at' => now(),
                 'verification_note' => $verificationNote,
+                'handover_proof_path' => $proofPath,
             ]);
 
             return $updated;

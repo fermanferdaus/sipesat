@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajuan', [ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/pengajuan/buat', [ApplicationController::class, 'selectService'])->name('applications.select-service');
         Route::get('/pengajuan/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
+        Route::get('/pengajuan/{application}/dokumen-siap', [ApplicationController::class, 'serveReadyDocument'])->name('applications.ready-document')->whereNumber('application');
         Route::post('/pengajuan/{application}/batalkan', [ApplicationController::class, 'cancel'])->name('applications.cancel')->whereNumber('application');
 
         Route::middleware('profile.complete')->group(function () {
@@ -65,8 +66,11 @@ Route::middleware(['portal:internal'])->group(function () {
     Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('staff.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'staff'])->name('dashboard');
         Route::get('/pengajuan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/pengambilan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'pickups'])->name('pickups.index');
         Route::get('/pengajuan/scan/{registrationNumber?}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'scan'])->name('applications.scan');
         Route::get('/pengajuan/{application}', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/pengajuan/{application}/dokumen-siap', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'serveReadyDocument'])->name('applications.ready-document');
+        Route::get('/pengajuan/{application}/bukti-penyerahan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'serveHandoverProof'])->name('applications.handover-proof');
         Route::post('/pengajuan/{application}/verifikasi', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'verify'])->name('applications.verify');
         Route::post('/pengajuan/{application}/perbaikan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'requestCorrection'])->name('applications.request-correction');
         Route::post('/pengajuan/{application}/tolak', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'reject'])->name('applications.reject');

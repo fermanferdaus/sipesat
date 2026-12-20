@@ -1,5 +1,9 @@
 import { Badge } from '@/components/ui/badge';
-import { STATUS_LABELS, type ApplicationStatus } from '@/types/models';
+import {
+    STATUS_COLORS,
+    STATUS_LABELS,
+    type ApplicationStatus,
+} from '@/types/models';
 import {
     formatDateIndo,
     type ReportApplicationItem,
@@ -19,7 +23,7 @@ type Props = {
 export function ReportSummarySections({ report, applications }: Props) {
     return (
         <>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-2xl border-2 border-blue-600 bg-blue-50/70 p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <span className="font-mono text-xs font-bold tracking-wider text-blue-900 uppercase">
                         Total Berkas Masuk
@@ -44,15 +48,26 @@ export function ReportSummarySections({ report, applications }: Props) {
                         Lolos syarat administrasi
                     </p>
                 </div>
+                <div className="rounded-2xl border-2 border-amber-500 bg-amber-50/70 p-6 shadow-[8px_8px_0_0_rgba(245,158,11,0.15)]">
+                    <span className="font-mono text-xs font-bold tracking-wider text-amber-800 uppercase">
+                        Siap Diambil
+                    </span>
+                    <p className="mt-2 text-3xl font-extrabold text-amber-900">
+                        {report.byStatus.ready_for_pickup ?? 0}
+                    </p>
+                    <p className="mt-1 text-xs text-amber-800">
+                        Menunggu diambil oleh pemohon
+                    </p>
+                </div>
                 <div className="rounded-2xl border-2 border-blue-700 bg-blue-700 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                     <span className="font-mono text-xs font-bold tracking-wider text-blue-200 uppercase">
-                        Fisik Diserahkan
+                        Dokumen Diterima Masyarakat
                     </span>
                     <p className="mt-2 text-3xl font-extrabold text-white">
                         {report.byStatus.picked_up ?? 0}
                     </p>
                     <p className="mt-1 text-xs text-blue-100">
-                        Tuntas diambil di loket polres
+                        Dokumen fisik sudah diterima di loket polres
                     </p>
                 </div>
             </div>
@@ -73,9 +88,14 @@ export function ReportSummarySections({ report, applications }: Props) {
                                 key={st}
                                 className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 p-3"
                             >
-                                <span className="text-xs font-medium text-gray-700">
-                                    {STATUS_LABELS[st as ApplicationStatus] ??
-                                        st}
+                                <span className="flex items-center gap-2 text-xs font-medium text-gray-700">
+                                    <Badge
+                                        className={`border-0 text-[11px] font-semibold ${STATUS_COLORS[st as ApplicationStatus] ?? 'bg-slate-100 text-slate-700'}`}
+                                    >
+                                        {STATUS_LABELS[
+                                            st as ApplicationStatus
+                                        ] ?? st}
+                                    </Badge>
                                 </span>
                                 <Badge
                                     variant="outline"
@@ -188,12 +208,24 @@ export function ReportSummarySections({ report, applications }: Props) {
                                         </td>
                                         <td className="px-3 py-2.5">
                                             <Badge
-                                                variant="outline"
-                                                className="text-[11px]"
+                                                className={`border-0 text-[11px] font-semibold ${
+                                                    app.status === 'picked_up'
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : (STATUS_COLORS[
+                                                              app.status
+                                                          ] ??
+                                                          'bg-slate-100 text-slate-700')
+                                                }`}
                                             >
                                                 {STATUS_LABELS[app.status] ??
                                                     app.status}
                                             </Badge>
+                                            {app.status === 'picked_up' && (
+                                                <p className="mt-1 text-[10px] font-medium text-emerald-700">
+                                                    Dokumen sudah diterima
+                                                    masyarakat
+                                                </p>
+                                            )}
                                         </td>
                                     </tr>
                                 ))

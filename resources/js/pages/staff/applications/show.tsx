@@ -1,12 +1,24 @@
 import { Head, usePage } from '@inertiajs/react';
-import { CheckCircle2, FileDown } from 'lucide-react';
-import { useState } from 'react';
-import { BackLink, DocumentPreviewList, PageHeader } from '@/components/common';
+import {
+    CheckCircle2,
+    Eye,
+    ExternalLink,
+    FileCheck2,
+    FileDown,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+    AppModal,
+    BackLink,
+    DocumentPreviewList,
+    PageHeader,
+} from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
 import { generateApplicationReceiptPdf } from '@/features/applications';
 import {
     ApplicantIdentityCard,
+    generateDraftLetterPdfUrl,
     StaffActionPanel,
     StaffStatusHistory,
     type ApplicantProfileData,
@@ -34,9 +46,37 @@ export default function StaffShowApplication({
     const { auth } = usePage().props;
     const isAdmin = auth?.user?.role === 'admin';
     const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
+    const [isPreparingDraft, setIsPreparingDraft] = useState(false);
+    const [draftPdfUrl, setDraftPdfUrl] = useState<string | null>(null);
+    const [isDraftOpen, setIsDraftOpen] = useState(false);
     const canDownloadReceipt =
         application.status === 'ready_for_pickup' ||
         application.status === 'picked_up';
+
+    useEffect(() => {
+        return () => {
+            if (draftPdfUrl) {
+                URL.revokeObjectURL(draftPdfUrl);
+            }
+        };
+    }, [draftPdfUrl]);
+
+    const handlePreviewDraft = async () => {
+        setIsPreparingDraft(true);
+        try {
+            if (draftPdfUrl) {
+                URL.revokeObjectURL(draftPdfUrl);
+            }
+            const url = await generateDraftLetterPdfUrl(
+                application,
+                applicantProfile,
+            );
+            setDraftPdfUrl(url);
+            setIsDraftOpen(true);
+        } finally {
+            setIsPreparingDraft(false);
+        }
+    };
 
     const handleDownloadReceipt = async () => {
         setIsPrintingReceipt(true);
@@ -93,22 +133,38 @@ export default function StaffShowApplication({
                     }
                     description={`${application.service?.name || '-'} • Pemohon: ${application.user?.name || 'Masyarakat'} (${application.user?.email || '-'})`}
                     actions={
-                        canDownloadReceipt ? (
+                        <div className="flex flex-wrap items-center gap-2">
                             <Button
                                 type="button"
                                 size="sm"
-                                disabled={isPrintingReceipt}
-                                onClick={handleDownloadReceipt}
-                                className="rounded-full border-0 bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                                disabled={isPreparingDraft}
+                                onClick={handlePreviewDraft}
+                                className="rounded-full border border-white/40 bg-blue-700/70 px-4 py-2 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
                             >
-                                <FileDown className="h-3.5 w-3.5" />
+                                <Eye className="h-3.5 w-3.5" />
                                 <span>
-                                    {isPrintingReceipt
-                                        ? 'Menyiapkan PDF...'
-                                        : 'Cetak Bukti Pengambilan (PDF)'}
+                                    {isPreparingDraft
+                                        ? 'Menyiapkan Draft...'
+                                        : 'Preview Draft Surat'}
                                 </span>
                             </Button>
-                        ) : undefined
+                            {canDownloadReceipt && (
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={isPrintingReceipt}
+                                    onClick={handleDownloadReceipt}
+                                    className="rounded-full border-0 bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-[3px_4px_0_0_#1e3a8a] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:bg-blue-50 hover:shadow-none"
+                                >
+                                    <FileDown className="h-3.5 w-3.5" />
+                                    <span>
+                                        {isPrintingReceipt
+                                            ? 'Menyiapkan PDF...'
+                                            : 'Cetak Bukti Pengambilan (PDF)'}
+                                    </span>
+                                </Button>
+                            )}
+                        </div>
                     }
                 />
 
@@ -174,37 +230,114 @@ export default function StaffShowApplication({
                         </div>
                     </div>
 
-                    {application.pickup_record && (
+                    {application.ready_document_path && (
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4">
+                            <div className="flex items-center gap-2.5 text-xs text-blue-950">
+                                <FileCheck2 className="h-4 w-4 shrink-0 text-blue-700" />
+                                <div>
+                                    <p className="font-semibold text-blue-900">
+                                        Salinan / Draft Surat Siap Diambil
+                                    </p>
+                                    <p className="text-[11px] text-blue-800">
+                                        Dokumen hasil yang diunggah oleh petugas
+                                        saat menandai siap diambil.
+                                    </p>
+                                </div>
+                            </div>
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="border-blue-300 bg-white text-xs text-blue-700 hover:bg-blue-50"
+                            >
+                                <a
+                                    href={`/petugas/pengajuan/${application.id}/dokumen-siap`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    <span>Lihat Salinan Surat</span>
+                                </a>
+                            </Button>
+                        </div>
+                    )}
+
+                    {(application.pickup_record ||
+                        application.status === 'picked_up') && (
                         <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
                             <div className="flex items-start gap-2.5">
                                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
                                 <div className="text-xs text-emerald-950">
                                     <p className="font-semibold text-emerald-800">
-                                        Berita Acara Penyerahan Surat Fisik
+                                        Dokumen Sudah Diterima oleh Masyarakat
                                     </p>
-                                    <p className="mt-1">
-                                        Diserahkan oleh{' '}
-                                        <strong>{handedOverByName}</strong> pada{' '}
-                                        {new Date(
-                                            application.pickup_record
-                                                .picked_up_at,
-                                        ).toLocaleDateString('id-ID', {
-                                            day: 'numeric',
-                                            month: 'long',
-                                            year: 'numeric',
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}{' '}
-                                        WIB.
-                                    </p>
-                                    {application.pickup_record
-                                        .verification_note && (
-                                        <p className="mt-1 text-emerald-900">
-                                            <strong>Catatan Verifikasi:</strong>{' '}
-                                            {
-                                                application.pickup_record
-                                                    .verification_note
-                                            }
+                                    {application.pickup_record ? (
+                                        <>
+                                            <p className="mt-1">
+                                                Dokumen telah diterima oleh{' '}
+                                                <strong>
+                                                    {application.user?.name ||
+                                                        'Masyarakat'}
+                                                </strong>{' '}
+                                                dan diserahkan oleh{' '}
+                                                <strong>
+                                                    {handedOverByName}
+                                                </strong>{' '}
+                                                pada{' '}
+                                                {new Date(
+                                                    application.pickup_record
+                                                        .picked_up_at,
+                                                ).toLocaleDateString('id-ID', {
+                                                    day: 'numeric',
+                                                    month: 'long',
+                                                    year: 'numeric',
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                })}{' '}
+                                                WIB.
+                                            </p>
+                                            {application.pickup_record
+                                                .verification_note && (
+                                                <p className="mt-1 text-emerald-900">
+                                                    <strong>
+                                                        Catatan Penyerahan:
+                                                    </strong>{' '}
+                                                    {
+                                                        application
+                                                            .pickup_record
+                                                            .verification_note
+                                                    }
+                                                </p>
+                                            )}
+                                            {application.pickup_record
+                                                .handover_proof_path && (
+                                                <div className="mt-2.5">
+                                                    <Button
+                                                        asChild
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="border-emerald-300 bg-white text-xs text-emerald-800 hover:bg-emerald-50"
+                                                    >
+                                                        <a
+                                                            href={`/petugas/pengajuan/${application.id}/bukti-penyerahan`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                        >
+                                                            <ExternalLink className="h-3.5 w-3.5" />
+                                                            <span>
+                                                                Lihat Bukti
+                                                                Serah Terima
+                                                                Fisik
+                                                            </span>
+                                                        </a>
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <p className="mt-1">
+                                            Dokumen fisik telah selesai
+                                            diserahkan kepada pemohon.
                                         </p>
                                     )}
                                 </div>
@@ -233,6 +366,39 @@ export default function StaffShowApplication({
 
                 <StaffStatusHistory histories={application.status_histories} />
             </div>
+
+            <AppModal
+                open={isDraftOpen}
+                onOpenChange={setIsDraftOpen}
+                title={`Preview Draft Surat — ${application.registration_number}`}
+                description="Pratinjau draft dokumen hasil berdasarkan data permohonan. Dokumen fisik resmi tetap diserahkan melalui loket pelayanan."
+                contentClassName="max-w-4xl"
+            >
+                {draftPdfUrl && (
+                    <div className="space-y-3">
+                        <iframe
+                            src={draftPdfUrl}
+                            title="Preview Draft Surat"
+                            className="h-[70vh] w-full rounded-xl border border-slate-200 bg-slate-50"
+                        />
+                        <div className="flex justify-end">
+                            <Button
+                                asChild
+                                size="sm"
+                                className="rounded-full bg-blue-600 px-5 text-xs font-semibold text-white hover:bg-blue-700"
+                            >
+                                <a
+                                    href={draftPdfUrl}
+                                    download={`DRAFT-${application.registration_number}.pdf`}
+                                >
+                                    <FileDown className="h-3.5 w-3.5" />
+                                    <span>Unduh Draft (PDF)</span>
+                                </a>
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </AppModal>
         </AppLayout>
     );
 }

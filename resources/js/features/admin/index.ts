@@ -1,6 +1,7 @@
 export {
     formatDateIndo,
     generateReportPdf,
+    loadImageAsDataUrl,
     type ReportApplicationItem,
 } from './utils/generate-report-pdf';
 export {

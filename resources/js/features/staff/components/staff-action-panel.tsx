@@ -57,10 +57,18 @@ type Props = {
 export function StaffActionPanel({ applicationId, canTransitions }: Props) {
     const [action, setAction] = useState<string | null>(null);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset } = useForm<{
+        public_note: string;
+        internal_note: string;
+        verification_note: string;
+        ready_document: File | null;
+        handover_proof: File | null;
+    }>({
         public_note: '',
         internal_note: '',
         verification_note: '',
+        ready_document: null,
+        handover_proof: null,
     });
 
     const handleAction = (actionType: string) => {
@@ -73,6 +81,7 @@ export function StaffActionPanel({ applicationId, canTransitions }: Props) {
         if (!action) return;
 
         post(`/petugas/pengajuan/${applicationId}/${action}`, {
+            forceFormData: true,
             onSuccess: () => {
                 setAction(null);
                 reset();
@@ -247,6 +256,62 @@ export function StaffActionPanel({ applicationId, canTransitions }: Props) {
                                 className="mt-1"
                             />
                         </div>
+
+                        {action === 'siap-ambil' && (
+                            <div>
+                                <Label
+                                    htmlFor="ready_document"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Unggah Salinan / Draft Surat Jadi (Opsional,
+                                    PDF/JPG/PNG maks 5MB)
+                                </Label>
+                                <input
+                                    id="ready_document"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) =>
+                                        setData(
+                                            'ready_document',
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                                />
+                                <InputError
+                                    message={errors.ready_document}
+                                    className="mt-1"
+                                />
+                            </div>
+                        )}
+
+                        {action === 'serahkan' && (
+                            <div>
+                                <Label
+                                    htmlFor="handover_proof"
+                                    className="text-xs font-semibold text-gray-700"
+                                >
+                                    Unggah Foto / Scan Bukti Serah Terima Fisik
+                                    (Opsional, PDF/JPG/PNG maks 5MB)
+                                </Label>
+                                <input
+                                    id="handover_proof"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) =>
+                                        setData(
+                                            'handover_proof',
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                                />
+                                <InputError
+                                    message={errors.handover_proof}
+                                    className="mt-1"
+                                />
+                            </div>
+                        )}
                     </div>
 
                     <div className="mt-4 flex items-center gap-2">

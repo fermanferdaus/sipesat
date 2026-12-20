@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, FileText, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileText, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { PageHeader, Pagination, SearchInput } from '@/components/common';
@@ -208,6 +208,31 @@ export default function StaffApplicationsIndex({
                                                 year: 'numeric',
                                             })}
                                         </p>
+                                        {app.status === 'picked_up' && (
+                                            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                                                <span>
+                                                    Dokumen sudah diterima oleh
+                                                    masyarakat
+                                                    {app.pickup_record
+                                                        ?.picked_up_at
+                                                        ? ` pada ${new Date(
+                                                              app.pickup_record
+                                                                  .picked_up_at,
+                                                          ).toLocaleDateString(
+                                                              'id-ID',
+                                                              {
+                                                                  day: 'numeric',
+                                                                  month: 'long',
+                                                                  year: 'numeric',
+                                                                  hour: '2-digit',
+                                                                  minute: '2-digit',
+                                                              },
+                                                          )} WIB`
+                                                        : ''}
+                                                </span>
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <Badge

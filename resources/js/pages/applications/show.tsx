@@ -3,6 +3,8 @@ import {
     AlertCircle,
     CheckCircle2,
     CreditCard,
+    ExternalLink,
+    FileCheck2,
     FileDown,
     MapPin,
     RefreshCw,
@@ -334,6 +336,68 @@ export default function ShowApplication({ application, profile }: Props) {
                                         </p>
                                     </div>
                                 </div>
+                            </div>
+                        )}
+
+                        {application.status === 'picked_up' && (
+                            <div className="mt-6 rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 p-5 backdrop-blur-none">
+                                <div className="flex items-start gap-3">
+                                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                                    <div>
+                                        <h2 className="font-mono text-xs font-bold tracking-wider text-emerald-200 uppercase">
+                                            Dokumen Sudah Diterima
+                                        </h2>
+                                        <p className="mt-1.5 text-xs leading-relaxed text-white">
+                                            {application.pickup_record
+                                                ? `Dokumen fisik telah diterima oleh masyarakat pada ${new Date(
+                                                      application.pickup_record
+                                                          .picked_up_at,
+                                                  ).toLocaleDateString(
+                                                      'id-ID',
+                                                      {
+                                                          day: 'numeric',
+                                                          month: 'long',
+                                                          year: 'numeric',
+                                                          hour: '2-digit',
+                                                          minute: '2-digit',
+                                                      },
+                                                  )} WIB.`
+                                                : 'Dokumen fisik telah selesai diserahkan dan diterima oleh pemohon.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {application.ready_document_path && (
+                            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/25 bg-white/10 p-4">
+                                <div className="flex items-start gap-2.5">
+                                    <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-100" />
+                                    <div>
+                                        <p className="text-xs font-bold text-white">
+                                            Draft / Salinan Surat Tersedia
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-blue-100">
+                                            Salinan dokumen yang diunggah
+                                            petugas. Dokumen fisik asli tetap
+                                            diambil di loket pelayanan.
+                                        </p>
+                                    </div>
+                                </div>
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    className="rounded-full bg-white px-4 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                                >
+                                    <a
+                                        href={`/pengajuan/${application.id}/dokumen-siap`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink className="h-3.5 w-3.5" />
+                                        <span>Lihat Draft / Salinan Surat</span>
+                                    </a>
+                                </Button>
                             </div>
                         )}
 

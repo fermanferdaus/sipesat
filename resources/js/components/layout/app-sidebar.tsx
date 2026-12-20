@@ -7,6 +7,7 @@ import {
     FileText,
     Layers,
     LayoutDashboard,
+    PackageCheck,
     PlusCircle,
     Settings,
     User,
@@ -45,6 +46,11 @@ function getNavItemsByRole(role?: string): NavItem[] {
                 title: 'Antrean Pengajuan',
                 href: '/petugas/pengajuan',
                 icon: ClipboardList,
+            },
+            {
+                title: 'Pengambilan Dokumen',
+                href: '/petugas/pengambilan',
+                icon: PackageCheck,
             },
             {
                 title: 'Kelola Pengguna',
@@ -90,6 +96,11 @@ function getNavItemsByRole(role?: string): NavItem[] {
                 title: 'Antrean Pengajuan',
                 href: '/petugas/pengajuan',
                 icon: ClipboardList,
+            },
+            {
+                title: 'Pengambilan Dokumen',
+                href: '/petugas/pengambilan',
+                icon: PackageCheck,
             },
             {
                 title: 'Laporan',

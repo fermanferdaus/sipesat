@@ -25,6 +25,8 @@ class TransitionApplicationRequest extends BaseRequest
             'public_note' => $requiresPublicNote ? 'required|string|max:1000' : 'nullable|string|max:1000',
             'internal_note' => 'nullable|string|max:1000',
             'verification_note' => 'nullable|string|max:1000',
+            'ready_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'handover_proof' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ];
     }
 }

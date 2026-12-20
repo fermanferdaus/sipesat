@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Services\Application\ApplicationService;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->seed([RoleSeeder::class, ServiceSeeder::class]);
@@ -257,4 +259,75 @@ test('staff can scan barcode to directly open application details', function () 
     $this->actingAs($staff)
         ->get("http://{$internalHost}/petugas/pengajuan/scan/SKCK-SCAN-999")
         ->assertRedirect("http://{$internalHost}/petugas/pengajuan/{$application->id}");
+});
+
+test('admin and staff can manage ready documents and handover proofs on pickups page', function () {
+    Storage::fake('private');
+
+    $citizen = User::create([
+        'role_id' => Role::where('code', Role::MASYARAKAT)->firstOrFail()->id,
+        'name' => 'Pemohon Ambil',
+        'email' => 'pemohon.ambil@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $admin = User::create([
+        'role_id' => Role::where('code', Role::ADMIN)->firstOrFail()->id,
+        'name' => 'Admin Ambil',
+        'email' => 'admin.ambil@sipesat.test',
+        'account_status' => 'active',
+    ]);
+
+    $application = Application::create([
+        'registration_number' => 'SPS-PICK-001',
+        'user_id' => $citizen->id,
+        'service_id' => Service::firstOrFail()->id,
+        'status' => Application::STATUS_PROCESSING,
+        'form_data' => ['keperluan' => 'Melamar Kerja'],
+        'submitted_at' => now(),
+    ]);
+
+    $internalHost = 'localhost:'.config('app.internal_port');
+
+    $this->actingAs($admin)
+        ->post("http://{$internalHost}/petugas/pengajuan/{$application->id}/siap-ambil", [
+            'public_note' => 'Silakan ambil di loket.',
+            'ready_document' => UploadedFile::fake()->create('draft-skck.pdf', 120, 'application/pdf'),
+        ])
+        ->assertRedirect();
+
+    $application->refresh();
+    expect($application->status)->toBe(Application::STATUS_READY)
+        ->and($application->ready_document_path)->not->toBeNull();
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/petugas/pengambilan")
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('staff/pickups/index')
+            ->where('counts.ready', 1)
+            ->has('applications.data', 1));
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/petugas/pengajuan/{$application->id}/dokumen-siap")
+        ->assertOk();
+
+    $this->actingAs($citizen)
+        ->get("http://localhost/pengajuan/{$application->id}/dokumen-siap")
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->post("http://{$internalHost}/petugas/pengajuan/{$application->id}/serahkan", [
+            'verification_note' => 'Diterima langsung oleh pemohon.',
+            'handover_proof' => UploadedFile::fake()->image('bukti-serah-terima.jpg'),
+        ])
+        ->assertRedirect();
+
+    $application->refresh()->load('pickupRecord');
+    expect($application->status)->toBe(Application::STATUS_PICKED_UP)
+        ->and($application->pickupRecord?->handover_proof_path)->not->toBeNull();
+
+    $this->actingAs($admin)
+        ->get("http://{$internalHost}/petugas/pengajuan/{$application->id}/bukti-penyerahan")
+        ->assertOk();
 });
