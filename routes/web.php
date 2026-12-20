@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\PaymentReportController;
 use App\Http\Controllers\Web\Admin\ReportController;
 use App\Http\Controllers\Web\Admin\RequirementController;
 use App\Http\Controllers\Web\Admin\ServiceController;
@@ -73,6 +74,8 @@ Route::middleware(['portal:internal'])->group(function () {
         Route::post('/pengajuan/{application}/siap-ambil', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'readyForPickup'])->name('applications.ready-for-pickup');
         Route::post('/pengajuan/{application}/serahkan', [App\Http\Controllers\Web\Staff\ApplicationController::class, 'recordPickup'])->name('applications.record-pickup');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/pembayaran', [PaymentReportController::class, 'index'])->name('payments.index');
+        Route::post('/pembayaran/{payment}/cek-status', [PaymentReportController::class, 'sync'])->name('payments.sync')->whereNumber('payment');
     });
 
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -91,6 +94,8 @@ Route::middleware(['portal:internal'])->group(function () {
         Route::put('/form-fields/{formField}', [RequirementController::class, 'updateFormField'])->name('form-fields.update');
         Route::delete('/form-fields/{formField}', [RequirementController::class, 'destroyFormField'])->name('form-fields.destroy');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/pembayaran', [PaymentReportController::class, 'index'])->name('payments.index');
+        Route::post('/pembayaran/{payment}/cek-status', [PaymentReportController::class, 'sync'])->name('payments.sync')->whereNumber('payment');
         Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
     });

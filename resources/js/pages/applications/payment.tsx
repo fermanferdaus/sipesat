@@ -14,7 +14,6 @@ import {
     Lock,
     QrCode,
     RefreshCw,
-    Smartphone,
     Store,
     Wallet,
 } from 'lucide-react';
@@ -23,8 +22,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { BackLink } from '@/components/common';
 import { FlashAlert } from '@/components/feedback';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import type { Application, PaymentChannel } from '@/types/models';
 
@@ -50,13 +47,13 @@ const CATEGORY_GROUPS: CategoryGroup[] = [
     {
         key: 'virtual_account',
         title: 'Transfer Bank (Virtual Account)',
-        subtitle: 'BCA, BNI, BRI, Mandiri, Permata, BSI',
+        subtitle: 'BCA, BNI, BRI, Mandiri, Permata',
         badgeText: 'Otomatis',
     },
     {
         key: 'ewallet',
         title: 'Dompet Digital (E-Wallet)',
-        subtitle: 'DANA, ShopeePay, OVO, LinkAja',
+        subtitle: 'GoPay, ShopeePay',
         badgeText: 'Instan',
     },
     {
@@ -101,30 +98,15 @@ const CHANNEL_BRANDS: Record<
         short: 'PMT',
         className: 'bg-emerald-700 text-white',
     },
-    BSI_VIRTUAL_ACCOUNT: {
-        logo: '/images/payments/bsi.svg',
-        short: 'BSI',
-        className: 'bg-teal-600 text-white',
-    },
-    DANA: {
-        logo: '/images/payments/dana.svg',
-        short: 'DANA',
-        className: 'bg-sky-500 text-white',
+    GOPAY: {
+        logo: '/images/payments/gopay.svg',
+        short: 'GoPay',
+        className: 'bg-sky-600 text-white',
     },
     SHOPEEPAY: {
         logo: '/images/payments/shopeepay.png',
         short: 'SPay',
         className: 'bg-orange-500 text-white',
-    },
-    OVO: {
-        logo: '/images/payments/ovo.svg',
-        short: 'OVO',
-        className: 'bg-purple-700 text-white',
-    },
-    LINKAJA: {
-        logo: '/images/payments/linkaja.svg',
-        short: 'Link',
-        className: 'bg-red-600 text-white',
     },
     ALFAMART: {
         logo: '/images/payments/alfamart.png',
@@ -232,10 +214,18 @@ function getPaymentSteps(
         ];
     }
 
+    if (actionType === 'MANDIRI_BILL') {
+        return [
+            'Buka aplikasi Livin by Mandiri atau ATM Mandiri, lalu pilih menu Bayar > Multipayment.',
+            'Masukkan Kode Perusahaan (Biller Code) dan Kode Pembayaran (Bill Key) di atas.',
+            'Periksa detail tagihan dan nominal, lalu konfirmasi pembayaran.',
+        ];
+    }
+
     if (actionType === 'PAYMENT_CODE') {
         return [
             `Kunjungi gerai ${channelLabel} terdekat sebelum batas waktu berakhir.`,
-            'Sampaikan kepada kasir untuk melakukan pembayaran tagihan Xendit / SIPESAT.',
+            'Sampaikan kepada kasir untuk melakukan pembayaran tagihan SIPESAT / Midtrans.',
             'Tunjukkan kode pembayaran di atas, bayar sesuai nominal, dan simpan struk.',
         ];
     }
@@ -265,12 +255,11 @@ export default function ApplicationPayment({ application, channels }: Props) {
         );
         return current?.category || 'qris';
     });
-    const [mobileNumber, setMobileNumber] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSyncing, setIsSyncing] = useState(false);
-    const [copiedTarget, setCopiedTarget] = useState<'code' | 'amount' | null>(
-        null,
-    );
+    const [copiedTarget, setCopiedTarget] = useState<
+        'code' | 'biller' | 'amount' | null
+    >(null);
     const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
     const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -356,8 +345,6 @@ export default function ApplicationPayment({ application, channels }: Props) {
             `/pengajuan/${application.id}/bayar`,
             {
                 channel_code: selectedChannel,
-                mobile_number:
-                    selectedChannel === 'OVO' ? mobileNumber : undefined,
             },
             {
                 preserveScroll: true,
@@ -380,7 +367,10 @@ export default function ApplicationPayment({ application, channels }: Props) {
         );
     };
 
-    const handleCopy = async (value: string, target: 'code' | 'amount') => {
+    const handleCopy = async (
+        value: string,
+        target: 'code' | 'biller' | 'amount',
+    ) => {
         await navigator.clipboard.writeText(value);
         setCopiedTarget(target);
         setTimeout(() => setCopiedTarget(null), 2000);
@@ -550,6 +540,78 @@ export default function ApplicationPayment({ application, channels }: Props) {
                                             )}
                                         </div>
                                     )}
+
+                                    {latestPayment?.action_type ===
+                                        'MANDIRI_BILL' &&
+                                        (() => {
+                                            const [billerCode, billKey] =
+                                                paymentCode.includes(':')
+                                                    ? paymentCode.split(':')
+                                                    : ['70012', paymentCode];
+                                            return (
+                                                <div className="grid gap-3 sm:grid-cols-2">
+                                                    <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-4">
+                                                        <p className="text-xs font-semibold text-blue-800">
+                                                            Kode Perusahaan
+                                                            (Biller Code)
+                                                        </p>
+                                                        <div className="mt-2 flex items-center justify-between gap-2">
+                                                            <span className="font-mono text-2xl font-extrabold tracking-wider text-slate-900 select-all">
+                                                                {billerCode}
+                                                            </span>
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() =>
+                                                                    handleCopy(
+                                                                        billerCode,
+                                                                        'biller',
+                                                                    )
+                                                                }
+                                                                className="bg-white text-xs"
+                                                            >
+                                                                {copiedTarget ===
+                                                                'biller' ? (
+                                                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                                                ) : (
+                                                                    <Copy className="h-3.5 w-3.5" />
+                                                                )}
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                    <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-4">
+                                                        <p className="text-xs font-semibold text-blue-800">
+                                                            Kode Pembayaran
+                                                            (Bill Key)
+                                                        </p>
+                                                        <div className="mt-2 flex items-center justify-between gap-2">
+                                                            <span className="font-mono text-2xl font-extrabold tracking-wider text-slate-900 select-all">
+                                                                {billKey}
+                                                            </span>
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                onClick={() =>
+                                                                    handleCopy(
+                                                                        billKey,
+                                                                        'code',
+                                                                    )
+                                                                }
+                                                                className="rounded-full bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
+                                                            >
+                                                                {copiedTarget ===
+                                                                'code' ? (
+                                                                    <Check className="h-3.5 w-3.5" />
+                                                                ) : (
+                                                                    <Copy className="h-3.5 w-3.5" />
+                                                                )}
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()}
 
                                     {(latestPayment?.action_type ===
                                         'VIRTUAL_ACCOUNT_NUMBER' ||
@@ -886,34 +948,6 @@ export default function ApplicationPayment({ application, channels }: Props) {
                                         );
                                     })}
                                 </div>
-
-                                {selectedChannel === 'OVO' && (
-                                    <div className="mt-5 space-y-2 rounded-xl border border-purple-200 bg-purple-50/60 p-4">
-                                        <Label
-                                            htmlFor="mobile_number"
-                                            className="flex items-center gap-1.5 text-xs font-semibold text-purple-950"
-                                        >
-                                            <Smartphone className="h-3.5 w-3.5 text-purple-700" />
-                                            Nomor HP Terdaftar di OVO
-                                        </Label>
-                                        <Input
-                                            id="mobile_number"
-                                            type="tel"
-                                            placeholder="Contoh: 081234567890"
-                                            value={mobileNumber}
-                                            onChange={(e) =>
-                                                setMobileNumber(e.target.value)
-                                            }
-                                            required
-                                            className="bg-white"
-                                        />
-                                        <p className="text-[11px] text-purple-800">
-                                            Notifikasi konfirmasi pembayaran
-                                            akan dikirim langsung ke aplikasi
-                                            OVO pada nomor ini.
-                                        </p>
-                                    </div>
-                                )}
 
                                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                                     <div className="text-xs text-slate-500">

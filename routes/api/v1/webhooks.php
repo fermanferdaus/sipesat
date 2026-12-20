@@ -1,10 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\V1\XenditWebhookController;
+use App\Http\Controllers\Api\V1\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/webhooks/xendit/invoice', [XenditWebhookController::class, 'invoice'])
-    ->name('api.v1.webhooks.xendit.invoice');
-
-Route::post('/webhooks/xendit/payment', [XenditWebhookController::class, 'invoice'])
-    ->name('api.v1.webhooks.xendit.payment');
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])
+    ->name('api.v1.webhooks.midtrans');

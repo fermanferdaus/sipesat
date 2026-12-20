@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\Application;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -15,12 +16,15 @@ class ReportService
      *     total: int|float,
      *     by_status: array<string, int>,
      *     by_service: array<string, int>,
+     *     awaiting_payment: int,
      *     pending: int,
      *     needs_correction: int,
      *     processing: int,
      *     ready_for_pickup: int,
      *     picked_up: int,
-     *     rejected: int
+     *     rejected: int,
+     *     paid_revenue: int,
+     *     paid_transactions: int
      * }
      */
     public function getStatistics(
@@ -56,16 +60,22 @@ class ReportService
             ->pluck('total', 'name')
             ->toArray();
 
+        $paidRevenue = (int) Payment::where('status', Payment::STATUS_PAID)->sum('amount');
+        $paidTransactions = Payment::where('status', Payment::STATUS_PAID)->count();
+
         return [
             'total' => array_sum($byStatus),
             'by_status' => $byStatus,
             'by_service' => $byService,
+            'awaiting_payment' => $byStatus[Application::STATUS_AWAITING_PAYMENT] ?? 0,
             'pending' => $byStatus[Application::STATUS_PENDING] ?? 0,
             'needs_correction' => $byStatus[Application::STATUS_NEEDS_CORRECTION] ?? 0,
             'processing' => $byStatus[Application::STATUS_PROCESSING] ?? 0,
             'ready_for_pickup' => $byStatus[Application::STATUS_READY] ?? 0,
             'picked_up' => $byStatus[Application::STATUS_PICKED_UP] ?? 0,
             'rejected' => $byStatus[Application::STATUS_REJECTED] ?? 0,
+            'paid_revenue' => $paidRevenue,
+            'paid_transactions' => $paidTransactions,
         ];
     }
 

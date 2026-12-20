@@ -3,6 +3,7 @@ import {
     BarChart3,
     Bell,
     ClipboardList,
+    CreditCard,
     FileText,
     Layers,
     LayoutDashboard,
@@ -61,6 +62,11 @@ function getNavItemsByRole(role?: string): NavItem[] {
                 icon: BarChart3,
             },
             {
+                title: 'Pembayaran',
+                href: '/admin/pembayaran',
+                icon: CreditCard,
+            },
+            {
                 title: 'Pengaturan',
                 href: '/admin/pengaturan',
                 icon: Settings,
@@ -89,6 +95,11 @@ function getNavItemsByRole(role?: string): NavItem[] {
                 title: 'Laporan',
                 href: '/petugas/laporan',
                 icon: BarChart3,
+            },
+            {
+                title: 'Pembayaran',
+                href: '/petugas/pembayaran',
+                icon: CreditCard,
             },
             {
                 title: 'Notifikasi',

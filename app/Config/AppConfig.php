@@ -77,23 +77,30 @@ class AppConfig
         return (string) config('sipesat.registration_number_prefix', 'SPS');
     }
 
-    public static function getXenditSecretKey(): string
+    public static function getMidtransServerKey(): string
     {
-        return (string) config('services.xendit.secret_key', '');
+        return (string) config('services.midtrans.server_key', '');
     }
 
-    public static function getXenditWebhookToken(): string
+    public static function getMidtransClientKey(): string
     {
-        return (string) config('services.xendit.webhook_token', '');
+        return (string) config('services.midtrans.client_key', '');
     }
 
-    public static function isXenditSandbox(): bool
+    public static function isMidtransSandbox(): bool
     {
-        return (bool) config('services.xendit.is_sandbox', true);
+        return (bool) config('services.midtrans.is_sandbox', true);
     }
 
-    public static function getXenditBaseUrl(): string
+    public static function getMidtransBaseUrl(): string
     {
-        return rtrim((string) config('services.xendit.base_url', 'https://api.xendit.co'), '/');
+        $configured = rtrim((string) config('services.midtrans.base_url', ''), '/');
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        return self::isMidtransSandbox()
+            ? 'https://api.sandbox.midtrans.com'
+            : 'https://api.midtrans.com';
     }
 }

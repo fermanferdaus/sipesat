@@ -194,7 +194,8 @@ export default function ShowApplication({ application, profile }: Props) {
                                                 latestPayment.payment_channel,
                                             ]
                                                 .filter(Boolean)
-                                                .join(' • ') || 'Xendit'}
+                                                .join(' • ') ||
+                                                'Pembayaran Online'}
                                         </strong>
                                         {latestPayment.paid_at
                                             ? ` pada ${new Date(

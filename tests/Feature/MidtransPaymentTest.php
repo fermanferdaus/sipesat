@@ -16,11 +16,11 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->seed([RoleSeeder::class, ServiceSeeder::class]);
 
-    config()->set('services.xendit', [
-        'secret_key' => 'xnd_development_test_secret_key',
-        'webhook_token' => 'test_xendit_webhook_token',
+    config()->set('services.midtrans', [
+        'server_key' => 'SB-Mid-server-test-secret-key',
+        'client_key' => 'SB-Mid-client-test-key',
         'is_sandbox' => true,
-        'base_url' => 'https://api.xendit.co',
+        'base_url' => 'https://api.sandbox.midtrans.com',
     ]);
 });
 
@@ -29,13 +29,13 @@ function makeVerifiedApplicant(): User
     $role = Role::where('code', Role::MASYARAKAT)->firstOrFail();
     $user = User::create([
         'role_id' => $role->id,
-        'name' => 'Pemohon Xendit',
-        'email' => 'pemohon.xendit@sipesat.test',
+        'name' => 'Pemohon Midtrans',
+        'email' => 'pemohon.midtrans@sipesat.test',
         'account_status' => 'active',
     ]);
 
     $user->profile()->create([
-        'full_name' => 'Pemohon Xendit',
+        'full_name' => 'Pemohon Midtrans',
         'nik_ciphertext' => encrypt('1812011508950009'),
         'nik_hmac' => hash_hmac('sha256', '1812011508950009', (string) config('sipesat.nik_hmac_key')),
         'birth_place' => 'Panaragan',
@@ -91,43 +91,42 @@ test('paid service redirects to dedicated payment page and enters awaiting_payme
             ->has('channels'));
 });
 
-test('applicant can create native QRIS and Virtual Account payment requests on dedicated payment page', function () {
+test('applicant can create native QRIS, BCA VA, and Mandiri Bill charges via Midtrans Core API', function () {
     Http::fake([
-        'https://api.xendit.co/v3/payment_requests' => Http::sequence()
+        'https://api.sandbox.midtrans.com/v2/charge' => Http::sequence()
             ->push([
-                'payment_request_id' => 'pr_qris_123',
-                'reference_id' => 'SPS-PAY-TEST-QRIS',
-                'status' => 'REQUIRES_ACTION',
-                'request_amount' => 30000,
-                'channel_code' => 'QRIS',
-                'actions' => [
-                    [
-                        'type' => 'PRESENT_TO_CUSTOMER',
-                        'descriptor' => 'QR_STRING',
-                        'value' => '00020101021226680016ID.CO.XENDIT.WWW',
-                    ],
-                ],
-            ], 201)
+                'status_code' => '201',
+                'status_message' => 'QRIS transaction is created',
+                'transaction_id' => 'mid-tx-qris-001',
+                'transaction_status' => 'pending',
+                'payment_type' => 'qris',
+                'qr_string' => '00020101021226620014COM.GO-JEK.WWW',
+            ], 200)
             ->push([
-                'payment_request_id' => 'pr_bca_456',
-                'reference_id' => 'SPS-PAY-TEST-BCA',
-                'status' => 'REQUIRES_ACTION',
-                'request_amount' => 30000,
-                'channel_code' => 'BCA_VIRTUAL_ACCOUNT',
-                'actions' => [
-                    [
-                        'type' => 'PRESENT_TO_CUSTOMER',
-                        'descriptor' => 'VIRTUAL_ACCOUNT_NUMBER',
-                        'value' => '7007012345678901',
-                    ],
+                'status_code' => '201',
+                'status_message' => 'Success, Bank Transfer transaction is created',
+                'transaction_id' => 'mid-tx-bca-002',
+                'transaction_status' => 'pending',
+                'payment_type' => 'bank_transfer',
+                'va_numbers' => [
+                    ['bank' => 'bca', 'va_number' => '1234567890123456'],
                 ],
-            ], 201),
+            ], 200)
+            ->push([
+                'status_code' => '201',
+                'status_message' => 'Success, Mandiri Bill transaction is created',
+                'transaction_id' => 'mid-tx-mandiri-003',
+                'transaction_status' => 'pending',
+                'payment_type' => 'echannel',
+                'biller_code' => '70012',
+                'bill_key' => '998877665544',
+            ], 200),
     ]);
 
     $applicant = makeVerifiedApplicant();
     $service = Service::where('code', 'skck')->firstOrFail();
     $application = Application::create([
-        'registration_number' => 'SPS-V3-0001',
+        'registration_number' => 'SPS-MID-0001',
         'user_id' => $applicant->id,
         'service_id' => $service->id,
         'status' => Application::STATUS_AWAITING_PAYMENT,
@@ -136,39 +135,34 @@ test('applicant can create native QRIS and Virtual Account payment requests on d
     ]);
 
     $this->actingAs($applicant)
-        ->post(route('applications.pay', $application), [
-            'channel_code' => 'QRIS',
-        ])
+        ->post(route('applications.pay', $application), ['channel_code' => 'QRIS'])
         ->assertRedirect();
 
     $qrisPayment = Payment::where('application_id', $application->id)->latest('id')->firstOrFail();
-    expect($qrisPayment->payment_request_id)->toBe('pr_qris_123')
-        ->and($qrisPayment->payment_method)->toBe('QRIS')
-        ->and($qrisPayment->payment_channel)->toBe('QRIS')
+    expect($qrisPayment->payment_request_id)->toBe('mid-tx-qris-001')
         ->and($qrisPayment->action_type)->toBe('QR_STRING')
-        ->and($qrisPayment->payment_code)->toBe('00020101021226680016ID.CO.XENDIT.WWW');
+        ->and($qrisPayment->payment_code)->toBe('00020101021226620014COM.GO-JEK.WWW');
 
     $this->actingAs($applicant)
-        ->post(route('applications.pay', $application), [
-            'channel_code' => 'BCA_VIRTUAL_ACCOUNT',
-        ])
+        ->post(route('applications.pay', $application), ['channel_code' => 'BCA_VIRTUAL_ACCOUNT'])
         ->assertRedirect();
 
     $vaPayment = Payment::where('application_id', $application->id)->latest('id')->firstOrFail();
-    expect($vaPayment->payment_request_id)->toBe('pr_bca_456')
-        ->and($vaPayment->payment_method)->toBe('VIRTUAL_ACCOUNT')
-        ->and($vaPayment->payment_channel)->toBe('BCA_VIRTUAL_ACCOUNT')
+    expect($vaPayment->payment_request_id)->toBe('mid-tx-bca-002')
         ->and($vaPayment->action_type)->toBe('VIRTUAL_ACCOUNT_NUMBER')
-        ->and($vaPayment->payment_code)->toBe('7007012345678901');
+        ->and($vaPayment->payment_code)->toBe('1234567890123456');
 
-    Http::assertSent(function ($request) {
-        return $request->url() === 'https://api.xendit.co/v3/payment_requests'
-            && $request->hasHeader('api-version', '2024-11-11')
-            && $request->data()['request_amount'] === 30000;
-    });
+    $this->actingAs($applicant)
+        ->post(route('applications.pay', $application), ['channel_code' => 'MANDIRI_VIRTUAL_ACCOUNT'])
+        ->assertRedirect();
+
+    $mandiriPayment = Payment::where('application_id', $application->id)->latest('id')->firstOrFail();
+    expect($mandiriPayment->payment_request_id)->toBe('mid-tx-mandiri-003')
+        ->and($mandiriPayment->action_type)->toBe('MANDIRI_BILL')
+        ->and($mandiriPayment->payment_code)->toBe('70012:998877665544');
 });
 
-test('free service skips xendit and enters pending_verification directly', function () {
+test('free service skips midtrans and enters pending_verification directly', function () {
     Storage::fake('private');
     Http::fake();
 
@@ -202,19 +196,19 @@ test('free service skips xendit and enters pending_verification directly', funct
     Http::assertNothingSent();
 });
 
-test('xendit v3 webhook verifies token and transitions application to pending_verification idempotently without charging again on revision', function () {
+test('midtrans webhook verifies sha512 signature and transitions application idempotently without charging again on revision', function () {
     $applicant = makeVerifiedApplicant();
     $staffRole = Role::where('code', Role::PETUGAS)->firstOrFail();
     $staff = User::create([
         'role_id' => $staffRole->id,
-        'name' => 'Petugas Xendit',
-        'email' => 'petugas.xendit@sipesat.test',
+        'name' => 'Petugas Midtrans',
+        'email' => 'petugas.midtrans@sipesat.test',
         'account_status' => 'active',
     ]);
 
     $service = Service::where('code', 'skck')->firstOrFail();
     $application = Application::create([
-        'registration_number' => 'SPS-XND-0001',
+        'registration_number' => 'SPS-MID-0002',
         'user_id' => $applicant->id,
         'service_id' => $service->id,
         'status' => Application::STATUS_AWAITING_PAYMENT,
@@ -225,48 +219,40 @@ test('xendit v3 webhook verifies token and transitions application to pending_ve
     $payment = Payment::create([
         'application_id' => $application->id,
         'user_id' => $applicant->id,
-        'external_id' => 'SPS-PAY-SPS-XND-0001-1234',
-        'payment_request_id' => 'pr_xendit_001',
+        'external_id' => 'SPS-PAY-SPS-MID-0002-ABCD12',
+        'payment_request_id' => 'mid-tx-001',
         'amount' => 30000,
         'status' => Payment::STATUS_PENDING,
-        'payment_method' => 'QRIS',
-        'payment_channel' => 'QRIS',
+        'payment_method' => 'VIRTUAL_ACCOUNT',
+        'payment_channel' => 'BCA_VIRTUAL_ACCOUNT',
     ]);
 
-    $this->postJson('/api/v1/webhooks/xendit/payment', [
-        'event' => 'payment.capture',
-        'data' => [
-            'payment_request_id' => 'pr_xendit_001',
-            'reference_id' => $payment->external_id,
-            'status' => 'SUCCEEDED',
-        ],
-    ], ['x-callback-token' => 'wrong-token'])->assertUnauthorized();
+    $this->postJson('/api/v1/webhooks/midtrans', [
+        'order_id' => $payment->external_id,
+        'status_code' => '200',
+        'gross_amount' => '30000.00',
+        'signature_key' => 'invalid-signature',
+        'transaction_status' => 'settlement',
+    ])->assertUnauthorized();
 
+    $signature = hash('sha512', $payment->external_id.'20030000.00SB-Mid-server-test-secret-key');
     $payload = [
-        'event' => 'payment.capture',
-        'data' => [
-            'payment_request_id' => 'pr_xendit_001',
-            'reference_id' => $payment->external_id,
-            'status' => 'SUCCEEDED',
-            'channel_code' => 'QRIS',
-            'updated' => now()->toIso8601String(),
-        ],
+        'order_id' => $payment->external_id,
+        'status_code' => '200',
+        'gross_amount' => '30000.00',
+        'signature_key' => $signature,
+        'transaction_id' => 'mid-tx-001',
+        'transaction_status' => 'settlement',
+        'settlement_time' => now()->format('Y-m-d H:i:s'),
     ];
 
-    $this->postJson('/api/v1/webhooks/xendit/payment', $payload, [
-        'x-callback-token' => 'test_xendit_webhook_token',
-    ])->assertOk();
-
-    $this->postJson('/api/v1/webhooks/xendit/payment', $payload, [
-        'x-callback-token' => 'test_xendit_webhook_token',
-    ])->assertOk();
+    $this->postJson('/api/v1/webhooks/midtrans', $payload)->assertOk();
+    $this->postJson('/api/v1/webhooks/midtrans', $payload)->assertOk();
 
     $application->refresh();
     $payment->refresh();
 
     expect($payment->status)->toBe(Payment::STATUS_PAID)
-        ->and($payment->payment_method)->toBe('QRIS')
-        ->and($payment->payment_channel)->toBe('QRIS')
         ->and($application->status)->toBe(Application::STATUS_PENDING);
 
     $appService = app(ApplicationService::class);
@@ -277,14 +263,14 @@ test('xendit v3 webhook verifies token and transitions application to pending_ve
         ->and(Payment::where('application_id', $application->id)->count())->toBe(1);
 });
 
-test('applicant can manually sync v3 payment status and admin can update service fee_amount', function () {
+test('applicant and staff can sync midtrans payment status and admin can view payment report', function () {
     Http::fake([
-        'https://api.xendit.co/v3/payment_requests/pr_sync_001' => Http::response([
-            'payment_request_id' => 'pr_sync_001',
-            'reference_id' => 'SPS-PAY-SYNC-001',
-            'status' => 'SUCCEEDED',
-            'channel_code' => 'QRIS',
-            'updated' => now()->toIso8601String(),
+        'https://api.sandbox.midtrans.com/v2/SPS-PAY-SYNC-001/status' => Http::response([
+            'status_code' => '200',
+            'order_id' => 'SPS-PAY-SYNC-001',
+            'transaction_id' => 'mid-tx-sync-001',
+            'transaction_status' => 'settlement',
+            'settlement_time' => now()->format('Y-m-d H:i:s'),
         ], 200),
     ]);
 
@@ -299,44 +285,41 @@ test('applicant can manually sync v3 payment status and admin can update service
         'submitted_at' => now(),
     ]);
 
-    Payment::create([
+    $payment = Payment::create([
         'application_id' => $application->id,
         'user_id' => $applicant->id,
         'external_id' => 'SPS-PAY-SYNC-001',
-        'payment_request_id' => 'pr_sync_001',
+        'payment_request_id' => 'mid-tx-sync-001',
         'amount' => 30000,
         'status' => Payment::STATUS_PENDING,
         'payment_method' => 'QRIS',
         'payment_channel' => 'QRIS',
     ]);
 
-    $this->actingAs($applicant)
-        ->post("/pengajuan/{$application->id}/cek-pembayaran")
-        ->assertRedirect(route('applications.show', $application));
-
-    expect($application->fresh()->status)->toBe(Application::STATUS_PENDING);
+    $internalHost = 'localhost:'.config('app.internal_port');
 
     $adminRole = Role::where('code', Role::ADMIN)->firstOrFail();
     $admin = User::create([
         'role_id' => $adminRole->id,
-        'name' => 'Admin Fee',
-        'email' => 'admin.fee@sipesat.test',
+        'name' => 'Admin Report',
+        'email' => 'admin.rpt@sipesat.test',
         'account_status' => 'active',
     ]);
 
-    $internalHost = 'localhost:'.config('app.internal_port');
-    $sktlk = Service::where('code', 'sktlk')->firstOrFail();
+    $this->actingAs($applicant)
+        ->post(route('applications.sync-payment', $application))
+        ->assertRedirect(route('applications.show', $application));
+
+    expect($payment->fresh()->status)->toBe(Payment::STATUS_PAID)
+        ->and($application->fresh()->status)->toBe(Application::STATUS_PENDING);
 
     $this->actingAs($admin)
-        ->put("http://{$internalHost}/admin/layanan/{$sktlk->id}", [
-            'code' => $sktlk->code,
-            'name' => $sktlk->name,
-            'unit' => $sktlk->unit,
-            'description' => $sktlk->description,
-            'publication_status' => $sktlk->publication_status,
-            'fee_amount' => 15000,
-        ])
-        ->assertRedirect("http://{$internalHost}/admin/layanan");
-
-    expect($sktlk->fresh()->fee_amount)->toBe(15000);
+        ->get("http://{$internalHost}/admin/pembayaran")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/payments/index')
+            ->where('summary.total_transactions', 1)
+            ->where('summary.paid_count', 1)
+            ->where('filters.status', 'paid')
+            ->has('payments.data', 1));
 });

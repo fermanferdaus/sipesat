@@ -22,7 +22,7 @@ export function formatDateIndo(dateStr: string) {
     });
 }
 
-function loadImageAsDataUrl(
+export function loadImageAsDataUrl(
     url: string,
     width?: number,
     height?: number,

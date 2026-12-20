@@ -12,11 +12,13 @@ type UseInertiaSearchOptions = {
     filters?: Record<string, string | undefined>;
     only?: string[];
     debounceMs?: number;
+    preserveAllValues?: boolean;
 };
 
 function buildQueryParams(
     searchTerm: string,
     filters: Record<string, string | undefined>,
+    preserveAllValues = false,
 ): Record<string, string> {
     const params: Record<string, string> = {};
 
@@ -25,7 +27,7 @@ function buildQueryParams(
     }
 
     for (const [key, value] of Object.entries(filters)) {
-        if (value && value !== 'all') {
+        if (value && (preserveAllValues || value !== 'all')) {
             params[key] = value;
         }
     }
@@ -39,6 +41,7 @@ export function useInertiaSearch({
     filters = {},
     only,
     debounceMs = 350,
+    preserveAllValues = false,
 }: UseInertiaSearchOptions) {
     const trimmedSearch = search.trim();
     const debouncedSearch = useDebouncedValue(trimmedSearch, debounceMs);
@@ -48,7 +51,9 @@ export function useInertiaSearch({
     const serializedFilters = JSON.stringify(filters);
     const serializedOnly = JSON.stringify(only ?? []);
     const lastQueryKeyRef = useRef<string>(
-        JSON.stringify(buildQueryParams(trimmedSearch, filters)),
+        JSON.stringify(
+            buildQueryParams(trimmedSearch, filters, preserveAllValues),
+        ),
     );
 
     const dispatchSearch = useCallback(
@@ -87,8 +92,10 @@ export function useInertiaSearch({
             string,
             string | undefined
         >;
-        dispatchSearch(buildQueryParams(debouncedSearch, parsedFilters));
-    }, [debouncedSearch, serializedFilters, dispatchSearch]);
+        dispatchSearch(
+            buildQueryParams(debouncedSearch, parsedFilters, preserveAllValues),
+        );
+    }, [debouncedSearch, serializedFilters, dispatchSearch, preserveAllValues]);
 
     useEffect(() => {
         return () => {
@@ -101,8 +108,10 @@ export function useInertiaSearch({
             string,
             string | undefined
         >;
-        dispatchSearch(buildQueryParams(trimmedSearch, parsedFilters));
-    }, [trimmedSearch, serializedFilters, dispatchSearch]);
+        dispatchSearch(
+            buildQueryParams(trimmedSearch, parsedFilters, preserveAllValues),
+        );
+    }, [trimmedSearch, serializedFilters, dispatchSearch, preserveAllValues]);
 
     const resetQuery = useCallback(() => {
         dispatchSearch({});

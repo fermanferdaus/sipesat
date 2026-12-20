@@ -4,6 +4,7 @@ import {
     CheckCircle2,
     ClipboardList,
     Clock,
+    CreditCard,
     FileText,
     Layers,
     Settings,
@@ -19,12 +20,15 @@ type Props = {
         total: number;
         by_status: Record<string, number>;
         by_service: Record<string, number>;
+        awaiting_payment?: number;
         pending: number;
         needs_correction: number;
         processing: number;
         ready_for_pickup: number;
         picked_up: number;
         rejected: number;
+        paid_revenue?: number;
+        paid_transactions?: number;
     };
 };
 
@@ -146,7 +150,7 @@ export default function AdminDashboard({ stats }: Props) {
                         Akses cepat ke modul pengaturan, laporan, dan master
                         data
                     </p>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
                         <Button
                             asChild
                             variant="outline"
@@ -207,6 +211,26 @@ export default function AdminDashboard({ stats }: Props) {
                                 </span>
                                 <span className="text-[11px] text-gray-500">
                                     Agregat & durasi
+                                </span>
+                            </Link>
+                        </Button>
+
+                        <Button
+                            asChild
+                            variant="outline"
+                            className="h-auto flex-col items-start gap-1 rounded-xl p-3.5 text-left hover:border-blue-300"
+                        >
+                            <Link href="/admin/pembayaran">
+                                <CreditCard className="h-4 w-4 text-blue-700" />
+                                <span className="text-xs font-semibold text-gray-900">
+                                    Laporan Pembayaran
+                                </span>
+                                <span className="text-[11px] text-gray-500">
+                                    Rp{' '}
+                                    {(stats.paid_revenue ?? 0).toLocaleString(
+                                        'id-ID',
+                                    )}{' '}
+                                    ({stats.paid_transactions ?? 0} lunas)
                                 </span>
                             </Link>
                         </Button>

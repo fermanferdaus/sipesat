@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\Admin\PaymentReportService;
 use App\Services\Admin\ReportService;
 use App\Services\Notification\NotificationService;
 use App\Support\PortalContext;
@@ -15,6 +16,7 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly ReportService $reportService,
+        private readonly PaymentReportService $paymentReportService,
         private readonly NotificationService $notificationService,
     ) {}
 
@@ -53,6 +55,7 @@ class DashboardController extends Controller
     {
         return Inertia::render('dashboard/staff', [
             'statusCounts' => $this->reportService->getStaffStatusCounts(),
+            'paymentSummary' => $this->paymentReportService->getSummary(),
         ]);
     }
 

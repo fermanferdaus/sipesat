@@ -4,6 +4,7 @@ import {
     BarChart3,
     CheckCircle2,
     Clock,
+    CreditCard,
     FileCheck,
     ListFilter,
 } from 'lucide-react';
@@ -14,9 +15,17 @@ import { BarcodeScannerDialog } from '@/features/staff';
 
 type Props = {
     statusCounts: Record<string, number>;
+    paymentSummary?: {
+        paid_count: number;
+        paid_revenue: number;
+        pending_count: number;
+    };
 };
 
-export default function StaffDashboard({ statusCounts }: Props) {
+export default function StaffDashboard({
+    statusCounts,
+    paymentSummary,
+}: Props) {
     const total = Object.values(statusCounts).reduce((a, b) => a + b, 0);
 
     const highlights = [
@@ -91,6 +100,20 @@ export default function StaffDashboard({ statusCounts }: Props) {
                             </Button>
                             <Button
                                 asChild
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full border border-white/40 bg-blue-700/60 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
+                            >
+                                <Link
+                                    href="/petugas/pembayaran"
+                                    className="gap-1.5"
+                                >
+                                    <CreditCard className="h-4 w-4" />
+                                    <span>Laporan Pembayaran</span>
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
                                 size="sm"
                                 className="rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white hover:text-blue-700"
                             >
@@ -135,26 +158,57 @@ export default function StaffDashboard({ statusCounts }: Props) {
                         );
                     })}
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 className="text-sm font-semibold text-gray-900">
-                                Beban Kerja Aktif
-                            </h2>
-                            <p className="mt-0.5 text-xs text-gray-500">
-                                Total seluruh pengajuan aktif yang memerlukan
-                                atensi loket pelayanan
-                            </p>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-extrabold text-gray-900">
-                                {total}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                                berkas
-                            </span>
+                <div className="grid gap-4 md:grid-cols-2">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h2 className="text-sm font-semibold text-gray-900">
+                                    Beban Kerja Aktif
+                                </h2>
+                                <p className="mt-0.5 text-xs text-gray-500">
+                                    Total seluruh pengajuan aktif yang
+                                    memerlukan atensi loket pelayanan
+                                </p>
+                            </div>
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-3xl font-extrabold text-gray-900">
+                                    {total}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                    berkas
+                                </span>
+                            </div>
                         </div>
                     </div>
+
+                    <Link
+                        href="/petugas/pembayaran"
+                        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] transition hover:-translate-y-0.5 hover:border-blue-300"
+                    >
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <CreditCard className="h-4 w-4 text-blue-700" />
+                                    <h2 className="text-sm font-semibold text-gray-900">
+                                        Ringkasan Pembayaran Layanan
+                                    </h2>
+                                </div>
+                                <p className="mt-0.5 text-xs text-gray-500">
+                                    {paymentSummary?.paid_count ?? 0} transaksi
+                                    lunas • {paymentSummary?.pending_count ?? 0}{' '}
+                                    menunggu pembayaran
+                                </p>
+                            </div>
+                            <div className="text-left sm:text-right">
+                                <span className="text-2xl font-extrabold text-blue-700">
+                                    Rp{' '}
+                                    {(
+                                        paymentSummary?.paid_revenue ?? 0
+                                    ).toLocaleString('id-ID')}
+                                </span>
+                            </div>
+                        </div>
+                    </Link>
                 </div>
             </div>
         </AppLayout>

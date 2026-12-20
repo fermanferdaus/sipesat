@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Application\CreatePaymentRequest;
 use App\Models\Application;
 use App\Models\Payment;
-use App\Services\Payment\XenditService;
+use App\Services\Payment\MidtransService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +16,7 @@ use Inertia\Response;
 class PaymentController extends Controller
 {
     public function __construct(
-        private readonly XenditService $xenditService,
+        private readonly MidtransService $midtransService,
     ) {}
 
     public function show(Request $request, Application $application): Response|RedirectResponse
@@ -46,7 +46,7 @@ class PaymentController extends Controller
 
         return Inertia::render('applications/payment', [
             'application' => $application,
-            'channels' => XenditService::channelCatalog(),
+            'channels' => MidtransService::channelCatalog(),
         ]);
     }
 
@@ -64,10 +64,9 @@ class PaymentController extends Controller
         }
 
         try {
-            $this->xenditService->createPaymentRequest(
+            $this->midtransService->createCharge(
                 $application,
                 $request->validated('channel_code'),
-                $request->validated('mobile_number'),
             );
 
             return back()->with('flash', [
@@ -97,7 +96,7 @@ class PaymentController extends Controller
         }
 
         try {
-            $updated = $this->xenditService->syncPaymentStatus($payment);
+            $updated = $this->midtransService->syncPaymentStatus($payment);
 
             if ($updated->isPaid()) {
                 return redirect()->route('applications.show', $application)->with('flash', [

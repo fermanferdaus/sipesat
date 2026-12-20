@@ -4,6 +4,10 @@ export {
     type ReportApplicationItem,
 } from './utils/generate-report-pdf';
 export {
+    generatePaymentReportPdf,
+    type PaymentReportExportItem,
+} from './utils/generate-payment-report-pdf';
+export {
     ReportSummarySections,
     type ReportStatsData,
 } from './components/report-summary-sections';
