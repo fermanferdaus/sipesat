@@ -11,7 +11,14 @@ import {
 import AppLayout from '@/layouts/app-layout';
 import { PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { BarcodeScannerDialog } from '@/features/staff';
+import {
+    ApplicationTrendChart,
+    BarcodeScannerDialog,
+    RecentApplicationsCard,
+    StatusDistributionChart,
+    type DailyTrendPoint,
+    type RecentApplicationSummary,
+} from '@/features/staff';
 
 type Props = {
     statusCounts: Record<string, number>;
@@ -20,13 +27,23 @@ type Props = {
         paid_revenue: number;
         pending_count: number;
     };
+    dailyTrend?: DailyTrendPoint[];
+    recentApplications?: RecentApplicationSummary[];
 };
 
 export default function StaffDashboard({
     statusCounts,
     paymentSummary,
+    dailyTrend = [],
+    recentApplications = [],
 }: Props) {
-    const total = Object.values(statusCounts).reduce((a, b) => a + b, 0);
+    const activeWorkload =
+        (statusCounts.awaiting_payment ?? 0) +
+        (statusCounts.pending_verification ?? 0) +
+        (statusCounts.needs_correction ?? 0) +
+        (statusCounts.verified ?? 0) +
+        (statusCounts.processing ?? 0) +
+        (statusCounts.ready_for_pickup ?? 0);
 
     const highlights = [
         {
@@ -172,7 +189,7 @@ export default function StaffDashboard({
                             </div>
                             <div className="flex items-baseline gap-2">
                                 <span className="text-3xl font-extrabold text-gray-900">
-                                    {total}
+                                    {activeWorkload}
                                 </span>
                                 <span className="text-xs text-gray-500">
                                     berkas
@@ -194,8 +211,9 @@ export default function StaffDashboard({
                                     </h2>
                                 </div>
                                 <p className="mt-0.5 text-xs text-gray-500">
-                                    {paymentSummary?.paid_count ?? 0} transaksi
-                                    lunas • {paymentSummary?.pending_count ?? 0}{' '}
+                                    Bulan ini: {paymentSummary?.paid_count ?? 0}{' '}
+                                    transaksi lunas •{' '}
+                                    {paymentSummary?.pending_count ?? 0}{' '}
                                     menunggu pembayaran
                                 </p>
                             </div>
@@ -210,6 +228,12 @@ export default function StaffDashboard({
                         </div>
                     </Link>
                 </div>
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <ApplicationTrendChart data={dailyTrend} />
+                    <StatusDistributionChart statusCounts={statusCounts} />
+                </div>
+
+                <RecentApplicationsCard applications={recentApplications} />
             </div>
         </AppLayout>
     );

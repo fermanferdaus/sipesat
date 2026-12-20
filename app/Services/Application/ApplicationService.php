@@ -245,19 +245,22 @@ class ApplicationService
         ?string $publicNote = null,
         ?string $internalNote = null,
     ): Application {
-        if (! $application->canTransitionTo($newStatus)) {
-            throw new BadRequestException(
-                "Transisi dari '{$application->getStatusLabel()}' ke '".(Application::STATUS_LABELS[$newStatus] ?? $newStatus)."' tidak diizinkan."
-            );
-        }
-
         return DB::transaction(function () use ($application, $newStatus, $actor, $publicNote, $internalNote): Application {
-            $fromStatus = $application->status;
+            /** @var Application $locked */
+            $locked = Application::whereKey($application->id)->lockForUpdate()->firstOrFail();
 
-            $application->update(['status' => $newStatus]);
+            if (! $locked->canTransitionTo($newStatus)) {
+                throw new BadRequestException(
+                    "Transisi dari '{$locked->getStatusLabel()}' ke '".(Application::STATUS_LABELS[$newStatus] ?? $newStatus)."' tidak diizinkan."
+                );
+            }
+
+            $fromStatus = $locked->status;
+
+            $locked->update(['status' => $newStatus]);
 
             ApplicationStatusHistory::create([
-                'application_id' => $application->id,
+                'application_id' => $locked->id,
                 'from_status' => $fromStatus,
                 'to_status' => $newStatus,
                 'actor_user_id' => $actor->id,
@@ -265,17 +268,17 @@ class ApplicationService
                 'internal_note' => $internalNote,
             ]);
 
-            $this->notifyStatusChange($application, $fromStatus, $newStatus, $publicNote);
+            $this->notifyStatusChange($locked, $fromStatus, $newStatus, $publicNote);
 
             AuditLog::log(
                 'application_status_changed',
                 'application',
-                $application->id,
+                $locked->id,
                 $actor->id,
                 ['from' => $fromStatus, 'to' => $newStatus],
             );
 
-            return $application->fresh();
+            return $locked->fresh() ?? $locked;
         });
     }
 
@@ -328,13 +331,15 @@ class ApplicationService
                 $proofPath = is_string($stored) ? $stored : null;
             }
 
-            PickupRecord::create([
-                'application_id' => $application->id,
-                'handed_over_by' => $actor->id,
-                'picked_up_at' => now(),
-                'verification_note' => $verificationNote,
-                'handover_proof_path' => $proofPath,
-            ]);
+            PickupRecord::firstOrCreate(
+                ['application_id' => $application->id],
+                [
+                    'handed_over_by' => $actor->id,
+                    'picked_up_at' => now(),
+                    'verification_note' => $verificationNote,
+                    'handover_proof_path' => $proofPath,
+                ],
+            );
 
             return $updated;
         });

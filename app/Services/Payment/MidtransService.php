@@ -123,6 +123,10 @@ class MidtransService
 
         $application->loadMissing(['service', 'user']);
 
+        if ($application->status !== Application::STATUS_AWAITING_PAYMENT) {
+            throw new BadRequestException('Permohonan tidak sedang menunggu pembayaran.');
+        }
+
         $amount = (int) ($application->service->fee_amount ?? 0);
         if ($amount <= 0) {
             throw new BadRequestException('Layanan ini tidak memerlukan pembayaran.');
@@ -179,33 +183,67 @@ class MidtransService
 
         $extracted = $this->extractPaymentInstruction($channelCode, $data);
 
-        $application->payments()
-            ->where('status', Payment::STATUS_PENDING)
-            ->update(['status' => Payment::STATUS_EXPIRED]);
+        $payment = DB::transaction(function () use (
+            $application,
+            $orderId,
+            $channelCode,
+            $channelMeta,
+            $extracted,
+            $data,
+            $amount,
+            $expiresAt,
+        ): Payment {
+            /** @var Application $lockedApp */
+            $lockedApp = Application::whereKey($application->id)->lockForUpdate()->firstOrFail();
 
-        $payment = Payment::create([
-            'application_id' => $application->id,
-            'user_id' => $application->user_id,
-            'external_id' => $orderId,
-            'payment_request_id' => isset($data['transaction_id']) ? (string) $data['transaction_id'] : null,
-            'invoice_url' => $extracted['url'],
-            'payment_code' => $extracted['code'],
-            'action_type' => $extracted['type'],
-            'amount' => $amount,
-            'status' => Payment::STATUS_PENDING,
-            'payment_method' => $channelMeta['method'],
-            'payment_channel' => $channelCode,
-            'expires_at' => isset($data['expiry_time'])
-                ? Carbon::parse((string) $data['expiry_time'])
-                : $expiresAt,
-            'raw_payload' => $data,
-        ]);
+            if ($lockedApp->status !== Application::STATUS_AWAITING_PAYMENT) {
+                throw new BadRequestException('Status permohonan sudah berubah, pembayaran tidak dapat dibuat.');
+            }
 
-        AuditLog::log('payment_request_created', 'payment', $payment->id, $application->user_id, [
-            'order_id' => $orderId,
-            'channel_code' => $channelCode,
-            'amount' => $amount,
-        ]);
+            $concurrentPending = $lockedApp->payments()
+                ->where('status', Payment::STATUS_PENDING)
+                ->where('payment_channel', $channelCode)
+                ->where('amount', $amount)
+                ->where(function ($query): void {
+                    $query->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', now());
+                })
+                ->first();
+
+            if ($concurrentPending) {
+                return $concurrentPending;
+            }
+
+            $lockedApp->payments()
+                ->where('status', Payment::STATUS_PENDING)
+                ->update(['status' => Payment::STATUS_EXPIRED]);
+
+            $payment = Payment::create([
+                'application_id' => $lockedApp->id,
+                'user_id' => $lockedApp->user_id,
+                'external_id' => $orderId,
+                'payment_request_id' => isset($data['transaction_id']) ? (string) $data['transaction_id'] : null,
+                'invoice_url' => $extracted['url'],
+                'payment_code' => $extracted['code'],
+                'action_type' => $extracted['type'],
+                'amount' => $amount,
+                'status' => Payment::STATUS_PENDING,
+                'payment_method' => $channelMeta['method'],
+                'payment_channel' => $channelCode,
+                'expires_at' => isset($data['expiry_time'])
+                    ? Carbon::parse((string) $data['expiry_time'])
+                    : $expiresAt,
+                'raw_payload' => $data,
+            ]);
+
+            AuditLog::log('payment_request_created', 'payment', $payment->id, $lockedApp->user_id, [
+                'order_id' => $orderId,
+                'channel_code' => $channelCode,
+                'amount' => $amount,
+            ]);
+
+            return $payment;
+        });
 
         $txStatus = strtolower((string) ($data['transaction_status'] ?? ''));
         $fraudStatus = strtolower((string) ($data['fraud_status'] ?? 'accept'));
@@ -469,27 +507,36 @@ class MidtransService
             return $this->markAsPaid($payment, $payload);
         }
 
-        if ($txStatus === 'expire') {
-            $payment->update([
-                'status' => Payment::STATUS_EXPIRED,
-                'raw_payload' => $payload,
-            ]);
+        return DB::transaction(function () use ($payment, $payload, $txStatus): Payment {
+            /** @var Payment $lockedPayment */
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-            return $payment->fresh() ?? $payment;
-        }
+            if ($lockedPayment->isPaid()) {
+                return $lockedPayment;
+            }
 
-        if (in_array($txStatus, ['cancel', 'deny', 'failure'], true)) {
-            $payment->update([
-                'status' => Payment::STATUS_FAILED,
-                'raw_payload' => $payload,
-            ]);
+            if ($txStatus === 'expire') {
+                $lockedPayment->update([
+                    'status' => Payment::STATUS_EXPIRED,
+                    'raw_payload' => $payload,
+                ]);
 
-            return $payment->fresh() ?? $payment;
-        }
+                return $lockedPayment->fresh() ?? $lockedPayment;
+            }
 
-        $payment->update(['raw_payload' => $payload]);
+            if (in_array($txStatus, ['cancel', 'deny', 'failure'], true)) {
+                $lockedPayment->update([
+                    'status' => Payment::STATUS_FAILED,
+                    'raw_payload' => $payload,
+                ]);
 
-        return $payment->fresh() ?? $payment;
+                return $lockedPayment->fresh() ?? $lockedPayment;
+            }
+
+            $lockedPayment->update(['raw_payload' => $payload]);
+
+            return $lockedPayment->fresh() ?? $lockedPayment;
+        });
     }
 
     /**

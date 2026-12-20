@@ -3,9 +3,9 @@
 namespace App\Services\Admin;
 
 use App\Models\Payment;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class PaymentReportService
@@ -23,8 +23,8 @@ class PaymentReportService
      * }
      */
     public function getSummary(
-        ?Carbon $from = null,
-        ?Carbon $to = null,
+        ?CarbonInterface $from = null,
+        ?CarbonInterface $to = null,
         ?int $serviceId = null,
         ?string $status = null,
         ?string $method = null,
@@ -78,8 +78,8 @@ class PaymentReportService
      * @return LengthAwarePaginator<int, Payment>
      */
     public function getPaginatedPayments(
-        ?Carbon $from = null,
-        ?Carbon $to = null,
+        ?CarbonInterface $from = null,
+        ?CarbonInterface $to = null,
         ?int $serviceId = null,
         ?string $status = null,
         ?string $method = null,
@@ -113,8 +113,8 @@ class PaymentReportService
      * }>
      */
     public function getExportPayments(
-        ?Carbon $from = null,
-        ?Carbon $to = null,
+        ?CarbonInterface $from = null,
+        ?CarbonInterface $to = null,
         ?int $serviceId = null,
         ?string $status = null,
         ?string $method = null,
@@ -147,8 +147,8 @@ class PaymentReportService
      * @return Builder<Payment>
      */
     private function filteredQuery(
-        ?Carbon $from,
-        ?Carbon $to,
+        ?CarbonInterface $from,
+        ?CarbonInterface $to,
         ?int $serviceId,
         ?string $status,
         ?string $method,

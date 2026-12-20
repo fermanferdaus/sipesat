@@ -53,16 +53,27 @@ class DashboardController extends Controller
 
     public function staff(): Response
     {
+        $monthStart = now()->startOfMonth();
+        $monthEnd = now()->endOfMonth();
+
         return Inertia::render('dashboard/staff', [
             'statusCounts' => $this->reportService->getStaffStatusCounts(),
-            'paymentSummary' => $this->paymentReportService->getSummary(),
+            'paymentSummary' => $this->paymentReportService->getSummary($monthStart, $monthEnd),
+            'dailyTrend' => $this->reportService->getDailyApplicationTrend(7),
+            'recentApplications' => $this->reportService->getRecentApplicationsForStaff(5),
         ]);
     }
 
     public function admin(): Response
     {
+        $monthStart = now()->startOfMonth();
+        $monthEnd = now()->endOfMonth();
+
         return Inertia::render('dashboard/admin', [
-            'stats' => $this->reportService->getStatistics(),
+            'stats' => $this->reportService->getDashboardStatistics(),
+            'paymentSummary' => $this->paymentReportService->getSummary($monthStart, $monthEnd),
+            'dailyTrend' => $this->reportService->getDailyApplicationTrend(7),
+            'recentApplications' => $this->reportService->getRecentApplicationsForStaff(5),
         ]);
     }
 }

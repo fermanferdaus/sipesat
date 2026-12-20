@@ -14,7 +14,14 @@ import {
 import AppLayout from '@/layouts/app-layout';
 import { PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { BarcodeScannerDialog } from '@/features/staff';
+import {
+    ApplicationTrendChart,
+    BarcodeScannerDialog,
+    RecentApplicationsCard,
+    StatusDistributionChart,
+    type DailyTrendPoint,
+    type RecentApplicationSummary,
+} from '@/features/staff';
 
 type Props = {
     stats: {
@@ -31,9 +38,15 @@ type Props = {
         paid_revenue?: number;
         paid_transactions?: number;
     };
+    dailyTrend?: DailyTrendPoint[];
+    recentApplications?: RecentApplicationSummary[];
 };
 
-export default function AdminDashboard({ stats }: Props) {
+export default function AdminDashboard({
+    stats,
+    dailyTrend = [],
+    recentApplications = [],
+}: Props) {
     return (
         <AppLayout
             breadcrumbs={[
@@ -64,7 +77,7 @@ export default function AdminDashboard({ stats }: Props) {
                             {stats.total}
                         </p>
                         <p className="mt-1 text-xs text-blue-950/70">
-                            Seluruh berkas sejak awal sistem
+                            Permohonan masuk bulan ini
                         </p>
                     </div>
 
@@ -112,10 +125,17 @@ export default function AdminDashboard({ stats }: Props) {
                             {stats.picked_up}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">
-                            Surat fisik telah diserahkan
+                            Surat diserahkan bulan ini
                         </p>
                     </div>
                 </div>
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <ApplicationTrendChart data={dailyTrend} />
+                    <StatusDistributionChart statusCounts={stats.by_status} />
+                </div>
+
+                <RecentApplicationsCard applications={recentApplications} />
+
                 {Object.keys(stats.by_service).length > 0 && (
                     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
                         <div className="border-b border-gray-100 pb-3">
@@ -247,7 +267,7 @@ export default function AdminDashboard({ stats }: Props) {
                                     Laporan Pembayaran
                                 </span>
                                 <span className="text-[11px] text-gray-500">
-                                    Rp{' '}
+                                    Bulan ini: Rp{' '}
                                     {(stats.paid_revenue ?? 0).toLocaleString(
                                         'id-ID',
                                     )}{' '}
