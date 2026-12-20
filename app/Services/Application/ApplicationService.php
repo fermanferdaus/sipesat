@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\AuditLog;
 use App\Models\Notification;
+use App\Models\Payment;
 use App\Models\PickupRecord;
 use App\Models\Role;
 use App\Models\Service;
@@ -97,25 +98,48 @@ class ApplicationService
     public function submit(Application $application, User $user): Application
     {
         $this->ensureOwnership($application, $user);
+        $application->loadMissing('service');
 
-        if (! $application->canTransitionTo(Application::STATUS_PENDING)) {
+        $requiresPayment = (int) $application->service->fee_amount > 0
+            && ! $application->payments()->where('status', Payment::STATUS_PAID)->exists();
+
+        $targetStatus = $requiresPayment
+            ? Application::STATUS_AWAITING_PAYMENT
+            : Application::STATUS_PENDING;
+
+        if (! $application->canTransitionTo($targetStatus)) {
             throw new BadRequestException('Pengajuan tidak dapat dikirim dari status saat ini.');
         }
 
-        return DB::transaction(function () use ($application, $user): Application {
+        return DB::transaction(function () use ($application, $user, $targetStatus, $requiresPayment): Application {
             $fromStatus = $application->status;
 
             $application->update([
-                'status' => Application::STATUS_PENDING,
+                'status' => $targetStatus,
                 'submitted_at' => now(),
             ]);
 
             ApplicationStatusHistory::create([
                 'application_id' => $application->id,
                 'from_status' => $fromStatus,
-                'to_status' => Application::STATUS_PENDING,
+                'to_status' => $targetStatus,
                 'actor_user_id' => $user->id,
             ]);
+
+            if ($requiresPayment) {
+                $formattedFee = number_format((int) $application->service->fee_amount, 0, ',', '.');
+                Notification::create([
+                    'user_id' => $user->id,
+                    'application_id' => $application->id,
+                    'type' => 'payment_required',
+                    'title' => 'Menunggu Pembayaran',
+                    'message' => "Pengajuan {$application->registration_number} menunggu pembayaran sebesar Rp {$formattedFee}.",
+                ]);
+
+                AuditLog::log('application_awaiting_payment', 'application', $application->id, $user->id);
+
+                return $application->fresh();
+            }
 
             Notification::create([
                 'user_id' => $user->id,
@@ -256,6 +280,7 @@ class ApplicationService
 
         if (! in_array($application->status, [
             Application::STATUS_DRAFT,
+            Application::STATUS_AWAITING_PAYMENT,
             Application::STATUS_PENDING,
             Application::STATUS_NEEDS_CORRECTION,
         ], true)) {

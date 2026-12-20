@@ -21,6 +21,7 @@ export default function AdminEditService({ service }: Props) {
             pickup_instructions: service.pickup_instructions ?? '',
             estimated_duration: service.estimated_duration ?? '',
             estimated_cost: service.estimated_cost ?? '',
+            fee_amount: service.fee_amount ?? 0,
             source_reference: service.source_reference ?? '',
         });
 

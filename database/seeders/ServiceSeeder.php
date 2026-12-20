@@ -18,6 +18,7 @@ class ServiceSeeder extends Seeder
                 'publication_status' => 'active',
                 'estimated_duration' => '1 Hari Kerja (15 - 30 Menit di Loket)',
                 'estimated_cost' => 'Rp 30.000 (Tarif Resmi PNBP sesuai PP No. 76/2020)',
+                'fee_amount' => 30000,
                 'source_reference' => 'Peraturan Kepolisian Negara Republik Indonesia (Perpol) No. 6 Tahun 2023 tentang Penerbitan SKCK jo. PP No. 76 Tahun 2020 tentang PNBP Polri',
                 'pickup_instructions' => 'Hadir langsung ke Loket Pelayanan SKCK Satintelkam Polres Tulang Bawang Barat dengan membawa bukti nomor registrasi, dokumen berkas asli (KTP, KK, Akta/Ijazah), bukti kepesertaan aktif BPJS Kesehatan, dan pasfoto fisik 4x6 latar belakang merah.',
                 'sort_order' => 1,
@@ -154,40 +155,51 @@ class ServiceSeeder extends Seeder
         ];
 
         foreach ($services as $serviceData) {
-            /** @var list<array<string, mixed>> $requirements */
-            $requirements = is_array($serviceData['requirements'] ?? null) ? $serviceData['requirements'] : [];
-            /** @var list<array<string, mixed>> $formFields */
-            $formFields = is_array($serviceData['form_fields'] ?? null) ? $serviceData['form_fields'] : [];
-
+            $requirements = $serviceData['requirements'];
+            $formFields = $serviceData['form_fields'];
             unset($serviceData['requirements'], $serviceData['form_fields']);
 
             $svc = Service::updateOrCreate(['code' => $serviceData['code']], $serviceData);
+            $this->seedRequirements($svc, $requirements);
+            $this->seedFormFields($svc, $formFields);
+        }
+    }
 
-            foreach ($requirements as $requirement) {
-                $svc->requirements()->updateOrCreate(
-                    ['label' => $requirement['label']],
-                    array_merge([
-                        'description' => null,
-                        'is_required' => true,
-                        'is_online_upload' => false,
-                        'is_physical_document' => false,
-                        'allowed_file_types' => null,
-                        'max_file_size_kb' => null,
-                    ], $requirement),
-                );
-            }
+    /**
+     * @param  array<int, array<string, mixed>>  $requirements
+     */
+    private function seedRequirements(Service $service, array $requirements): void
+    {
+        foreach ($requirements as $requirement) {
+            $service->requirements()->updateOrCreate(
+                ['label' => $requirement['label']],
+                array_merge([
+                    'description' => null,
+                    'is_required' => true,
+                    'is_online_upload' => false,
+                    'is_physical_document' => false,
+                    'allowed_file_types' => null,
+                    'max_file_size_kb' => null,
+                ], $requirement),
+            );
+        }
+    }
 
-            foreach ($formFields as $formField) {
-                $svc->formFields()->updateOrCreate(
-                    ['field_key' => $formField['field_key']],
-                    array_merge([
-                        'options' => null,
-                        'placeholder' => null,
-                        'help_text' => null,
-                        'is_required' => true,
-                    ], $formField),
-                );
-            }
+    /**
+     * @param  array<int, array<string, mixed>>  $formFields
+     */
+    private function seedFormFields(Service $service, array $formFields): void
+    {
+        foreach ($formFields as $formField) {
+            $service->formFields()->updateOrCreate(
+                ['field_key' => $formField['field_key']],
+                array_merge([
+                    'options' => null,
+                    'placeholder' => null,
+                    'help_text' => null,
+                    'is_required' => true,
+                ], $formField),
+            );
         }
     }
 }

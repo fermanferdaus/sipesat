@@ -88,6 +88,7 @@ class ApplicationController extends Controller
             'documents.requirement:id,label',
             'statusHistories' => fn ($q) => $q->with('actor:id,name'),
             'pickupRecord.handedOverBy:id,name',
+            'latestPayment',
         ]);
 
         $allowed = Application::ALLOWED_TRANSITIONS[$application->status] ?? [];

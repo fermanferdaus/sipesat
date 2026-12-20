@@ -114,7 +114,7 @@ export default function StaffShowApplication({
                 <FlashAlert />
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)]">
-                    <div className="mt-4 grid gap-4 text-xs text-gray-600 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-4 text-xs text-gray-600 sm:grid-cols-3">
                         <div>
                             <span className="block text-[11px] text-gray-400">
                                 Waktu Diajukan
@@ -130,6 +130,30 @@ export default function StaffShowApplication({
                                     minute: '2-digit',
                                 })}
                             </span>
+                        </div>
+                        <div>
+                            <span className="block text-[11px] text-gray-400">
+                                Status Pembayaran
+                            </span>
+                            {application.latest_payment ? (
+                                <span
+                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                        application.latest_payment.status ===
+                                        'paid'
+                                            ? 'bg-emerald-100 text-emerald-700'
+                                            : 'bg-orange-100 text-orange-700'
+                                    }`}
+                                >
+                                    {application.latest_payment.status ===
+                                    'paid'
+                                        ? `Lunas • Rp ${application.latest_payment.amount.toLocaleString('id-ID')} (${[application.latest_payment.payment_method, application.latest_payment.payment_channel].filter(Boolean).join(' ') || 'Xendit'})`
+                                        : `Menunggu Pembayaran • Rp ${application.latest_payment.amount.toLocaleString('id-ID')}`}
+                                </span>
+                            ) : (
+                                <span className="font-medium text-gray-800">
+                                    Gratis (Tanpa Pembayaran)
+                                </span>
+                            )}
                         </div>
                         <div>
                             <span className="block text-[11px] text-gray-400">

@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $pickup_instructions
  * @property string|null $estimated_duration
  * @property string|null $estimated_cost
+ * @property int $fee_amount
  * @property Carbon|null $verified_at
  * @property string|null $source_reference
  * @property int $sort_order
@@ -28,13 +29,14 @@ class Service extends Model
 {
     protected $fillable = [
         'code', 'name', 'unit', 'description', 'publication_status',
-        'pickup_instructions', 'estimated_duration', 'estimated_cost',
+        'pickup_instructions', 'estimated_duration', 'estimated_cost', 'fee_amount',
         'verified_at', 'source_reference', 'sort_order',
     ];
 
     protected function casts(): array
     {
         return [
+            'fee_amount' => 'integer',
             'verified_at' => 'datetime',
             'sort_order' => 'integer',
         ];

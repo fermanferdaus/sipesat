@@ -84,11 +84,18 @@ class ApplicationController extends Controller
                 }
             }
 
-            $this->applicationService->submit($application, $request->user());
+            $submitted = $this->applicationService->submit($application, $request->user());
         } catch (\Throwable $exception) {
             $this->applicationService->cancel($application->fresh(), $request->user(), 'rollback_on_create_error');
 
             throw $exception;
+        }
+
+        if ($submitted->status === Application::STATUS_AWAITING_PAYMENT) {
+            return redirect()->route('applications.payment', $submitted)->with('flash', [
+                'type' => 'success',
+                'message' => "Pengajuan berhasil dibuat ({$submitted->registration_number}). Silakan pilih metode pembayaran.",
+            ]);
         }
 
         return redirect()->route('applications.show', $application)->with('flash', [
@@ -107,6 +114,7 @@ class ApplicationController extends Controller
             'service' => fn ($q) => $q->with(['formFields', 'requirements']),
             'documents.requirement:id,label',
             'statusHistories' => fn ($q) => $q->with('actor:id,name'),
+            'latestPayment',
         ]);
 
         return Inertia::render('applications/show', [

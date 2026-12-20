@@ -185,6 +185,7 @@ return [
         'estimated_cost' => 'estimasi biaya',
         'estimated_duration' => 'estimasi waktu pelayanan',
         'faqs' => 'daftar FAQ',
+        'fee_amount' => 'biaya layanan',
         'field_key' => 'kode kolom',
         'field_type' => 'tipe kolom',
         'footer_note' => 'catatan footer',

@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DocumentController;
 use App\Http\Controllers\Web\LandingController;
 use App\Http\Controllers\Web\NotificationController;
+use App\Http\Controllers\Web\PaymentController;
 use App\Http\Controllers\Web\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +53,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/pengajuan', [ApplicationController::class, 'store'])->name('applications.store');
             Route::post('/pengajuan/{application}/dokumen', [ApplicationController::class, 'uploadDocument'])->name('applications.upload')->whereNumber('application');
             Route::post('/pengajuan/{application}/kirim-ulang', [ApplicationController::class, 'resubmit'])->name('applications.resubmit')->whereNumber('application');
+            Route::get('/pengajuan/{application}/pembayaran', [PaymentController::class, 'show'])->name('applications.payment')->whereNumber('application');
+            Route::post('/pengajuan/{application}/bayar', [PaymentController::class, 'pay'])->name('applications.pay')->whereNumber('application');
+            Route::post('/pengajuan/{application}/cek-pembayaran', [PaymentController::class, 'sync'])->name('applications.sync-payment')->whereNumber('application');
         });
     });
 });

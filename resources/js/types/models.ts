@@ -1,5 +1,6 @@
 export type ApplicationStatus =
     | 'draft'
+    | 'awaiting_payment'
     | 'pending_verification'
     | 'needs_correction'
     | 'verified'
@@ -10,6 +11,7 @@ export type ApplicationStatus =
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {
     draft: 'Draft',
+    awaiting_payment: 'Menunggu Pembayaran',
     pending_verification: 'Menunggu Verifikasi',
     needs_correction: 'Perlu Perbaikan',
     verified: 'Terverifikasi',
@@ -21,6 +23,7 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 
 export const STATUS_COLORS: Record<ApplicationStatus, string> = {
     draft: 'bg-gray-100 text-gray-700',
+    awaiting_payment: 'bg-orange-100 text-orange-700',
     pending_verification: 'bg-blue-100 text-blue-700',
     needs_correction: 'bg-amber-100 text-amber-700',
     verified: 'bg-cyan-100 text-cyan-700',
@@ -59,6 +62,7 @@ export type Service = {
     pickup_instructions?: string;
     estimated_duration?: string;
     estimated_cost?: string;
+    fee_amount: number;
     verified_at?: string;
     source_reference?: string;
     sort_order: number;
@@ -109,6 +113,33 @@ export type Application = {
     documents?: ApplicationDocument[];
     status_histories?: StatusHistory[];
     pickup_record?: PickupRecord;
+    latest_payment?: Payment;
+};
+
+export type Payment = {
+    id: number;
+    application_id: number;
+    external_id: string;
+    xendit_invoice_id?: string | null;
+    payment_request_id?: string | null;
+    invoice_url?: string | null;
+    payment_code?: string | null;
+    action_type?: string | null;
+    amount: number;
+    status: 'pending' | 'paid' | 'expired' | 'failed';
+    payment_method?: string | null;
+    payment_channel?: string | null;
+    paid_at?: string | null;
+    expires_at?: string | null;
+    created_at: string;
+};
+
+export type PaymentChannel = {
+    code: string;
+    category: string;
+    method: string;
+    label: string;
+    description: string;
 };
 
 export type ApplicationDocument = {

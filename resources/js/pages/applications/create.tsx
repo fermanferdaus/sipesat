@@ -118,6 +118,12 @@ export default function CreateApplication({ service, profile }: Props) {
                                     Biaya: {service.estimated_cost}
                                 </span>
                             )}
+                            {service.fee_amount > 0 && (
+                                <span className="rounded-full bg-amber-400/20 px-3 py-1 font-mono text-amber-100">
+                                    Biaya Layanan Online: Rp{' '}
+                                    {service.fee_amount.toLocaleString('id-ID')}
+                                </span>
+                            )}
                         </div>
                     </div>
                 </div>

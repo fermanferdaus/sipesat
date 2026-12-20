@@ -1,5 +1,14 @@
-import { Head, router, usePage } from '@inertiajs/react';
-import { AlertCircle, FileDown, MapPin, RotateCcw, Trash2 } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    AlertCircle,
+    CheckCircle2,
+    CreditCard,
+    FileDown,
+    MapPin,
+    RefreshCw,
+    RotateCcw,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import {
     BackLink,
@@ -39,14 +48,30 @@ export default function ShowApplication({ application, profile }: Props) {
     const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
     const [isCancelOpen, setIsCancelOpen] = useState(false);
     const [isCancelling, setIsCancelling] = useState(false);
+    const [isSyncingPayment, setIsSyncingPayment] = useState(false);
     const canResubmit = application.status === 'needs_correction';
     const canCancel =
         application.status === 'draft' ||
+        application.status === 'awaiting_payment' ||
         application.status === 'pending_verification' ||
         application.status === 'needs_correction';
     const canDownloadReceipt =
         application.status === 'ready_for_pickup' ||
         application.status === 'picked_up';
+    const latestPayment = application.latest_payment;
+    const isAwaitingPayment = application.status === 'awaiting_payment';
+
+    const handleSyncPayment = () => {
+        router.post(
+            `/pengajuan/${application.id}/cek-pembayaran`,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setIsSyncingPayment(true),
+                onFinish: () => setIsSyncingPayment(false),
+            },
+        );
+    };
 
     const handleDownloadReceipt = async () => {
         setIsPrintingReceipt(true);
@@ -128,6 +153,107 @@ export default function ShowApplication({ application, profile }: Props) {
                 </div>
 
                 <FlashAlert />
+
+                {(isAwaitingPayment || latestPayment) && (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-7">
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                            <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <CreditCard className="h-4 w-4 text-blue-700" />
+                                    <h2 className="text-sm font-bold text-slate-900">
+                                        Pembayaran Layanan
+                                    </h2>
+                                    {latestPayment?.status === 'paid' && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-emerald-800 uppercase">
+                                            <CheckCircle2 className="h-3 w-3" />
+                                            Lunas
+                                        </span>
+                                    )}
+                                    {isAwaitingPayment && (
+                                        <span className="rounded-full bg-orange-100 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-orange-800 uppercase">
+                                            {latestPayment?.status === 'expired'
+                                                ? 'Tagihan Kedaluwarsa'
+                                                : 'Menunggu Pembayaran'}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-lg font-extrabold text-blue-700">
+                                    Rp{' '}
+                                    {(
+                                        latestPayment?.amount ??
+                                        application.service?.fee_amount ??
+                                        0
+                                    ).toLocaleString('id-ID')}
+                                </p>
+                                {latestPayment?.status === 'paid' ? (
+                                    <p className="text-xs text-slate-600">
+                                        Dibayar melalui{' '}
+                                        <strong className="text-slate-900">
+                                            {[
+                                                latestPayment.payment_method,
+                                                latestPayment.payment_channel,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' • ') || 'Xendit'}
+                                        </strong>
+                                        {latestPayment.paid_at
+                                            ? ` pada ${new Date(
+                                                  latestPayment.paid_at,
+                                              ).toLocaleString('id-ID')} WIB`
+                                            : ''}
+                                        .
+                                    </p>
+                                ) : (
+                                    <p className="text-xs text-slate-600">
+                                        Selesaikan pembayaran melalui Virtual
+                                        Account, QRIS, E-Wallet, atau Gerai
+                                        Retail agar berkas masuk ke antrean
+                                        verifikasi petugas.
+                                    </p>
+                                )}
+                            </div>
+
+                            {isAwaitingPayment && (
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    <Button
+                                        asChild
+                                        className="rounded-full bg-blue-600 px-5 text-xs font-semibold text-white shadow-[3px_4px_0_0_#1e3a8a] hover:bg-blue-700"
+                                    >
+                                        <Link
+                                            href={`/pengajuan/${application.id}/pembayaran`}
+                                        >
+                                            <CreditCard className="h-3.5 w-3.5" />
+                                            <span>
+                                                {latestPayment?.status ===
+                                                'pending'
+                                                    ? 'Lihat Instruksi Pembayaran'
+                                                    : 'Pilih Metode & Bayar'}
+                                            </span>
+                                        </Link>
+                                    </Button>
+                                    {latestPayment && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            disabled={isSyncingPayment}
+                                            onClick={handleSyncPayment}
+                                            className="rounded-full border-slate-300 text-xs font-semibold text-slate-700"
+                                        >
+                                            <RefreshCw
+                                                className={`h-3.5 w-3.5 ${isSyncingPayment ? 'animate-spin' : ''}`}
+                                            />
+                                            <span>
+                                                {isSyncingPayment
+                                                    ? 'Memeriksa...'
+                                                    : 'Cek Status Pembayaran'}
+                                            </span>
+                                        </Button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
 
                 <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-white shadow-[8px_8px_0_0_rgba(29,78,216,0.12)] sm:p-8">
                     <div

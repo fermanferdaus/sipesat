@@ -76,4 +76,24 @@ class AppConfig
     {
         return (string) config('sipesat.registration_number_prefix', 'SPS');
     }
+
+    public static function getXenditSecretKey(): string
+    {
+        return (string) config('services.xendit.secret_key', '');
+    }
+
+    public static function getXenditWebhookToken(): string
+    {
+        return (string) config('services.xendit.webhook_token', '');
+    }
+
+    public static function isXenditSandbox(): bool
+    {
+        return (bool) config('services.xendit.is_sandbox', true);
+    }
+
+    public static function getXenditBaseUrl(): string
+    {
+        return rtrim((string) config('services.xendit.base_url', 'https://api.xendit.co'), '/');
+    }
 }

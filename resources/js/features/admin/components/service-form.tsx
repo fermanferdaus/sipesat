@@ -21,6 +21,7 @@ export type ServiceFormValues = {
     pickup_instructions: string;
     estimated_duration: string;
     estimated_cost: string;
+    fee_amount: string | number;
     source_reference: string;
 };
 
@@ -257,27 +258,59 @@ export function ServiceForm({
                     </div>
                 </div>
 
-                <div>
-                    <Label
-                        htmlFor="source_reference"
-                        className="text-xs font-semibold text-gray-700"
-                    >
-                        Dasar Regulasi / Rujukan Layanan
-                    </Label>
-                    <Input
-                        id="source_reference"
-                        type="text"
-                        value={data.source_reference}
-                        onChange={(e) =>
-                            onChange('source_reference', e.target.value)
-                        }
-                        placeholder="PP No. 76 Tahun 2020 tentang Jenis dan Tarif PNBP"
-                        className="mt-1 text-xs sm:text-sm"
-                    />
-                    <InputError
-                        message={errors.source_reference}
-                        className="mt-1"
-                    />
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <Label
+                            htmlFor="fee_amount"
+                            className="text-xs font-semibold text-gray-700"
+                        >
+                            Tarif Pembayaran Online Xendit (Rp)
+                        </Label>
+                        <Input
+                            id="fee_amount"
+                            type="number"
+                            min={0}
+                            step={500}
+                            value={data.fee_amount}
+                            onChange={(e) =>
+                                onChange('fee_amount', e.target.value)
+                            }
+                            placeholder="0 (Gratis)"
+                            className="mt-1 text-xs sm:text-sm"
+                        />
+                        <p className="mt-1 text-[11px] text-gray-500">
+                            Isi 0 jika layanan gratis. Jika lebih dari 0,
+                            pemohon wajib membayar via Xendit setelah
+                            mengajukan.
+                        </p>
+                        <InputError
+                            message={errors.fee_amount}
+                            className="mt-1"
+                        />
+                    </div>
+
+                    <div>
+                        <Label
+                            htmlFor="source_reference"
+                            className="text-xs font-semibold text-gray-700"
+                        >
+                            Dasar Regulasi / Rujukan Layanan
+                        </Label>
+                        <Input
+                            id="source_reference"
+                            type="text"
+                            value={data.source_reference}
+                            onChange={(e) =>
+                                onChange('source_reference', e.target.value)
+                            }
+                            placeholder="PP No. 76 Tahun 2020 tentang Jenis dan Tarif PNBP"
+                            className="mt-1 text-xs sm:text-sm"
+                        />
+                        <InputError
+                            message={errors.source_reference}
+                            className="mt-1"
+                        />
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-3 pt-2">

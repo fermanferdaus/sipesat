@@ -31,6 +31,7 @@ class ServiceManagementService
 
     public function create(array $data, User $admin): Service
     {
+        $data['fee_amount'] = (int) ($data['fee_amount'] ?? 0);
         $service = Service::create($data);
 
         AuditLog::log('service_created', 'service', $service->id, $admin->id);
@@ -40,6 +41,7 @@ class ServiceManagementService
 
     public function update(Service $service, array $data, User $admin): Service
     {
+        $data['fee_amount'] = (int) ($data['fee_amount'] ?? 0);
         $service->update($data);
 
         AuditLog::log('service_updated', 'service', $service->id, $admin->id, [

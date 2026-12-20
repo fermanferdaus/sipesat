@@ -16,6 +16,7 @@ export default function AdminCreateService() {
             pickup_instructions: '',
             estimated_duration: '',
             estimated_cost: '',
+            fee_amount: 0,
             source_reference: '',
         });
 

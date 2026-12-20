@@ -128,7 +128,7 @@ test('staff and admin receive notification when citizen submits application', fu
     $application = Application::create([
         'registration_number' => 'SKCK-SUBMIT-001',
         'user_id' => $citizen->id,
-        'service_id' => Service::firstOrFail()->id,
+        'service_id' => Service::where('fee_amount', 0)->firstOrFail()->id,
         'status' => Application::STATUS_DRAFT,
         'form_data' => [],
     ]);

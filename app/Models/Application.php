@@ -25,6 +25,8 @@ class Application extends Model
 {
     public const STATUS_DRAFT = 'draft';
 
+    public const STATUS_AWAITING_PAYMENT = 'awaiting_payment';
+
     public const STATUS_PENDING = 'pending_verification';
 
     public const STATUS_NEEDS_CORRECTION = 'needs_correction';
@@ -41,6 +43,7 @@ class Application extends Model
 
     public const STATUSES = [
         self::STATUS_DRAFT,
+        self::STATUS_AWAITING_PAYMENT,
         self::STATUS_PENDING,
         self::STATUS_NEEDS_CORRECTION,
         self::STATUS_VERIFIED,
@@ -52,6 +55,7 @@ class Application extends Model
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT => 'Draft',
+        self::STATUS_AWAITING_PAYMENT => 'Menunggu Pembayaran',
         self::STATUS_PENDING => 'Menunggu Verifikasi',
         self::STATUS_NEEDS_CORRECTION => 'Perlu Perbaikan',
         self::STATUS_VERIFIED => 'Terverifikasi',
@@ -62,7 +66,8 @@ class Application extends Model
     ];
 
     public const ALLOWED_TRANSITIONS = [
-        self::STATUS_DRAFT => [self::STATUS_PENDING],
+        self::STATUS_DRAFT => [self::STATUS_AWAITING_PAYMENT, self::STATUS_PENDING],
+        self::STATUS_AWAITING_PAYMENT => [self::STATUS_PENDING],
         self::STATUS_PENDING => [self::STATUS_NEEDS_CORRECTION, self::STATUS_VERIFIED, self::STATUS_REJECTED],
         self::STATUS_NEEDS_CORRECTION => [self::STATUS_PENDING],
         self::STATUS_VERIFIED => [self::STATUS_PROCESSING, self::STATUS_REJECTED],
@@ -119,6 +124,22 @@ class Application extends Model
     public function pickupRecord(): HasOne
     {
         return $this->hasOne(PickupRecord::class);
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('id');
+    }
+
+    /**
+     * @return HasOne<Payment, $this>
+     */
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
     }
 
     public function canTransitionTo(string $newStatus): bool

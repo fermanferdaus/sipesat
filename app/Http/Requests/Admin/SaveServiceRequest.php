@@ -34,6 +34,7 @@ class SaveServiceRequest extends BaseRequest
             'pickup_instructions' => 'nullable|string',
             'estimated_duration' => 'nullable|string|max:255',
             'estimated_cost' => 'nullable|string|max:255',
+            'fee_amount' => 'nullable|integer|min:0|max:100000000',
             'source_reference' => 'nullable|string|max:255',
         ];
     }
